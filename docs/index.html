@@ -11,22 +11,25 @@
 <meta property="og:title" content="StageDeck — Free PDF &amp; PowerPoint Viewer for Live Events">
 <meta property="og:description" content="Cue PowerPoint or PDF, route presenter notes and audience slides, and start a presentation with a Stream Deck XL key. Windows and Mac.">
 <meta property="og:url" content="https://srdjankotarlic.github.io/stagedeck/">
-<meta property="og:image" content="https://srdjankotarlic.github.io/stagedeck/media/stagedeck-social.jpg">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="StageDeck showing six sample presentation cues in its 32-slot grid">
+<meta property="og:image" content="https://srdjankotarlic.github.io/stagedeck/media/stagedeck-social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="StageDeck operator desk with a fullscreen audience slide and PowerPoint Presenter View for the speaker">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#10141e">
 <link rel="icon" href="media/stagedeck-icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"StageDeck","applicationCategory":"MultimediaApplication","operatingSystem":"Windows 10, Windows 11, macOS 13+","description":"Free, open-source PDF and PowerPoint playback desk for live events: fullscreen slides, PowerPoint Presenter View on a separate monitor, up to three displays and optional Stream Deck XL control.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"downloadUrl":"https://github.com/srdjankotarlic/stagedeck/releases/latest","softwareVersion":"0.6.0","license":"https://opensource.org/licenses/MIT","image":"https://srdjankotarlic.github.io/stagedeck/media/stagedeck-social-preview.png","author":{"@type":"Person","name":"Srdjan Kotarlic","url":"https://github.com/srdjankotarlic"}}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="bar wrap">
   <a class="brand" href="./"><img src="media/stagedeck-icon.svg" width="31" height="31" alt="">StageDeck</a>
   <nav aria-label="Main navigation">
+    <a href="#demo">Demo</a>
     <a href="#workflow">Workflow</a>
     <a href="#stream-deck">Stream Deck</a>
+    <a href="#guides">Guides</a>
     <a href="https://github.com/srdjankotarlic/stagedeck">GitHub ↗</a>
   </nav>
 </header>
@@ -39,12 +42,18 @@
         <a class="button solid" href="https://github.com/srdjankotarlic/stagedeck/releases/latest/download/StageDeck-Windows.zip">Download for Windows</a>
         <a class="button outline" href="https://github.com/srdjankotarlic/stagedeck/releases/latest/download/StageDeck-Mac.zip">Download for Mac</a>
       </div>
-      <p class="support">Windows 10/11 x64 · macOS 13+ · Elgato plugin included</p>
+      <p class="support">Free and open source · Windows 10/11 x64 · macOS 13+ Intel &amp; Apple Silicon · Elgato plugin included</p>
     </div>
     <figure class="hero-image">
       <a href="media/stage-deck-powerpoint-pdf-grid.webp"><img src="media/stage-deck-powerpoint-pdf-grid.webp" alt="StageDeck’s 32-slot grid with previews and names for sample PowerPoint and PDF files" fetchpriority="high" width="1430" height="940"></a>
       <figcaption>StageDeck with a sample event loaded. Click any screenshot for a closer look.</figcaption>
     </figure>
+  </section>
+  <section class="section wrap" id="demo" aria-labelledby="demo-heading">
+    <p class="eyebrow">18-second demo</p>
+    <h2 id="demo-heading">Load. Route. GO.</h2>
+    <p class="section-lead">Recorded from the real app: drop in decks and PDFs, label Stream Deck keys, assign displays, select a cue, press GO and advance slides.</p>
+    <video class="demo" src="media/stagedeck-demo.mp4" poster="media/stagedeck-hero.png" controls muted loop playsinline preload="metadata" width="1280" height="820"></video>
   </section>
   <section class="section wrap" id="workflow" aria-labelledby="workflow-heading">
     <p class="eyebrow">At the control desk</p>
@@ -83,6 +92,15 @@
       <figure><a href="media/stage-deck-serbian-interface.webp"><img loading="lazy" src="media/stage-deck-serbian-interface.webp" alt="StageDeck controls and navigation translated into Serbian Latin script" width="1430" height="940"></a><figcaption>Serbian interface.</figcaption></figure>
     </div>
   </section>
+  <section class="section wrap" id="guides" aria-labelledby="guides-heading">
+    <p class="eyebrow">Practical guides</p>
+    <h2 id="guides-heading">Set up your next show.</h2>
+    <div class="cards">
+      <article><h3><a href="guides/powerpoint-presenter-view-second-monitor.html">Presenter View on a second monitor</a></h3><p>Speaker notes on the confidence monitor, clean slides on the projector, nothing in between.</p></article>
+      <article><h3><a href="guides/pdf-fullscreen-projector.html">PDF fullscreen on a projector</a></h3><p>Play agendas, sponsor loops and exported decks fullscreen without Office or a PDF reader.</p></article>
+      <article><h3><a href="guides/stream-deck-xl-powerpoint.html">PowerPoint from a Stream Deck XL</a></h3><p>One key per presentation: press to go live, press again to close.</p></article>
+    </div>
+  </section>
   <section class="section wrap faq" aria-labelledby="faq-heading">
     <h2 id="faq-heading">Before you download</h2>
     <details><summary>Do I need a Stream Deck?</summary><p>No. Select a presentation in StageDeck and click GO. The Stream Deck XL plugin is optional.</p></details>
@@ -97,7 +115,7 @@
   </section>
 </main>
 <footer class="foot">
-  <div class="wrap foot-inner"><span>StageDeck · MIT licensed</span><span>Independent project. Not affiliated with Elgato or Microsoft.</span><a href="https://github.com/srdjankotarlic/stagedeck/issues">Issues ↗</a></div>
+  <div class="wrap foot-inner"><span>StageDeck · MIT licensed · More tools: <a href="https://srdjankotarlic.github.io/protimer/">ProTimer</a> · <a href="https://srdjankotarlic.github.io/pptbridge-sk-obs/">PPTBridge SK</a> · <a href="https://github.com/srdjankotarlic/kyron-studio">Kyron Studio</a></span><span>Independent project. Not affiliated with Elgato or Microsoft.</span><a href="https://github.com/srdjankotarlic/stagedeck/issues">Issues ↗</a></div>
 </footer>
 </body>
 </html>

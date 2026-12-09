@@ -1,0 +1,29 @@
+# Changelog
+
+Full notes, downloads and test runs for each version are on the [releases page](https://github.com/srdjankotarlic/stagedeck/releases).
+
+## 0.6.0 (2026-12-09)
+- Every build is now tested on Windows and macOS in GitHub Actions. On Windows, CI installs the full download with `Install-StageDeck.cmd`, the same way a customer does.
+- `Install-StageDeck.cmd -NoPause` installs without prompts.
+- Version consistency and PowerShell encoding are checked automatically.
+- New README, quickstart, FAQ, demo video and practical guides.
+
+## 0.5.9 (2026-11-20)
+- Windows uses PowerPoint's native fullscreen windows for one Slides display plus up to one Presenter View display, and checks each output stays on its screen.
+- Better Windows diagnostics in `Proveri Windows.cmd`.
+
+## 0.5.8 (2026-11-20)
+- Mac: fullscreen slides start with one display connected, and Presenter View works on a single screen.
+- PDF: StageDeck waits for the first page to render before showing LIVE, reports invalid PDFs, refreshes repaired previews and closes PDFs whose file was removed.
+
+## 0.5.7 (2026-11-11)
+- English and Serbian interface. English and dark mode are the defaults for new installations.
+
+## 0.5.6 (2026-11-10)
+- Windows: one key press starts a presentation and the next press fully closes it, including the empty PowerPoint editor. Tested on real Office and a physical Stream Deck XL.
+
+## 0.5.2 (2026-11-09)
+- Windows: more reliable Presenter View startup, Office busy-call retries and a native Elgato plugin without Node.js.
+
+## 0.5.1 (2026-11-08)
+- First public Windows and Mac release.

@@ -1,82 +1,167 @@
 # StageDeck — Free PDF & PowerPoint viewer for live events
 
-**Open PDFs and PowerPoint presentations from one screen and show them fullscreen on another.** StageDeck is free and open source for Windows and macOS. It gives AV technicians, event operators, and presenters a 32-slot grid to organize a show's files before the audience arrives.
+**Run every PowerPoint deck and PDF of your show from one desk. Press GO to send clean fullscreen slides to the audience. The speaker keeps PowerPoint's own Presenter View, with notes and the next slide, on a separate screen.** Free and open source for Windows and macOS, with optional one-key control from an Elgato Stream Deck XL.
 
-[**Download for Windows**](https://github.com/srdjankotarlic/stagedeck/releases/latest/download/StageDeck-Windows.zip) · [**Download for Mac**](https://github.com/srdjankotarlic/stagedeck/releases/latest/download/StageDeck-Mac.zip) · [All releases](https://github.com/srdjankotarlic/stagedeck/releases)
+Built for and used in real live-event production: conferences, churches, schools, corporate events and award nights. No account, no cloud, no watermark.
 
-PDFs play directly in StageDeck. PowerPoint files use the desktop Microsoft PowerPoint app, so you can show its native Presenter View with speaker notes on a separate display. Run the show with a mouse or use the included Elgato Stream Deck XL plugin. StageDeck runs locally and requires no account.
+[![CI: Windows and macOS](https://github.com/srdjankotarlic/stagedeck/actions/workflows/verify.yml/badge.svg)](https://github.com/srdjankotarlic/stagedeck/actions/workflows/verify.yml) [![Latest release](https://img.shields.io/github/v/release/srdjankotarlic/stagedeck?label=release&color=2ea44f)](https://github.com/srdjankotarlic/stagedeck/releases/latest) [![Downloads](https://img.shields.io/github/downloads/srdjankotarlic/stagedeck/total?color=4a7bd8)](https://github.com/srdjankotarlic/stagedeck/releases) ![Windows 10/11 x64](https://img.shields.io/badge/Windows-10%2F11%20x64-0078d4) ![macOS 13+ Intel & Apple Silicon](https://img.shields.io/badge/macOS-13%2B%20Intel%20%26%20Apple%20Silicon-555) [![MIT license](https://img.shields.io/badge/license-MIT-2ea043)](LICENSE)
 
-![StageDeck's 32-slot grid with PDF and PowerPoint previews for a sample conference](docs/media/stage-deck-powerpoint-pdf-grid.webp)
+**[⬇ Download for Windows](https://github.com/srdjankotarlic/stagedeck/releases/latest/download/StageDeck-Windows.zip)** | **[⬇ Download for Mac](https://github.com/srdjankotarlic/stagedeck/releases/latest/download/StageDeck-Mac.zip)** | [5-minute quickstart](QUICKSTART.md) | [FAQ](FAQ.md) | [Website](https://srdjankotarlic.github.io/stagedeck/) | [Watch the demo](docs/media/stagedeck-demo.mp4)
 
-[What it does](#what-stagedeck-does) · [First show](#run-your-first-show) · [Stream Deck XL](#elgato-stream-deck-xl) · [Installation](#installation-and-requirements) · [Project website](https://srdjankotarlic.github.io/stagedeck/)
+[![StageDeck: the operator desk with six cues, a fullscreen audience slide and PowerPoint Presenter View on the speaker's screen](docs/media/stagedeck-hero.png)](docs/media/stagedeck-demo.mp4)
 
-## What StageDeck does
+## See it in 18 seconds
 
-| For your show | What you can do |
-| --- | --- |
-| **View and present PDFs** | Open PDFs directly, advance through pages, and send them fullscreen to one or more audience displays. PDF playback works without Office. |
-| **Present PowerPoint files** | Play a deck in desktop PowerPoint. Send slides to the audience and keep the current slide, next slide, and speaker notes on the presenter display. |
-| **Route up to three displays** | Identify connected screens and assign **Controls only**, **Presenter View**, or **Slides** to each. You can repeat a role on multiple displays. |
-| **Prepare an event** | Drag files into a 32-slot grid or link a folder to pick up new files. See filenames and available previews, reorder slots, save separate events, and lock the layout before going live. |
-| **Control playback** | Select a card, then press **GO** to put it live. The active cue turns red. Use the navigation arrows and **Close** from the desk. |
-| **Run from a Stream Deck XL** | Use the included 32-key profile to start a presentation with one press and close it with the next. Live keys turn red. Use a short key label or a preview with text. |
+![StageDeck demo: drop in decks and PDFs, label Stream Deck keys, assign displays, press GO and advance slides](docs/media/stagedeck-demo.gif)
+
+Recorded from the real app with generated sample files. [Open the MP4 version](docs/media/stagedeck-demo.mp4).
+
+## Why StageDeck
+
+Most shows still run from a laptop and a list of files. The operator double-clicks the next deck, PowerPoint opens on the wrong screen, the audience sees the desktop for a moment, and the speaker's notes appear on the projector. StageDeck replaces that with a cue desk:
+
+- **Nothing goes live by accident.** A click only selects a cue. The audience sees it only after you press **GO**. A repeated GO is harmless, and stale commands are rejected.
+- **Every screen has a job.** Assign **Slides**, **Presenter View** or **Controls only** to up to three displays. StageDeck keeps each output on its screen. If a display disconnects, the output stops instead of moving to another screen.
+- **The whole show in one grid.** You get 32 slots for PowerPoint and PDF, with previews and your own names. Use separate events, link a folder to pick up late files, and lock the layout before doors open.
+- **Real PowerPoint, not a screenshot.** Animations, embedded video, transitions and the native Presenter View work, because desktop PowerPoint plays the deck.
+- **PDFs without Office.** Agendas, sponsor slides and exported decks play fullscreen on one or more audience displays.
+- **One key per presentation.** With the included Stream Deck XL profile, one press starts a deck and turns the key red. The next press closes it.
+
+## Two screens, one desk
+
+| What | Where it goes | What it shows |
+| --- | --- | --- |
+| **StageDeck desk** | Operator laptop (**Controls only**) | 32-slot cue grid, GO, previous/next slide, Close, LIVE status |
+| **Slides** | Projector, LED wall, stream or recorder input | Clean fullscreen slides or PDF pages, with no desktop or PowerPoint interface |
+| **Presenter View** | Confidence monitor / speaker screen | PowerPoint's own view: current slide, next slide, notes, timer |
 
 | PDF viewer · audience output | PowerPoint · audience output |
 | --- | --- |
 | ![An event agenda PDF shown fullscreen on the audience display](docs/media/fullscreen-pdf-slides.webp) | ![A PowerPoint keynote shown fullscreen on the audience display](docs/media/fullscreen-powerpoint-slides.webp) |
-| **PowerPoint · what the presenter sees** | **Display routing · what the operator sets** |
+| **PowerPoint · what the speaker sees** | **Display routing · what the operator sets** |
 | ![Native PowerPoint Presenter View with current and next slides plus private speaker notes](docs/media/native-powerpoint-presenter-view.webp) | ![StageDeck display settings assigning Presenter View and Slides to separate monitors](docs/media/powerpoint-presenter-view-display-routing.webp) |
 
-## Run your first show
+## Download and install
 
-1. **Load your files.** Drop your decks and PDFs onto the grid in show order. Click a card name to edit it in StageDeck. Right-click to replace a source, restore its filename, reveal it in its folder, or remove the cue.
-2. **Assign your screens.** Open **Displays** and select **Identify displays**. Give the projector the **Slides** role. For PowerPoint, give the speaker's screen **Presenter View**. With a third screen, the operator can keep **Controls only**.
-3. **Select a presentation and press GO.** A click on a card selects it for review. **GO** starts the show. Use **Previous slide**, **Next slide**, and **Close** from StageDeck.
+| Platform | Download | Includes |
+| --- | --- | --- |
+| **Windows 10/11 x64** | **[StageDeck-Windows.zip](https://github.com/srdjankotarlic/stagedeck/releases/latest/download/StageDeck-Windows.zip)** | Installer, native Elgato plugin, Stream Deck XL profile, `Install-StageDeck.cmd`, guides, SHA-256 checksums |
+| **macOS 13+, Intel & Apple Silicon** | **[StageDeck-Mac.zip](https://github.com/srdjankotarlic/stagedeck/releases/latest/download/StageDeck-Mac.zip)** | Universal DMG, Elgato plugin, Stream Deck XL profile, guides, SHA-256 checksums |
+
+### Install on Windows
+
+1. Download and extract **StageDeck-Windows.zip**: right-click, then **Extract All**.
+2. Double-click **`Install-StageDeck.cmd`** and approve the administrator prompt.
+3. Start **StageDeck** from the desktop shortcut or the Start menu.
+
+The installer puts StageDeck in `Program Files\StageDeck` and installs or updates the Stream Deck plugin. It keeps your Stream Deck profiles, backs up your StageDeck library and checks every installed version. If SmartScreen warns about an unknown publisher, choose **More info → Run anyway** (see the [FAQ](FAQ.md#windows-says-windows-protected-your-pc-is-it-safe)). For an unattended install, run `Install-StageDeck.cmd -NoPause` from an elevated prompt or `StageDeck-Setup.exe /S`.
+
+### Install on Mac
+
+1. Download **StageDeck-Mac.zip** and open it.
+2. Open **`StageDeck.dmg`** and drag **StageDeck** into **Applications**.
+3. Start StageDeck. If macOS blocks it, go to **System Settings → Privacy & Security** and click **Open Anyway**.
+4. For PowerPoint playback, allow **Accessibility**, **Automation** and **Screen & System Audio Recording** when macOS asks. PDFs need no permissions.
+
+Updates install over the previous version and keep your events, labels, display roles and macOS permissions.
+
+## Your first show
+
+1. **Load your files.** Drop decks and PDFs onto the grid in show order, or choose **Link folder**. Click a name to rename the cue. Right-click to replace, reveal or remove it.
+2. **Assign your screens.** Open **Displays**, then click **Identify displays**. Set the projector to **Slides**, the speaker monitor to **Presenter View** and your laptop to **Controls only**.
+3. **Select a cue, then press GO.** Use **Previous** / **Next**, a presentation clicker or the Stream Deck. Press **Close** or **Escape** to end the presentation.
 
 | Selected cue ready for GO | Live cue with navigation and Close |
 | --- | --- |
 | ![The opening keynote selected with a separate GO button](docs/media/cue-presentation-with-go.webp) | ![Red LIVE indicator beside previous, next, and close controls](docs/media/live-status-and-slide-controls.webp) |
 
-Use **Escape** to close the active presentation. When every screen is in use, **Ctrl+Shift+Space** on Windows or **Cmd+Shift+Space** on Mac brings the control window forward.
+When every screen is busy, **Ctrl+Shift+Space** (Windows) or **Cmd+Shift+Space** (Mac) brings the desk forward. More in the [5-minute quickstart](QUICKSTART.md).
 
 ## Elgato Stream Deck XL
 
-The Windows and Mac downloads both include the plugin and the 32-key **StageDeck XL** profile. You can run the entire show from StageDeck if you don't have a Stream Deck.
+Both downloads include the plugin and a ready 32-key **StageDeck XL** profile. On Windows, the plugin is a native executable and needs no Node.js.
 
-1. Install the Elgato Stream Deck desktop app. In StageDeck, open **Settings → Install plugin** and approve the install in Elgato.
-2. Select the **StageDeck XL** profile. If needed, choose **Import profile** in StageDeck to map all 32 key positions.
-3. Click the keyboard icon on any presentation card to set a key label, such as `KEYNOTE` or `N23`. The presentation can keep its full name in StageDeck. Choose **Text only** or **Image + text**, preview the key, and set the text size up to 64 px.
-4. With both desktop apps running, press a key to go live. The key turns red. Press it again to close that presentation.
+1. Install the Elgato Stream Deck app, version 6.6 or later. In StageDeck, open **Settings → Install plugin** and approve the install in Elgato.
+2. Select the **StageDeck XL** profile. If it doesn't appear, click **Import profile** in StageDeck.
+3. Click the keyboard icon on a cue to set a key label such as `KEYNOTE` or `N23`, up to 64 px. Choose **Text only** or **Image + text**.
+4. Press a key to go live. It turns red. Press it again to close that presentation.
 
 | Plugin installation and profile import | Live preview of a custom key label |
 | --- | --- |
 | ![StageDeck Settings with the Elgato plugin installation and profile import controls](docs/media/elgato-stream-deck-plugin-setup.webp) | ![Stream Deck key editor with a large KEYNOTE label and a preview of the actual key image](docs/media/stream-deck-xl-key-label.webp) |
 
-## Installation and requirements
+You don't need a Stream Deck: the whole show runs from the StageDeck window.
 
-| Download | How to install |
+## Controls
+
+| Method | Best for |
 | --- | --- |
-| [**Windows ZIP**](https://github.com/srdjankotarlic/stagedeck/releases/latest/download/StageDeck-Windows.zip) | Windows 10 or 11, x64. Extract the ZIP and run `Install-StageDeck.cmd` for StageDeck and the Elgato plugin. Run `StageDeck-Setup.exe` to install the app on its own. |
-| [**Mac ZIP**](https://github.com/srdjankotarlic/stagedeck/releases/latest/download/StageDeck-Mac.zip) | macOS 13 or newer, Intel or Apple Silicon. Extract the ZIP, open `StageDeck.dmg`, and drag StageDeck into Applications. Follow the installation guide for macOS permissions. |
+| Mouse: select + **GO** | Safe operator playback |
+| **Previous** / **Next** / **Close** in the desk | Running the deck from the operator position |
+| Presentation clicker or keyboard on the output | The speaker advancing their own slides |
+| Stream Deck XL key | One press to start, one press to close |
+| **Escape** | Close the live presentation immediately |
+| **Ctrl/Cmd+Shift+Space** | Bring the desk forward while all screens are in use |
 
-| File or device | Requirement |
-| --- | --- |
-| **PDF** (`.pdf`) | Plays in StageDeck. |
-| **PowerPoint** (`.ppt`, `.pptx`, `.pptm`, `.pps`, `.ppsx`) | Requires the desktop Microsoft PowerPoint app for playback and Presenter View. |
-| **Elgato Stream Deck XL** | Optional. Requires Elgato Stream Deck 6.6 or later. |
+## Requirements
 
-[Installation guide](INSTALL.md) · [Uputstvo na srpskom](INSTALL-SR.md) · [Tested setups and verification](docs/VERIFICATION.md)
+| | Windows | Mac |
+| --- | --- | --- |
+| **System** | Windows 10 or 11, x64 | macOS 13 or later, Intel or Apple Silicon |
+| **PDF** | Plays in StageDeck, no Office needed | Plays in StageDeck, no Office needed |
+| **PowerPoint** (`.ppt`, `.pptx`, `.pptm`, `.pps`, `.ppsx`) | Desktop Microsoft PowerPoint (hardware-tested with PowerPoint 2010 x64) | Desktop Microsoft PowerPoint for Mac |
+| **Stream Deck** | Optional, Elgato app 6.6+ | Optional, Elgato app 6.6+ |
+| **Displays** | 1–3 | 1–3 |
+
+Rehearse every event deck on the show computer before the event. Windows downloads include **`Proveri Windows.cmd`**, which tests the installed app with real PowerPoint on your displays and saves a report. See [what is tested and how](docs/VERIFICATION.md).
 
 ## Language and appearance
 
-StageDeck opens in English and uses dark mode on a new installation. Switch to Serbian in **Settings → Language** or choose **Light** in the sidebar. Your choices are saved locally.
+StageDeck opens in English and uses dark mode on a new installation. Switch to Serbian in **Settings → Language** or choose **Light** in the sidebar.
 
 | Optional light mode | Serbian interface |
 | --- | --- |
 | ![The presentation grid in light mode](docs/media/stage-deck-light-theme.webp) | ![StageDeck with Serbian navigation, menus, and controls](docs/media/stage-deck-serbian-interface.webp) |
 
-StageDeck is free under the [MIT license](LICENSE). If it helps you run a show, star the repository or share it with your crew. Use GitHub Issues to report a problem or tell us what would help in your setup.
+## Documentation and help
 
-[Report an issue](https://github.com/srdjankotarlic/stagedeck/issues/new) · [Build from source](docs/DEVELOPMENT.md)
+| Need | Guide |
+| --- | --- |
+| Fastest setup | [QUICKSTART.md](QUICKSTART.md) |
+| Common questions | [FAQ.md](FAQ.md) |
+| Full installation and macOS permissions | [INSTALL.md](INSTALL.md) · [Uputstvo na srpskom](INSTALL-SR.md) |
+| Report a problem | [SUPPORT.md](SUPPORT.md) |
+| What is tested | [docs/VERIFICATION.md](docs/VERIFICATION.md) |
+| Release history | [CHANGELOG.md](CHANGELOG.md) |
+| Build from source | [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) |
 
-StageDeck is an independent project and is not affiliated with Microsoft or Elgato.
+### Practical guides
+
+- [Show PowerPoint Presenter View on a second monitor and slides on the projector](https://srdjankotarlic.github.io/stagedeck/guides/powerpoint-presenter-view-second-monitor.html)
+- [Play a PDF fullscreen on a projector without Office](https://srdjankotarlic.github.io/stagedeck/guides/pdf-fullscreen-projector.html)
+- [Start and stop PowerPoint presentations from a Stream Deck XL](https://srdjankotarlic.github.io/stagedeck/guides/stream-deck-xl-powerpoint.html)
+
+Questions and ideas go to [GitHub Discussions](https://github.com/srdjankotarlic/stagedeck/discussions). Report reproducible bugs in [GitHub Issues](https://github.com/srdjankotarlic/stagedeck/issues).
+
+## Roadmap
+
+- Signed and notarized macOS build
+- Code-signed Windows installer
+- Profiles for Stream Deck MK.2, Plus and Neo
+- Bitfocus Companion and OSC control
+- More real-show validation on mixed-DPI Windows setups
+
+## Support the project
+
+StageDeck is free under the [MIT license](LICENSE). If it saves your show, give the repository a ⭐ [star](https://github.com/srdjankotarlic/stagedeck), send a real-world test report, or share it with another AV operator. That's how the project grows.
+
+### More tools for live production from the same author
+
+- **[ProTimer](https://srdjankotarlic.github.io/protimer/)**: stage timer and speaker countdown with a confidence monitor, OBS overlay, Stream Deck and a phone remote.
+- **[PPTBridge SK](https://srdjankotarlic.github.io/pptbridge-sk-obs/)**: PDFs and live PowerPoint inside OBS, with clean Slide and Presenter sources.
+- **[Kyron Studio](https://github.com/srdjankotarlic/kyron-studio)**: news tickers and transparent lower thirds for OBS and vMix.
+- **[Stream Deck Mega Pack](https://github.com/srdjankotarlic/stream-deck-mega-pack)**: Stream Deck plugins and icon packs for OBS, vMix, Resolume, DaVinci Resolve and ATEM.
+
+## Credits
+
+Built by [Srdjan Kotarlic](https://github.com/srdjankotarlic) for real live-production work on stage and in broadcast. StageDeck is an independent project and is not affiliated with Microsoft or Elgato.

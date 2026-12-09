@@ -1,14 +1,20 @@
-name: Windows verification
+name: Verification
 on:
   push:
   pull_request:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   windows:
+    name: Windows (build, installer, installed app)
     runs-on: windows-latest
-    timeout-minutes: 25
+    # Steps carry their own limits. The job limit is generous because hosted runners
+    # are sometimes assigned late; a queue delay is not a test failure.
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
@@ -16,28 +22,36 @@ jobs:
           node-version: '24'
           cache: npm
       - run: npm ci
+        timeout-minutes: 10
       - name: Build the standalone Windows Elgato plugin
         shell: powershell
         run: ./scripts/build-plugin-windows.ps1
       - run: npm run assets
       - run: npm run plugin
       - run: npm test
+        timeout-minutes: 5
       - name: Windows PowerShell and Win32 bridge
+        timeout-minutes: 5
         shell: powershell
         run: |
           ./scripts/validate-windows.ps1
           ./scripts/check-powerpoint-lifecycle.ps1
       - name: Actual Windows window capture without Office
+        timeout-minutes: 5
         run: node scripts/check-windows-capture.cjs
       - name: Real Win32 routing and Office retry filter
+        timeout-minutes: 5
         shell: powershell
         run: ./scripts/check-windows-routing.ps1
       - name: PDF playback, themes, labels and Stream Deck protocol on Windows
+        timeout-minutes: 8
         run: |
           node scripts/create-fixtures.cjs
           npm run test:ui
       - run: npm run build:win
+        timeout-minutes: 15
       - name: Install the Windows package and verify the installed application
+        timeout-minutes: 8
         shell: powershell
         run: |
           $installer = (Get-ChildItem release/StageDeck-*-Windows-Setup.exe).FullName
@@ -50,7 +64,32 @@ jobs:
           npm run test:ui
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Package the complete Windows download
+        timeout-minutes: 5
         run: python scripts/package-downloads.py --windows (Get-ChildItem release/StageDeck-*-Windows-Setup.exe).FullName --windows-plugin release/win-unpacked/resources/installers --destination release/bundles
+      - name: Install the complete download the way a customer does (Install-StageDeck.cmd)
+        timeout-minutes: 8
+        shell: powershell
+        run: |
+          $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          $bundle = Join-Path $PWD 'release\bundles\StageDeck-Windows'
+          & cmd.exe /c "`"$bundle\Install-StageDeck.cmd`" -NoPause"
+          if ($LASTEXITCODE -ne 0) { throw "Install-StageDeck.cmd failed: $LASTEXITCODE" }
+          $programFiles = if ($env:ProgramW6432) { $env:ProgramW6432 } else { $env:ProgramFiles }
+          $exe = Join-Path $programFiles 'StageDeck\StageDeck.exe'
+          $actual = (Get-Item -LiteralPath $exe).VersionInfo.ProductVersion
+          if ($actual -ne "$version.0") { throw "Installed $actual, expected $version.0" }
+          $plugin = Join-Path $env:APPDATA 'Elgato\StreamDeck\Plugins\com.stagedeck.presentations.sdPlugin'
+          $manifest = Get-Content (Join-Path $plugin 'manifest.json') -Raw | ConvertFrom-Json
+          if ($manifest.Version -ne "$version.0") { throw "Plugin $($manifest.Version), expected $version.0" }
+          if (-not (Test-Path (Join-Path $plugin 'windows\StageDeckPlugin.exe'))) { throw 'Native Windows plugin missing' }
+          $report = Get-Content (Join-Path $bundle 'Instalacija-izvestaj.json') -Raw | ConvertFrom-Json
+          if (-not $report.profilesPreserved) { throw 'Install report incomplete' }
+          foreach ($shortcut in @("$env:PUBLIC\Desktop\StageDeck.lnk", "$env:USERPROFILE\Desktop\StageDeck.lnk")) { if (Test-Path $shortcut) { $found = $true } }
+          if (-not $found) { throw 'Desktop shortcut was not created' }
+          $env:STAGEDECK_TEST_EXE = $exe
+          npm run test:ui
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Write-Host "Customer install of StageDeck $version verified at $exe"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: StageDeck-Windows-tested-build
@@ -60,3 +99,47 @@ jobs:
             release/win-unpacked/resources/installers/*
             plugin/com.stagedeck.presentations.sdPlugin/windows/StageDeckPlugin.exe
           if-no-files-found: error
+
+  macos:
+    name: macOS (native helpers, UI, universal app)
+    runs-on: macos-latest
+    # See the Windows job: limits are per step so a late runner assignment is not reported as a hang.
+    timeout-minutes: 60
+    env:
+      STAGEDECK_UNSIGNED_CI: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+        timeout-minutes: 10
+      - name: Build universal ScreenCaptureKit and display helpers
+        timeout-minutes: 5
+        run: |
+          npm run native
+          lipo -archs src/native/display-helper | grep -q 'x86_64 arm64'
+          lipo -archs src/native/window-capture | grep -q 'x86_64 arm64'
+      - run: npm run assets
+      - run: npm run plugin
+      - run: npm test
+        timeout-minutes: 5
+      - name: PDF playback, themes, labels and Stream Deck protocol on macOS
+        timeout-minutes: 8
+        run: |
+          node scripts/create-fixtures.cjs
+          npm run test:ui
+      - name: Build the universal app (ad-hoc signed test build)
+        timeout-minutes: 20
+        run: npx electron-builder --mac dir --universal --publish never
+      - name: Verify the packaged app and run it
+        timeout-minutes: 8
+        run: |
+          app=release/mac-universal/StageDeck.app
+          codesign --verify --deep --strict "$app"
+          lipo -archs "$app/Contents/MacOS/StageDeck" | grep -q 'x86_64 arm64'
+          test -f "$app/Contents/Resources/installers/com.stagedeck.presentations.streamDeckPlugin"
+          test -f "$app/Contents/Resources/installers/StageDeck XL.streamDeckProfile"
+          test -x "$app/Contents/Resources/app.asar.unpacked/src/native/window-capture"
+          STAGEDECK_TEST_EXE="$PWD/$app/Contents/MacOS/StageDeck" npm run test:ui

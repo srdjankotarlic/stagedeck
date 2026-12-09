@@ -2,6 +2,14 @@
 
 Stability takes priority over startup speed. Existing PowerPoint readiness, output placement, capture and complete-close checks remain in place.
 
+## StageDeck 0.6.0: Windows and macOS CI
+
+- Every push and pull request now runs on **Windows and macOS** in GitHub Actions. The new macOS job builds the universal ScreenCaptureKit and display helpers and runs the unit and UI/PDF/Stream Deck protocol tests from source. It then packages the universal app with an ad-hoc test signature and runs the same UI tests against the packaged app. Released Mac builds are still signed on the build Mac with the persistent identity.
+- The Windows job now also installs the **complete customer download** with `Install-StageDeck.cmd -NoPause`, the same way a customer does. It checks the installed app and Elgato plugin versions, the install report and the desktop shortcut, then runs the UI tests against the app installed in Program Files.
+- `Install-StageDeck.cmd` forwards its arguments, so `-NoPause` allows unattended installs. The installer's expected version is now checked against `package.json` by a unit test, as is the Elgato plugin version. A unit test also requires a UTF-8 BOM in every PowerShell script that contains non-ASCII text, which Windows PowerShell 5.1 needs.
+- Job time limits now apply to each step. A late hosted-runner assignment is no longer reported as a hung test.
+- As before, hosted runners have no desktop PowerPoint or physical Stream Deck. Native Office output on a specific Windows computer still needs the packaged `Proveri Windows.cmd` check.
+
 ## StageDeck 0.5.9 Windows test build
 
 For layouts with one Slides display and up to one Presenter View display, StageDeck uses PowerPoint's native fullscreen windows. Win32 resolves the monitor bounds from the center of the selected display. Layouts that duplicate a role still use captured outputs. The application checks that native windows remain on their assigned displays while live.
