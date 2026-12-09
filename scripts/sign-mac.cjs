@@ -3,6 +3,8 @@ const {execFileSync}=require('node:child_process');
 module.exports=async context=>{
  if(context.electronPlatformName!=='darwin')return;
  const base=path.join(os.homedir(),'Library/Application Support/StageDeck Signing');
+ // CI builds have no access to the private identity: keep electron-builder's ad-hoc signature (test builds only, never released).
+ if(process.env.STAGEDECK_UNSIGNED_CI==='1'&&!fs.existsSync(path.join(base,'identity.json'))){console.log('CI build: kept ad-hoc signature; release builds use the persistent identity.');return;}
  if(!fs.existsSync(path.join(base,'identity.json')))throw Error('Restore the persistent StageDeck signing identity before building. Creating a new identity would reset macOS permissions.');
  const identity=JSON.parse(fs.readFileSync(path.join(base,'identity.json'),'utf8'));
  const password=fs.readFileSync(path.join(base,'keychain-password'),'utf8').trim();

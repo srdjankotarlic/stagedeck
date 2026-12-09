@@ -6,9 +6,27 @@
 
 PDFs play directly in StageDeck. PowerPoint files use the desktop Microsoft PowerPoint app, so you can show its native Presenter View with speaker notes on a separate display. Run the show with a mouse or use the included Elgato Stream Deck XL plugin. StageDeck runs locally and requires no account.
 
-![StageDeck's 32-slot grid with PDF and PowerPoint previews for a sample conference](docs/media/stage-deck-powerpoint-pdf-grid.webp)
+[![CI: Windows and macOS](https://github.com/srdjankotarlic/stagedeck/actions/workflows/verify.yml/badge.svg)](https://github.com/srdjankotarlic/stagedeck/actions/workflows/verify.yml) [![Latest release](https://img.shields.io/github/v/release/srdjankotarlic/stagedeck?label=release)](https://github.com/srdjankotarlic/stagedeck/releases/latest) ![Windows 10/11 · macOS 13+](https://img.shields.io/badge/platform-Windows%2010%2F11%20%C2%B7%20macOS%2013%2B-4a7bd8) [![MIT license](https://img.shields.io/badge/license-MIT-2ea043)](LICENSE)
 
-[What it does](#what-stagedeck-does) · [First show](#run-your-first-show) · [Stream Deck XL](#elgato-stream-deck-xl) · [Installation](#installation-and-requirements) · [Project website](https://srdjankotarlic.github.io/stagedeck/)
+![18-second StageDeck demo: load decks and PDFs, label Stream Deck keys, assign displays, press GO and advance slides](docs/media/stagedeck-demo.gif)
+
+▶ [Watch the demo as an MP4 video](docs/media/stagedeck-demo.mp4) (18 s, recorded from the real app with generated sample files)
+
+[Features](#features-at-a-glance) · [What it does](#what-stagedeck-does) · [First show](#run-your-first-show) · [Stream Deck XL](#elgato-stream-deck-xl) · [Install on Windows](#install-on-windows) · [Install on Mac](#install-on-mac) · [FAQ](#faq) · [Project website](https://srdjankotarlic.github.io/stagedeck/)
+
+## Features at a glance
+
+- **One desk for the whole show:** 32 slots for PowerPoint decks and PDFs, separate events, linked folders, and a lock before you go live.
+- **Safe playback:** clicking a card only selects it. Nothing reaches the audience until you press **GO**. A repeated GO is harmless and stale commands are rejected.
+- **Real PowerPoint:** slides, animations, embedded video and native Presenter View with speaker notes, played by desktop PowerPoint.
+- **PDFs without Office:** fullscreen PDF playback on one or more audience displays.
+- **Up to three displays:** give each screen the Controls, Presenter View or Slides role. A disconnected screen never silently moves your output elsewhere.
+- **Stream Deck XL (optional):** a 32-key profile, one press to go live and the next to close, with custom labels up to 64 px.
+- **Windows and Mac:** Windows 10/11 x64 installer with the native Elgato plugin. Universal macOS app for Intel and Apple Silicon.
+- **Private and local:** no account, no cloud, no telemetry. English and Serbian interface, dark and light themes.
+- **Free and open source** under the MIT license.
+
+![StageDeck's 32-slot grid with PDF and PowerPoint previews for a sample conference](docs/media/stage-deck-powerpoint-pdf-grid.webp)
 
 ## What StageDeck does
 
@@ -54,10 +72,25 @@ The Windows and Mac downloads both include the plugin and the 32-key **StageDeck
 
 ## Installation and requirements
 
-| Download | How to install |
-| --- | --- |
-| [**Windows ZIP**](https://github.com/srdjankotarlic/stagedeck/releases/latest/download/StageDeck-Windows.zip) | Windows 10 or 11, x64. Extract the ZIP and run `Install-StageDeck.cmd` for StageDeck and the Elgato plugin. Run `StageDeck-Setup.exe` to install the app on its own. |
-| [**Mac ZIP**](https://github.com/srdjankotarlic/stagedeck/releases/latest/download/StageDeck-Mac.zip) | macOS 13 or newer, Intel or Apple Silicon. Extract the ZIP, open `StageDeck.dmg`, and drag StageDeck into Applications. Follow the installation guide for macOS permissions. |
+### Install on Windows
+
+1. Download [**StageDeck-Windows.zip**](https://github.com/srdjankotarlic/stagedeck/releases/latest/download/StageDeck-Windows.zip) (Windows 10 or 11, x64).
+2. Right-click the ZIP and choose **Extract All**. Don't run the installer from inside the ZIP.
+3. Double-click **`Install-StageDeck.cmd`** and approve the administrator prompt. It installs StageDeck to `Program Files\StageDeck`, installs or updates the Elgato plugin, keeps your existing Stream Deck profiles, backs up your StageDeck library and checks every installed version.
+4. Start StageDeck from the desktop shortcut or the Start menu.
+
+To install only the app, run `StageDeck-Setup.exe`. IT admins can install without prompts: `Install-StageDeck.cmd -NoPause` from an elevated prompt, or `StageDeck-Setup.exe /S`. If Windows SmartScreen warns about an unknown publisher, choose **More info → Run anyway**. StageDeck has no commercial code-signing certificate. Use `SHA256SUMS.txt` to check the download.
+
+### Install on Mac
+
+1. Download [**StageDeck-Mac.zip**](https://github.com/srdjankotarlic/stagedeck/releases/latest/download/StageDeck-Mac.zip) (macOS 13 or newer, Intel or Apple Silicon).
+2. Open the ZIP, open **`StageDeck.dmg`** and drag StageDeck into **Applications**.
+3. Start StageDeck. If macOS says it can't verify the developer, open **System Settings → Privacy & Security** and choose **Open Anyway** for StageDeck. The build is signed but not notarized by Apple. Keep the other system protections on.
+4. For PowerPoint, allow **Accessibility**, **Automation** and **Screen & System Audio Recording** for StageDeck when macOS asks. PDFs need none of these.
+
+Updates install over the previous version and keep your events, labels and macOS permissions.
+
+### Requirements
 
 | File or device | Requirement |
 | --- | --- |
@@ -74,6 +107,32 @@ StageDeck opens in English and uses dark mode on a new installation. Switch to S
 | Optional light mode | Serbian interface |
 | --- | --- |
 | ![The presentation grid in light mode](docs/media/stage-deck-light-theme.webp) | ![StageDeck with Serbian navigation, menus, and controls](docs/media/stage-deck-serbian-interface.webp) |
+
+## FAQ
+
+**Is StageDeck really free?**
+Yes. StageDeck is open source under the MIT license, with no account, trial or watermark.
+
+**Do I need Microsoft PowerPoint?**
+Only for PowerPoint files. PDFs play inside StageDeck without Office. To play a deck without PowerPoint, export it to PDF first. You won't get animations, video or Presenter View that way.
+
+**Does it work without a Stream Deck?**
+Yes. The whole show runs from the StageDeck window with a mouse, keyboard or presentation clicker. The Stream Deck XL is optional.
+
+**Can I use a Stream Deck other than the XL?**
+The included profile is designed for the 32-key XL. The plugin's key action works on any Stream Deck. Place the keys yourself and give each one its slot number.
+
+**What happens if a display disconnects during the show?**
+StageDeck stops the output instead of moving your slides onto another screen, such as the operator's. Reconnect the display, check the layout in **Displays** and press **GO** again.
+
+**Windows says "Windows protected your PC". Is it safe?**
+SmartScreen shows this for apps without a paid code-signing certificate. Check the file against `SHA256SUMS.txt` from the release, then choose **More info → Run anyway**. Every Windows release is built and tested by the public [GitHub Actions workflow](https://github.com/srdjankotarlic/stagedeck/actions/workflows/verify.yml).
+
+**Where are my events stored? How do I uninstall?**
+Your events are stored in `%APPDATA%\StageDeck` on Windows and `~/Library/Application Support/StageDeck` on Mac. Your presentation files stay where they are. To uninstall on Windows, use **Settings → Apps**. On Mac, drag StageDeck from Applications to the Trash.
+
+**Does StageDeck send my files anywhere?**
+No. Everything runs locally. The Stream Deck connection uses an authenticated localhost link on your computer only.
 
 StageDeck is free under the [MIT license](LICENSE). If it helps you run a show, star the repository or share it with your crew. Use GitHub Issues to report a problem or tell us what would help in your setup.
 
