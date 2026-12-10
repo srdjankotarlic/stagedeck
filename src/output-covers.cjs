@@ -74,7 +74,9 @@ class OutputCovers {
   // Puts a cover in front of every given display that is not already covered.
   // With remember, displays that still show their normal desktop are
   // photographed first and the pictures are kept for the end of the show.
-  async cover(displays, { images, remember = false } = {}) {
+  // With pictureOnly, a display without a picture gets no cover instead of a
+  // black one.
+  async cover(displays, { images, remember = false, pictureOnly = false } = {}) {
     let pictures = images || this.idle;
     if (remember) {
       const fresh = displays.filter(d => !this.idle.has(d.id) && !this.covered(d.id));
@@ -88,11 +90,11 @@ class OutputCovers {
       if (held.length) { for (const window of held) window.moveTop(); return; }
       const existing = this.covers.get(display.id);
       if (existing && !existing.isDestroyed()) { existing.moveTop(); return; }
-      await this.open(display, pictures);
+      await this.open(display, pictures, pictureOnly);
     }));
   }
 
-  async open(display, pictures) {
+  async open(display, pictures, pictureOnly = false) {
     // On macOS a panel stays above other apps' full-screen Spaces without
     // hiding StageDeck from the Dock.
     const window = new BrowserWindow({
@@ -109,6 +111,12 @@ class OutputCovers {
     try { await window.loadFile(PAGE); } catch (error) { if (window.isDestroyed()) return; throw error; }
     const image = (await pictures).get(display.id) || '';
     if (window.isDestroyed()) return;
+    if (!image && pictureOnly) {
+      if (this.covers.get(display.id) === window) this.covers.delete(display.id);
+      window.destroy();
+      this.trace('cover:skipped', `${display.id} no picture`);
+      return;
+    }
     const id = window.webContents.id;
     await new Promise(resolve => {
       const timer = setTimeout(resolve, PAINT_TIMEOUT);

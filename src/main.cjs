@@ -354,12 +354,15 @@ async function toggle(index) {
       if(plan.missing.length)throw Error('Dodeljeni ekran nije priključen. Proveri Ekrane.');
       if(!plan.slides.length)throw Error('Za PDF izaberi bar jedan Slajdovi ekran.');
       projectionPlan={labels:Object.fromEntries(screen.getAllDisplays().map(d=>[d.id,d.label])),assignments:{...plan.assignments},appControlId:plan.control.id};
-      // Windows draws a full-screen window black for a frame when it is first
-      // shown. As during a switch, the PDF opens behind a picture of the
-      // desktop, which is released once the page is on screen.
-      const covering = process.platform === 'win32' ? covers.cover(plan.slides, {remember: true}) : Promise.resolve();
       // Photograph the desktop while the PDF loads, for a later PowerPoint close.
       const remembered = covers.canCapture() ? covers.capture(outputDisplays('pptx').filter(d => !covers.idle.has(d.id) && !covers.covered(d.id))) : Promise.resolve(new Map());
+      // Windows can draw a full-screen window black for a frame when it first
+      // appears. As during a switch, the PDF opens behind a picture: here the
+      // desktop photo, released once the page is on screen. A display without
+      // a photo gets no cover, since a black one would be worse.
+      const covering = process.platform === 'win32'
+        ? covers.cover(plan.slides, {images: remembered.then(found => new Map([...covers.idle, ...found])), pictureOnly: true})
+        : Promise.resolve();
       const [[firstPage], pictures] = await Promise.all([Promise.all(plan.slides.map(display => openPdfOutput(display, slot))), remembered, covering]);
       for (const [id, image] of pictures) covers.idle.set(id, image);
       if (screenChangePending) throw Error('Ekran je odvojen tokom pokretanja. Proveri raspored pa ponovi.');
