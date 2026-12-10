@@ -39,6 +39,18 @@ jobs:
       - name: Actual Windows window capture without Office
         timeout-minutes: 5
         run: node scripts/check-windows-capture.cjs
+      - name: No black screen or Office window between presentations (simulated PowerPoint)
+        timeout-minutes: 8
+        run: |
+          node scripts/create-fixtures.cjs
+          node scripts/check-windows-transitions.cjs
+      - name: Keep the Windows transition samples
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: windows-transitions
+          path: .test-output/transitions/
+          if-no-files-found: ignore
       - name: Real Win32 routing and Office retry filter
         timeout-minutes: 5
         shell: powershell

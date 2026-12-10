@@ -3,7 +3,7 @@
 // last frame of the presentation that is being replaced. The screen never sits
 // on black while Office works.
 const path = require('node:path');
-const { BrowserWindow, desktopCapturer, ipcMain, systemPreferences } = require('electron');
+const { BrowserWindow, desktopCapturer, ipcMain, screen, systemPreferences } = require('electron');
 
 const PAGE = path.join(__dirname, '../ui/cover.html');
 const PRELOAD = path.join(__dirname, 'cover-preload.cjs');
@@ -29,6 +29,7 @@ class OutputCovers {
     this.held = new Map();    // display id -> frozen output windows of the previous presentation
     this.painted = new Map(); // webContents id -> callback
     this.removing = new Set(); // removals that are still in progress
+    this.waits = new Set();    // Office windows that are still closing behind the covers
     ipcMain.on('cover:painted', event => this.painted.get(event.sender.id)?.());
   }
 
@@ -54,8 +55,11 @@ class OutputCovers {
         desktopCapturer.getSources({ types: ['screen'], thumbnailSize: { width, height }, fetchWindowIcons: false }),
         new Promise((_, reject) => { timer = setTimeout(() => reject(Error('screen capture timed out')), CAPTURE_TIMEOUT); })
       ]);
+      // Some Windows display drivers report no display id; with a single
+      // screen the picture can only belong to it.
+      const only = screen.getAllDisplays().length === 1 && sources.length === 1 ? sources[0] : null;
       for (const display of displays) {
-        const source = sources.find(s => s.display_id === String(display.id));
+        const source = sources.find(s => s.display_id === String(display.id)) || only;
         if (source && !source.thumbnail.isEmpty()) {
           images.set(display.id, 'data:image/jpeg;base64,' + source.thumbnail.toJPEG(90).toString('base64'));
         }
@@ -70,7 +74,9 @@ class OutputCovers {
   // Puts a cover in front of every given display that is not already covered.
   // With remember, displays that still show their normal desktop are
   // photographed first and the pictures are kept for the end of the show.
-  async cover(displays, { images, remember = false } = {}) {
+  // With pictureOnly, a display without a picture gets no cover instead of a
+  // black one.
+  async cover(displays, { images, remember = false, pictureOnly = false } = {}) {
     let pictures = images || this.idle;
     if (remember) {
       const fresh = displays.filter(d => !this.idle.has(d.id) && !this.covered(d.id));
@@ -84,11 +90,11 @@ class OutputCovers {
       if (held.length) { for (const window of held) window.moveTop(); return; }
       const existing = this.covers.get(display.id);
       if (existing && !existing.isDestroyed()) { existing.moveTop(); return; }
-      await this.open(display, pictures);
+      await this.open(display, pictures, pictureOnly);
     }));
   }
 
-  async open(display, pictures) {
+  async open(display, pictures, pictureOnly = false) {
     // On macOS a panel stays above other apps' full-screen Spaces without
     // hiding StageDeck from the Dock.
     const window = new BrowserWindow({
@@ -105,6 +111,12 @@ class OutputCovers {
     try { await window.loadFile(PAGE); } catch (error) { if (window.isDestroyed()) return; throw error; }
     const image = (await pictures).get(display.id) || '';
     if (window.isDestroyed()) return;
+    if (!image && pictureOnly) {
+      if (this.covers.get(display.id) === window) this.covers.delete(display.id);
+      window.destroy();
+      this.trace('cover:skipped', `${display.id} no picture`);
+      return;
+    }
     const id = window.webContents.id;
     await new Promise(resolve => {
       const timer = setTimeout(resolve, PAINT_TIMEOUT);
@@ -118,12 +130,24 @@ class OutputCovers {
     this.trace('cover:shown', `${display.id}${image ? '' : ' black'}`);
   }
 
-  // Frozen output windows stay in front of their monitors until release().
+  // Frozen output windows stay in front of their monitors until release(). A
+  // Windows PDF output is an ordinary window, and PowerPoint's editor and
+  // slideshow would open above it while the next deck starts.
   hold(entries) {
     for (const { displayId, window } of entries) {
       if (!window || window.isDestroyed()) continue;
+      window.setAlwaysOnTop(true, 'screen-saver');
+      window.moveTop();
       this.held.set(displayId, [...(this.held.get(displayId) || []), window]);
     }
+  }
+
+  // PowerPoint is still closing windows behind the covers: release() keeps the
+  // covers and frozen frames until the given promise settles.
+  after(promise) {
+    const wait = Promise.resolve(promise).catch(() => {});
+    this.waits.add(wait);
+    wait.then(() => this.waits.delete(wait));
   }
 
   // The next output is visible: remove frozen frames and covers, keep the
@@ -135,7 +159,7 @@ class OutputCovers {
     this.held.clear();
     this.covers.clear();
     if (windows.length) {
-      const wait = delay ? new Promise(resolve => setTimeout(resolve, delay)) : Promise.resolve();
+      const wait = Promise.all([delay ? new Promise(resolve => setTimeout(resolve, delay)) : null, ...this.waits]);
       const done = wait.then(() => Promise.all(windows.map(removeWindow)));
       this.removing.add(done);
       done.finally(() => this.removing.delete(done));

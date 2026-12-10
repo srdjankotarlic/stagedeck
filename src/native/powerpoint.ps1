@@ -4,6 +4,8 @@
 . (Join-Path $PSScriptRoot 'windows-display.ps1')
 . (Join-Path $PSScriptRoot 'powerpoint-lifecycle.ps1')
 [PptDisplay]::RegisterOfficeMessageFilter() | Out-Null
+# StageDeck keeps a loaded worker in reserve; this line says it is ready.
+[Console]::WriteLine('{"ready":true}')
 $ppt = $null
 $sessions = @{}
 while ($null -ne ($line = [Console]::ReadLine())) {

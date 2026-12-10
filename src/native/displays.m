@@ -26,9 +26,43 @@ static BOOL apply(NSArray *frames,BOOL restore) {
     CGError mirrorError=CGConfigureDisplayMirrorOfDisplay(config,id,master);if(mirrorError!=kCGErrorSuccess){fprintf(stderr,"Mirror %u -> %u failed (%d)\n",id,master,mirrorError);CGCancelDisplayConfiguration(config);return NO;}}
   CGError completeError=CGCompleteDisplayConfiguration(config,kCGConfigureForSession);if(completeError)fprintf(stderr,"Display commit failed (%d)\n",completeError);return completeError==kCGErrorSuccess;
 }
+// PowerPoint's windows as the window server draws them. A window PowerPoint has
+// closed keeps fading out for a moment, with its alpha going down to zero.
+static NSSet *officeProcesses(void){
+  NSMutableSet *owners=[NSMutableSet set];
+  for(NSRunningApplication *running in [[NSWorkspace sharedWorkspace] runningApplications])
+    if([running.bundleIdentifier.lowercaseString isEqualToString:@"com.microsoft.powerpoint"])[owners addObject:@(running.processIdentifier)];
+  return owners;
+}
+static NSArray *officeWindows(NSSet *owners){
+  NSMutableArray *list=[NSMutableArray array];if(!owners.count)return list;
+  NSArray *windows=CFBridgingRelease(CGWindowListCopyWindowInfo(kCGWindowListOptionAll|kCGWindowListExcludeDesktopElements,kCGNullWindowID));
+  for(NSDictionary *w in windows){
+    if(![owners containsObject:w[(__bridge NSString *)kCGWindowOwnerPID]])continue;
+    NSDictionary *b=w[(__bridge NSString *)kCGWindowBounds];
+    [list addObject:@{@"id":w[(__bridge NSString *)kCGWindowNumber]?:@0,@"x":b[@"X"]?:@0,@"y":b[@"Y"]?:@0,@"width":b[@"Width"]?:@0,@"height":b[@"Height"]?:@0,
+      @"alpha":w[(__bridge NSString *)kCGWindowAlpha]?:@1,@"onscreen":@([w[(__bridge NSString *)kCGWindowIsOnscreen] boolValue]),@"name":w[(__bridge NSString *)kCGWindowName]?:@""}];
+  }
+  return list;
+}
 int main(int argc,const char *argv[]){@autoreleasepool{
   if(argc<3)return 1;
   NSString *operation=@(argv[1]),*file=@(argv[2]);NSFileManager *fm=[NSFileManager defaultManager];BOOL ok=YES;
+  if([operation isEqualToString:@"windows"]){
+    NSData *result=[NSJSONSerialization dataWithJSONObject:@{@"ok":@YES,@"windows":officeWindows(officeProcesses())} options:0 error:NULL];
+    puts([[NSString alloc] initWithData:result encoding:NSUTF8StringEncoding].UTF8String);return 0;
+  }
+  // One line of PowerPoint windows about every 15 ms, for at most 5 seconds,
+  // while StageDeck waits for a closed show to fade out.
+  if([operation isEqualToString:@"watch-office"]){
+    NSSet *owners=officeProcesses();
+    for(int line=0;line<330;line++){@autoreleasepool{
+      NSData *windows=[NSJSONSerialization dataWithJSONObject:officeWindows(owners) options:0 error:NULL];
+      fwrite(windows.bytes,1,windows.length,stdout);fputc('\n',stdout);fflush(stdout);
+      usleep(15000);
+    }}
+    return 0;
+  }
   if([operation isEqualToString:@"restore"]){
     if([fm fileExistsAtPath:file]){NSArray *frames=[NSJSONSerialization JSONObjectWithData:[NSData dataWithContentsOfFile:file] options:0 error:NULL];ok=[frames isKindOfClass:[NSArray class]]&&apply(frames,YES);if(ok)[fm removeItemAtPath:file error:NULL];}
   }else if([operation isEqualToString:@"prepare"]&&argc==4){

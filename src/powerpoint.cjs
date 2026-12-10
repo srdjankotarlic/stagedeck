@@ -1,11 +1,19 @@
 const { execFile, spawn } = require('node:child_process');
+const os = require('node:os');
 const path = require('node:path');
 const readline = require('node:readline');
 const nativeDirectory = path.join(__dirname, 'native').replace(/app\.asar([\\/])/, 'app.asar.unpacked$1');
+// A standby worker starts this long after a show begins, at low priority, so it
+// never competes with PowerPoint drawing the first slides.
+const STANDBY_DELAY = 2000;
 class PowerPoint {
   constructor() { this.pending = new Map(); this.counter = 0; this.queue = Promise.resolve(); }
   diagnostics() { return this.lastFailure||null; }
   warmup() { if (process.platform === 'win32' && !this.child) this.startWindows(); }
+  // Windows: the worker that controlled Office has to exit once Office closes.
+  // A second worker, started while the show runs, then takes over at once, so
+  // the stop does not wait for PowerShell to start again.
+  standby() { if (process.platform === 'win32' && !this.spare) this.spare = this.spawnWindows(true); }
   execute(operation, file = '', output = '', options = {}) {
     const next = this.queue.then(async () => {
       if (operation === 'start' && process.platform === 'darwin') {
@@ -13,6 +21,10 @@ class PowerPoint {
         if (options.multipleDisplays !== false && options.control && options.audienceIndex) await this.run('configure', file, output, {...options, wasSaved:prepared.wasSaved});
       }
       const result = await this.run(operation, file, output, options);
+      if (process.platform === 'win32' && operation === 'start') {
+        clearTimeout(this.standbyTimer);
+        this.standbyTimer = setTimeout(() => this.standby(), STANDBY_DELAY);
+      }
       if (process.platform === 'win32' && result.officeClosed) {
         // Office 2010 may retain its editor until the automation worker exits.
         await this.retireWindows();
@@ -71,11 +83,34 @@ class PowerPoint {
       child.stdin.end();
     });
   }
-  startWindows() {
+  spawnWindows(standby = false) {
     const powershell = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe');
-    this.child = spawn(powershell, ['-NoLogo', '-NoProfile', '-STA', '-ExecutionPolicy', 'Bypass', '-File', path.join(nativeDirectory, 'powerpoint.ps1')], { windowsHide: true, stdio: ['pipe','pipe','pipe'] });
-    const child = this.child;
-    readline.createInterface({ input: child.stdout }).on('line', line => {
+    const child = spawn(powershell, ['-NoLogo', '-NoProfile', '-STA', '-ExecutionPolicy', 'Bypass', '-File', path.join(nativeDirectory, 'powerpoint.ps1')], { windowsHide: true, stdio: ['pipe','pipe','pipe'] });
+    child.stderrText = '';
+    child.stderr.on('data', chunk => { child.stderrText = (child.stderrText + chunk).slice(-2000); });
+    // The worker reports once PowerShell has loaded its Win32 and Office helpers.
+    child.ready = new Promise(resolve => {
+      child.once('error', () => resolve(false));
+      child.once('exit', () => resolve(false));
+      readline.createInterface({ input: child.stdout }).on('line', line => {
+        if (line.trim() === '{"ready":true}') resolve(true);
+        else child.onLine?.(line);
+      });
+    });
+    if (standby) {
+      try { os.setPriority(child.pid, os.constants.priority.PRIORITY_BELOW_NORMAL); } catch { /* Not essential. */ }
+      const gone = () => { if (this.spare === child) this.spare = null; };
+      child.once('error', gone); child.once('exit', gone);
+    }
+    return child;
+  }
+  startWindows() {
+    let child = this.spare;
+    this.spare = null;
+    if (!child || child.exitCode !== null || child.signalCode !== null) child = this.spawnWindows();
+    else try { os.setPriority(child.pid, os.constants.priority.PRIORITY_NORMAL); } catch { /* Not essential. */ }
+    this.child = child;
+    child.onLine = line => {
       if (this.child !== child) return;
       try {
         const message = JSON.parse(line), p = this.pending.get(message.id);
@@ -84,9 +119,10 @@ class PowerPoint {
         if(message.error){this.lastFailure={operation:p.operation,...message.diagnostics,message:message.error};p.reject(Error(message.error));}
         else p.resolve(message.result);
       } catch { /* PowerShell startup messages are not protocol replies. */ }
-    });
+    };
     const failed = error => {
       if (this.child !== child) return;
+      const stderr = child.stderrText;
       const message=error?.message||('PowerPoint Windows veza je prekinuta.'+(stderr?' '+stderr.trim().slice(-1000):''));
       this.lastFailure={stage:'windows-worker',message};
       for (const p of this.pending.values()) { clearTimeout(p.timer); p.reject(Error(message)); }
@@ -94,8 +130,7 @@ class PowerPoint {
     };
     child.on('error', failed); child.on('exit', () => failed());
     child.stdin.on('error', failed);
-    let stderr='';child.stderr.on('data', chunk => {stderr=(stderr+chunk).slice(-2000);});
   }
-  dispose() { this.child?.kill(); }
+  dispose() { clearTimeout(this.standbyTimer); this.child?.kill(); this.spare?.kill(); this.spare = null; }
 }
 module.exports = { PowerPoint };
