@@ -2,6 +2,8 @@
 
 **Run every PowerPoint deck and PDF of your show from one desk. Press GO to send clean fullscreen slides to the audience. The speaker keeps PowerPoint's own Presenter View, with notes and the next slide, on a separate screen.** Free and open source for Windows and macOS, with optional one-key control from an Elgato Stream Deck XL.
 
+By **[Srdjan Kotarlic](https://github.com/srdjankotarlic)**, independent developer of live-production tools.
+
 Built for and used in real live-event production: conferences, churches, schools, corporate events and award nights. No account, no cloud, no watermark.
 
 [![CI: Windows and macOS](https://github.com/srdjankotarlic/stagedeck/actions/workflows/verify.yml/badge.svg)](https://github.com/srdjankotarlic/stagedeck/actions/workflows/verify.yml) [![Latest release](https://img.shields.io/github/v/release/srdjankotarlic/stagedeck?label=release&color=2ea44f)](https://github.com/srdjankotarlic/stagedeck/releases/latest) [![Downloads](https://img.shields.io/github/downloads/srdjankotarlic/stagedeck/total?color=4a7bd8)](https://github.com/srdjankotarlic/stagedeck/releases) ![Windows 10/11 x64](https://img.shields.io/badge/Windows-10%2F11%20x64-0078d4) ![macOS 13+ Intel & Apple Silicon](https://img.shields.io/badge/macOS-13%2B%20Intel%20%26%20Apple%20Silicon-555) [![MIT license](https://img.shields.io/badge/license-MIT-2ea043)](LICENSE)
