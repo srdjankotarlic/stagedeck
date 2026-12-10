@@ -233,10 +233,7 @@ async function openPdfOutput(display, slot) {
     autoHideMenuBar: true, title: slot.name, ...(mac ? {frame: false, hasShadow: false} : {}),
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'), contextIsolation: true,
-      nodeIntegration: false, sandbox: true,
-      // A hidden page that is throttled has no frame ready when the window is
-      // shown, and Windows then shows one black frame first.
-      backgroundThrottling: false
+      nodeIntegration: false, sandbox: true
     }
   });
   if (mac) {
@@ -357,9 +354,13 @@ async function toggle(index) {
       if(plan.missing.length)throw Error('Dodeljeni ekran nije priključen. Proveri Ekrane.');
       if(!plan.slides.length)throw Error('Za PDF izaberi bar jedan Slajdovi ekran.');
       projectionPlan={labels:Object.fromEntries(screen.getAllDisplays().map(d=>[d.id,d.label])),assignments:{...plan.assignments},appControlId:plan.control.id};
+      // Windows draws a full-screen window black for a frame when it is first
+      // shown. As during a switch, the PDF opens behind a picture of the
+      // desktop, which is released once the page is on screen.
+      const covering = process.platform === 'win32' ? covers.cover(plan.slides, {remember: true}) : Promise.resolve();
       // Photograph the desktop while the PDF loads, for a later PowerPoint close.
       const remembered = covers.canCapture() ? covers.capture(outputDisplays('pptx').filter(d => !covers.idle.has(d.id) && !covers.covered(d.id))) : Promise.resolve(new Map());
-      const [[firstPage], pictures] = await Promise.all([Promise.all(plan.slides.map(display => openPdfOutput(display, slot))), remembered]);
+      const [[firstPage], pictures] = await Promise.all([Promise.all(plan.slides.map(display => openPdfOutput(display, slot))), remembered, covering]);
       for (const [id, image] of pictures) covers.idle.set(id, image);
       if (screenChangePending) throw Error('Ekran je odvojen tokom pokretanja. Proveri raspored pa ponovi.');
       live = {id: slot.id, path: slot.path, name: slot.name, kind: 'pdf', ...firstPage};
