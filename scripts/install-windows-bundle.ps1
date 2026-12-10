@@ -1,6 +1,6 @@
 param([string]$StageDeckAppData=$env:APPDATA,[switch]$NoPause)
 $ErrorActionPreference='Stop'
-$expected='0.6.1'
+$expected='0.6.2'
 $identity=[Security.Principal.WindowsIdentity]::GetCurrent()
 $principal=New-Object Security.Principal.WindowsPrincipal($identity)
 if(-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)){

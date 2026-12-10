@@ -2,6 +2,15 @@
 
 Full notes, downloads and test runs for each version are on the [releases page](https://github.com/srdjankotarlic/stagedeck/releases).
 
+## 0.6.2 (2026-12-10)
+- When a PowerPoint show ends, PowerPoint's own window no longer blinks on the Notes screen. PowerPoint keeps closing its windows for a moment after it reports the show closed. StageDeck now keeps the desktop picture up until they are gone:
+  - Mac: StageDeck follows PowerPoint's windows until they have faded out.
+  - Windows: StageDeck waits out the system's close animation.
+- Windows: switching from a PDF to PowerPoint no longer shows PowerPoint's editor or a black slideshow start in front of the PDF.
+- Windows: stopping a show no longer waits for PowerShell to start again after Office closes.
+- Windows: a PDF no longer shows one black frame when it opens.
+- Windows CI plays every transition with simulated PowerPoint windows while the screen is sampled about 45 times a second. Black frames, Office windows or covers left on screen fail the build.
+
 ## 0.6.1 (2026-12-10)
 - No black screens between presentations. While StageDeck switches, the last frame of the current presentation stays up until the next one is ready. While PowerPoint opens or closes, the audience sees the desktop instead of black.
 - Faster on Mac, measured with real PowerPoint on one display:
