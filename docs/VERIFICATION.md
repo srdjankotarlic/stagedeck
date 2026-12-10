@@ -22,13 +22,25 @@ A ScreenCaptureKit sampler recorded the main display at 60 frames per second. Me
 
 During a switch, the previous presentation's last frame stays on screen until the next one is visible.
 
+The same run was repeated with two displays:
+- The laptop showed Notes. An external 1080p display showed Slides. Both displays were sampled.
+- Every step had 0 ms of black on both displays.
+- On the Slides display:
+  - The first PowerPoint start took 3444 ms. This includes PowerPoint's Set Up Slide Show step, which multi-display starts need, at about 1.5 s.
+  - PowerPoint → PowerPoint took 3450 ms, with the previous slide held the whole time.
+  - PowerPoint → PDF took 601 ms. PDF → PowerPoint took 3048 ms.
+  - Stopping PowerPoint showed the desktop after 223 ms. Starting a PDF took 250 ms, and stopping it 36 ms.
+- StageDeck kept its Dock icon. Its outputs stayed in front of PowerPoint's windows on both displays.
+
 Frame-by-frame screenshots show where the 0.6.0 black and blinks came from:
 - The black guards.
 - The macOS close animation of full-screen windows: one black frame, then a fade.
 - Hiding StageDeck from the Dock when outputs opened. This moved the screen to another full-screen Space on the first show. It also left StageDeck without a Dock icon until it was restarted.
 
+In 0.6.1, outputs and covers are macOS panels. A separate app was put into native full screen on the output display while a panel was showing. The panel stayed on top after the Space animation, and StageDeck remained a regular Dock app. An ordinary window disappeared in that test.
+
 Not covered by this measurement:
-- Multi-display Mac layouts were not measured here.
+- Mac layouts with more than two displays were not measured.
 - Windows speed was not measured. The Windows changes (desktop pictures, held frames, keeping PowerPoint running between two PowerPoint files) are covered by the CI Office simulation and the existing Windows checks.
 
 ## StageDeck 0.6.0: Windows and macOS CI

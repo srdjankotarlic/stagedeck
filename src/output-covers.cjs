@@ -89,9 +89,11 @@ class OutputCovers {
   }
 
   async open(display, pictures) {
+    // On macOS a panel stays above other apps' full-screen Spaces without
+    // hiding StageDeck from the Dock.
     const window = new BrowserWindow({
       ...display.bounds, frame: false, show: false, alwaysOnTop: true, backgroundColor: '#000000',
-      focusable: false, skipTaskbar: true, hasShadow: false,
+      focusable: false, skipTaskbar: true, hasShadow: false, ...(process.platform === 'darwin' ? { type: 'panel' } : {}),
       webPreferences: { preload: PRELOAD, contextIsolation: true, nodeIntegration: false, sandbox: true, backgroundThrottling: false }
     });
     this.covers.set(display.id, window);

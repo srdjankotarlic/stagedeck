@@ -29,7 +29,8 @@ class MirrorOutputs{
   for(const target of targets){
    let source=null;
    if(!native){source=findWindowSource(sources,handles[target.role]);if(!source)throw Error('PowerPoint ['+target.role+']: prozor nije dostupan za prikaz. Zatvori otvorene Office dijaloge i ponovi GO.');}
-   const window=new BrowserWindow({...target.display.bounds,frame:false,show:false,alwaysOnTop:true,backgroundColor:'#000000',autoHideMenuBar:true,skipTaskbar:true,title:`StageDeck · ${target.role} · ${target.display.id}`,webPreferences:{preload:path.join(__dirname,'mirror-preload.cjs'),contextIsolation:true,nodeIntegration:false,sandbox:true,backgroundThrottling:false,session:this.session}});
+   // On macOS a panel stays above other apps' full-screen Spaces without hiding StageDeck from the Dock.
+   const window=new BrowserWindow({...target.display.bounds,...(native?{type:'panel'}:{}),frame:false,show:false,alwaysOnTop:true,backgroundColor:'#000000',autoHideMenuBar:true,skipTaskbar:true,title:`StageDeck · ${target.role} · ${target.display.id}`,webPreferences:{preload:path.join(__dirname,'mirror-preload.cjs'),contextIsolation:true,nodeIntegration:false,sandbox:true,backgroundThrottling:false,session:this.session}});
    if(native){window.setVisibleOnAllWorkspaces(true,{visibleOnFullScreen:true,skipTransformProcessType:true});window.setSimpleFullScreen(true);}else window.setFullScreen(true);
    window.setAlwaysOnTop(true,'screen-saver');
    const id=window.webContents.id;let resolve,reject;const promise=new Promise((yes,no)=>{resolve=yes;reject=no;});promise.catch(()=>{});ready.push(promise);

@@ -14,7 +14,8 @@ if(native){
 }
 addEventListener('beforeunload',()=>{stopping=true;stream?.getTracks().forEach(t=>t.stop());});
 // The next presentation is starting: hold the last frame on screen and stop capturing.
-window.output.onFreeze(()=>{frozen=true;pending=null;if(!native&&video.videoWidth){canvas.width=video.videoWidth;canvas.height=video.videoHeight;canvas.getContext('2d',{alpha:false}).drawImage(video,0,0);canvas.hidden=false;video.hidden=true;}stopping=true;stream?.getTracks().forEach(t=>t.stop());});document.addEventListener('keydown',event=>{if(event.key==='Escape')window.output.stop();});
+window.output.onFreeze(()=>{frozen=true;pending=null;if(!native&&video.videoWidth){canvas.width=video.videoWidth;canvas.height=video.videoHeight;canvas.getContext('2d',{alpha:false}).drawImage(video,0,0);canvas.hidden=false;video.hidden=true;}stopping=true;stream?.getTracks().forEach(t=>t.stop());});
+document.addEventListener('keydown',event=>{if(event.key==='Escape')window.output.stop();});
 
 let controlsTimer;document.addEventListener('mousemove',()=>{document.body.classList.add('controls-visible');clearTimeout(controlsTimer);controlsTimer=setTimeout(()=>document.body.classList.remove('controls-visible'),2200);});document.getElementById('show-controls').onclick=()=>window.output.controls();document.getElementById('close-output').onclick=()=>window.output.stop();
 
