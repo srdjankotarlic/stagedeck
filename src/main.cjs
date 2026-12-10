@@ -18,9 +18,15 @@ const { rolePlan,validateRoles } = require('./role-plan.cjs');
 const { placeSource } = require('./source-placement.cjs');
 const { MirrorOutputs } = require('./mirror-outputs.cjs');
 const { OutputCovers, removeWindow } = require('./output-covers.cjs');
+const { officeWindows, watchOffice, officeGone } = require('./office-windows.cjs');
 // How long a replaced output stays behind a newly shown one, so the new one is
 // surely on screen before the old one is removed.
 const SETTLE_MS = 120;
+// Longest wait for a closed show's PowerPoint windows to fade out on macOS.
+const OFFICE_FADE_TIMEOUT = 2000;
+// Windows animates a closing window for a moment after it is gone; Office's
+// windows stay behind the covers that much longer.
+const WINDOWS_CLOSE_MARGIN = 300;
 const { languageOf, text, localMessage, localResult, outputLabels } = require('./i18n.cjs');
 const language = () => languageOf(library.language);
 const t = (key, values) => text(language(), key, values);
@@ -39,6 +45,8 @@ let live = null, busy = false, polling = false, loading = null, lastError = '', 
 const errors = new Map(), ppt = new PowerPoint(), devices = new Map();
 let keyImages = [];
 let managedPresentation = null, projectionPlan = null, screenChangePending=false;
+// PowerPoint's windows from before the current show began: the user's own documents.
+let officeBefore = new Set();
 const bridgePort = Number(process.env.STAGEDECK_TEST_PORT || 49361);
 // Optional timing log for transition measurements; off unless STAGEDECK_TRACE names a file.
 const trace = process.env.STAGEDECK_TRACE ? (name, detail = '') => { try { fs.appendFileSync(process.env.STAGEDECK_TRACE, `${Date.now()} ${name} ${detail}\n`); } catch {} } : () => {};
@@ -117,6 +125,14 @@ async function coverNativeSources(file){
     if(!actual.windows.some(w=>unused.some(d=>intersection(w,d.bounds)>0)))return;
   }
   throw Error('PowerPoint je pomerio prozor na kontrolni ekran. Izlaz je zaustavljen da ne bi pokazao pogrešan sadržaj.');
+}
+// PowerPoint has closed the show but is still fading its windows out on the
+// output monitors; the covers stay in front of them until they are gone.
+function coverClosingOffice(watch,displays,file){
+  if(process.platform==='win32'){covers.after(new Promise(resolve=>setTimeout(resolve,WINDOWS_CLOSE_MARGIN)));return;}
+  const ids=displays.map(d=>d.id);
+  covers.after(officeGone(watch,{before:officeBefore,file,timeout:OFFICE_FADE_TIMEOUT,
+    outputs:()=>screen.getAllDisplays().filter(d=>ids.includes(d.id)).map(d=>d.bounds)}).then(result=>trace('office:faded',result)));
 }
 async function restoreProjection(){
  if(process.platform==='darwin'&&fs.existsSync(displayRecovery()))await macDisplays('restore');
@@ -217,7 +233,10 @@ async function openPdfOutput(display, slot) {
     autoHideMenuBar: true, title: slot.name, ...(mac ? {frame: false, hasShadow: false} : {}),
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'), contextIsolation: true,
-      nodeIntegration: false, sandbox: true
+      nodeIntegration: false, sandbox: true,
+      // A hidden page that is throttled has no frame ready when the window is
+      // shown, and Windows then shows one black frame first.
+      backgroundThrottling: false
     }
   });
   if (mac) {
@@ -271,8 +290,10 @@ async function stopLive({switching=false,nextKind=''}={}) {
     await covers.cover(displays);
     trace('stop:covered');
     await mirrors?.stop();
+    const watch=watchOffice();
     // Office stays open only when the next deck opens in it right away.
-    await ppt.execute('stop',current.path,'',{keepOffice:switching&&nextKind!=='pdf'});
+    try{await ppt.execute('stop',current.path,'',{keepOffice:switching&&nextKind!=='pdf'});}catch(error){watch?.stop();throw error;}
+    coverClosingOffice(watch,displays,current.path);
   }
   await closePdfOutputs();
   trace('stop:office-closed');
@@ -303,7 +324,13 @@ async function pollPpt() {
       const slot = event().slots.find(s => s && samePath(s.path, match.path));
       live = { id: slot.id, path: slot.path, kind: slot.kind, name: slot.name, slide: match.slide, total: match.total, state: match.state };
     } else {
-      if(managedPresentation){await covers.cover(outputDisplays('pptx'));await mirrors?.stop();await ppt.execute('close',managedPresentation);managedPresentation=null;await restoreProjection();await covers.end();}
+      if(managedPresentation){
+        const displays=outputDisplays('pptx');await covers.cover(displays);await mirrors?.stop();
+        const watch=watchOffice();
+        try{await ppt.execute('close',managedPresentation);}catch(error){watch?.stop();throw error;}
+        coverClosingOffice(watch,displays,managedPresentation);
+        managedPresentation=null;await restoreProjection();await covers.end();
+      }
       live = null;
     }
   } catch(error){pptError=error.message;}
@@ -339,7 +366,8 @@ async function toggle(index) {
       for (const win of pdfWindows) { win.show(); win.moveTop(); }
       trace('pdf:shown');
     } else {
-      const options=await prepareProjection();
+      const [options,known]=await Promise.all([prepareProjection(),officeWindows()]);
+      officeBefore=new Set(known.map(w=>w.id));
       trace('ppt:covered');
       powerpointStarted = true;
       const started=await ppt.execute('start',slot.path,'',options);
@@ -380,11 +408,16 @@ async function toggle(index) {
     // A failed close must stay red and retryable until Office confirms closure.
     if (!previousClosed) return fail(error, slot);
     // Show the desktop picture in front while a failed PowerPoint start is cleaned up.
-    if (powerpointStarted) await covers.cover(outputDisplays('pptx')).catch(()=>{});
+    const displays = outputDisplays('pptx');
+    if (powerpointStarted) await covers.cover(displays).catch(()=>{});
     await mirrors?.stop();
     await closePdfOutputs();
     live = null;
-    if (powerpointStarted) await ppt.execute('stop', slot.path).catch(()=>{});
+    if (powerpointStarted) {
+      const watch = watchOffice();
+      await ppt.execute('stop', slot.path).catch(()=>{});
+      coverClosingOffice(watch, displays, slot.path);
+    }
     await restoreProjection().catch(()=>{});
     await covers.end();
     return fail(error, slot);

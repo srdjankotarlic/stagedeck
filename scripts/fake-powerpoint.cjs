@@ -5,8 +5,10 @@
 // Its windows act like Office's on Windows, at their worst for the audience:
 // they are not topmost and jump to the front when they open, the slideshow is
 // black until its first slide is drawn, and the editor appears on the audience
-// screen while a deck opens and while it closes. StageDeck has to keep all of
-// that out of sight.
+// screen while a deck opens and while it closes. A closed editor also stays on
+// screen for a moment after the stop has returned, as Windows animates a closing
+// window and PowerPoint for Mac fades it out. StageDeck has to keep all of that
+// out of sight.
 const { BrowserWindow, nativeImage, screen } = require('electron');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -21,6 +23,8 @@ const DECKS = {
   '03': [[50, 80, 210], [110, 60, 200], [40, 150, 230]]
 };
 const SLIDES = 3;
+// How long a closed editor is still seen after Office reported it closed.
+const CLOSE_ANIMATION = 200;
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 const hex = color => '#' + color.map(value => value.toString(16).padStart(2, '0')).join('');
 const slideColor = (file, slide) => (DECKS[path.basename(file).slice(0, 2)] || DECKS['01'])[slide - 1];
@@ -47,12 +51,19 @@ function paint(window, color) {
   window.webContents.executeJavaScript(`document.body.style.background=${JSON.stringify(hex(color))}`).catch(() => {});
 }
 function close(window) { if (window && !window.isDestroyed()) window.destroy(); }
+// Ends the simulated close animation. Moved off every screen first, the window
+// leaves no animation of its own in the samples.
+function vanish(window) {
+  if (!window || window.isDestroyed()) return;
+  window.setBounds({ x: -32000, y: -32000, width: 200, height: 200 });
+  window.destroy();
+}
 
 class FakePowerPoint {
   constructor() { this.queue = Promise.resolve(); this.decks = new Map(); this.editor = null; this.running = false; }
   diagnostics() { return null; }
   warmup() {}
-  dispose() { for (const deck of this.decks.values()) deck.windows.forEach(close); close(this.editor); }
+  dispose() { for (const deck of this.decks.values()) deck.windows.forEach(close); close(this.editor); close(this.closing); }
   execute(operation, file = '', output = '', options = {}) {
     const next = this.queue.then(() => this.run(operation, file, output, options));
     this.queue = next.catch(() => {});
@@ -132,12 +143,19 @@ class FakePowerPoint {
       if (this.editor && !this.editor.isDestroyed()) { front(this.editor); trace('fake:editor-shown'); }
       await sleep(300);
     }
-    if (!this.decks.size) { close(this.editor); this.editor = null; }
+    // The document closes, but its editor is still seen until after the stop returns.
+    const closing = this.decks.size ? null : this.editor;
+    if (closing) this.editor = null;
     const officeClosed = options.keepOffice !== true && !this.decks.size;
     if (officeClosed) {
       // Office quits, and a fresh automation worker confirms that its windows are gone.
       this.running = false;
       await sleep(800);
+    }
+    if (closing) {
+      this.closing = closing;
+      setTimeout(() => { vanish(closing); if (this.closing === closing) this.closing = null; }, CLOSE_ANIMATION);
+      trace('fake:editor-closing');
     }
     return { ok: true, officeClosed };
   }

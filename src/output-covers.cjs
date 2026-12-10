@@ -29,6 +29,7 @@ class OutputCovers {
     this.held = new Map();    // display id -> frozen output windows of the previous presentation
     this.painted = new Map(); // webContents id -> callback
     this.removing = new Set(); // removals that are still in progress
+    this.waits = new Set();    // Office windows that are still closing behind the covers
     ipcMain.on('cover:painted', event => this.painted.get(event.sender.id)?.());
   }
 
@@ -133,6 +134,14 @@ class OutputCovers {
     }
   }
 
+  // PowerPoint is still closing windows behind the covers: release() keeps the
+  // covers and frozen frames until the given promise settles.
+  after(promise) {
+    const wait = Promise.resolve(promise).catch(() => {});
+    this.waits.add(wait);
+    wait.then(() => this.waits.delete(wait));
+  }
+
   // The next output is visible: remove frozen frames and covers, keep the
   // desktop pictures for the end of the show. A delay keeps the old windows a
   // moment longer, until the output that was just shown is surely on screen.
@@ -142,7 +151,7 @@ class OutputCovers {
     this.held.clear();
     this.covers.clear();
     if (windows.length) {
-      const wait = delay ? new Promise(resolve => setTimeout(resolve, delay)) : Promise.resolve();
+      const wait = Promise.all([delay ? new Promise(resolve => setTimeout(resolve, delay)) : null, ...this.waits]);
       const done = wait.then(() => Promise.all(windows.map(removeWindow)));
       this.removing.add(done);
       done.finally(() => this.removing.delete(done));

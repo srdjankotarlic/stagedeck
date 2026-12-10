@@ -106,7 +106,13 @@ async function until(check, timeout, message) {
       { name: 'PDF → PowerPoint', run: () => toggle(deck1), shows: frame => near(frame, SLIDES.deck1), live: 'pptx' },
       { name: 'Stop PowerPoint', run: () => toggle(deck1), shows: desktop, live: null },
       { name: 'Start PDF', run: () => toggle(pages), shows: frame => near(frame, PAGE, 35), live: 'pdf' },
-      { name: 'Stop PDF', run: () => toggle(pages), shows: desktop, live: null }
+      { name: 'Stop PDF', run: () => toggle(pages), shows: desktop, live: null },
+      // A PDF window's first frame after show() was black once in two runs.
+      { name: 'Start PDF again', run: () => toggle(pages), shows: frame => near(frame, PAGE, 35), live: 'pdf' },
+      { name: 'Stop PDF again', run: () => toggle(pages), shows: desktop, live: null },
+      { name: 'Start PDF a third time', run: () => toggle(pages), shows: frame => near(frame, PAGE, 35), live: 'pdf' },
+      { name: 'PDF → PowerPoint again', run: () => toggle(deck2), shows: frame => near(frame, SLIDES.deck2), live: 'pptx' },
+      { name: 'Stop PowerPoint again', run: () => toggle(deck2), shows: desktop, live: null }
     ];
     for (const step of steps) {
       await sleep(1500);
