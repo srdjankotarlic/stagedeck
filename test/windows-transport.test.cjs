@@ -18,3 +18,30 @@ test('Windows transport warms up without starting Office and recovers after work
     assert.notEqual(ppt.child, first);
   } finally { ppt.dispose(); }
 });
+test('Windows standby worker takes over after Office closes without a new PowerShell start', { skip: process.platform !== 'win32', timeout: 60000 }, async t => {
+  const ppt = new PowerPoint();
+  try {
+    let started = Date.now();
+    assert.equal((await ppt.execute('status')).running, false);
+    const cold = Date.now() - started;
+    ppt.standby();
+    const spare = ppt.spare;
+    assert.ok(spare && spare !== ppt.child, 'the standby must be a separate worker');
+    ppt.standby();
+    assert.equal(ppt.spare, spare, 'standby must not spawn duplicate workers');
+    assert.equal(await spare.ready, true, 'the standby worker must finish loading');
+    // Office closed: the worker that controlled it exits.
+    await ppt.retireWindows();
+    started = Date.now();
+    assert.equal((await ppt.execute('status')).running, false);
+    const takeover = Date.now() - started;
+    assert.equal(ppt.child, spare, 'the standby worker takes over');
+    assert.equal(ppt.spare, null);
+    t.diagnostic(`cold worker ${cold} ms, standby takeover ${takeover} ms`);
+    assert.ok(takeover < Math.max(500, cold / 2), `standby takeover ${takeover} ms is not faster than a cold start of ${cold} ms`);
+    ppt.standby();
+    const unused = ppt.spare;
+    ppt.dispose();
+    assert.ok(unused.killed, 'dispose must stop an unused standby worker');
+  } finally { ppt.dispose(); }
+});

@@ -3,7 +3,7 @@
 // last frame of the presentation that is being replaced. The screen never sits
 // on black while Office works.
 const path = require('node:path');
-const { BrowserWindow, desktopCapturer, ipcMain, systemPreferences } = require('electron');
+const { BrowserWindow, desktopCapturer, ipcMain, screen, systemPreferences } = require('electron');
 
 const PAGE = path.join(__dirname, '../ui/cover.html');
 const PRELOAD = path.join(__dirname, 'cover-preload.cjs');
@@ -54,8 +54,11 @@ class OutputCovers {
         desktopCapturer.getSources({ types: ['screen'], thumbnailSize: { width, height }, fetchWindowIcons: false }),
         new Promise((_, reject) => { timer = setTimeout(() => reject(Error('screen capture timed out')), CAPTURE_TIMEOUT); })
       ]);
+      // Some Windows display drivers report no display id; with a single
+      // screen the picture can only belong to it.
+      const only = screen.getAllDisplays().length === 1 && sources.length === 1 ? sources[0] : null;
       for (const display of displays) {
-        const source = sources.find(s => s.display_id === String(display.id));
+        const source = sources.find(s => s.display_id === String(display.id)) || only;
         if (source && !source.thumbnail.isEmpty()) {
           images.set(display.id, 'data:image/jpeg;base64,' + source.thumbnail.toJPEG(90).toString('base64'));
         }
@@ -118,10 +121,14 @@ class OutputCovers {
     this.trace('cover:shown', `${display.id}${image ? '' : ' black'}`);
   }
 
-  // Frozen output windows stay in front of their monitors until release().
+  // Frozen output windows stay in front of their monitors until release(). A
+  // Windows PDF output is an ordinary window, and PowerPoint's editor and
+  // slideshow would open above it while the next deck starts.
   hold(entries) {
     for (const { displayId, window } of entries) {
       if (!window || window.isDestroyed()) continue;
+      window.setAlwaysOnTop(true, 'screen-saver');
+      window.moveTop();
       this.held.set(displayId, [...(this.held.get(displayId) || []), window]);
     }
   }

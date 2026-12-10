@@ -10,7 +10,9 @@ const runFile = promisify(execFile);
 const { WebSocketServer, WebSocket } = require('ws');
 const AdmZip = require('adm-zip');
 const { makeEvent, loadLibrary, saveLibrary, collectFiles, allocateFiles, samePath } = require('./library.cjs');
-const { PowerPoint } = require('./powerpoint.cjs');
+// The Windows transition test runs StageDeck with simulated Office windows
+// (scripts/fake-powerpoint.cjs). A packaged app always drives real PowerPoint.
+const { PowerPoint } = !app.isPackaged && process.env.STAGEDECK_FAKE_POWERPOINT === '1' ? require('../scripts/fake-powerpoint.cjs') : require('./powerpoint.cjs');
 const { planDisplays } = require('./displays.cjs');
 const { rolePlan,validateRoles } = require('./role-plan.cjs');
 const { placeSource } = require('./source-placement.cjs');
