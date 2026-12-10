@@ -24,6 +24,11 @@ class PowerPoint {
     return next;
   }
   run(operation, file, output, options) {
+    const trace = this.trace || (() => {});
+    trace('ppt:' + operation + ':begin');
+    return this.runNative(operation, file, output, options).then(result => { trace('ppt:' + operation + ':end'); return result; }, error => { trace('ppt:' + operation + ':failed', error.message); throw error; });
+  }
+  runNative(operation, file, output, options) {
     if (process.platform === 'darwin') return new Promise((resolve, reject) => {
       const args = [path.join(nativeDirectory, 'powerpoint.applescript'), operation, file, options.showPresenter === false ? 'false' : 'true', options.multipleDisplays === false ? 'single' : 'multiple'];
       if (operation === 'start') {

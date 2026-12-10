@@ -1,0 +1,151 @@
+// Covers keep every audience screen showing a real picture while PowerPoint
+// opens or closes behind them: the desktop as it looked before the show, or the
+// last frame of the presentation that is being replaced. The screen never sits
+// on black while Office works.
+const path = require('node:path');
+const { BrowserWindow, desktopCapturer, ipcMain, systemPreferences } = require('electron');
+
+const PAGE = path.join(__dirname, '../ui/cover.html');
+const PRELOAD = path.join(__dirname, 'cover-preload.cjs');
+const PAINT_TIMEOUT = 600;
+const CAPTURE_TIMEOUT = 1500;
+const CLOSE_DELAY = 80;
+
+// macOS animates a closing window: it turns black and then fades out, which
+// shows as a black blink on a full-screen output. A window made fully
+// transparent first, and destroyed a moment later, disappears in one frame.
+function removeWindow(window) {
+  if (!window || window.isDestroyed()) return Promise.resolve();
+  if (process.platform !== 'darwin') { window.destroy(); return Promise.resolve(); }
+  window.setOpacity(0);
+  return new Promise(resolve => setTimeout(() => { if (!window.isDestroyed()) window.destroy(); resolve(); }, CLOSE_DELAY));
+}
+
+class OutputCovers {
+  constructor(trace = () => {}) {
+    this.trace = trace;
+    this.idle = new Map();    // display id -> picture of the screen before the show began
+    this.covers = new Map();  // display id -> cover window
+    this.held = new Map();    // display id -> frozen output windows of the previous presentation
+    this.painted = new Map(); // webContents id -> callback
+    this.removing = new Set(); // removals that are still in progress
+    ipcMain.on('cover:painted', event => this.painted.get(event.sender.id)?.());
+  }
+
+  canCapture() {
+    return process.platform !== 'darwin' || systemPreferences.getMediaAccessStatus('screen') === 'granted';
+  }
+
+  covered(displayId) {
+    return (this.held.get(displayId) || []).some(window => !window.isDestroyed()) ||
+      !!this.covers.get(displayId) && !this.covers.get(displayId).isDestroyed();
+  }
+
+  // Screenshots keyed by display id. A display without a picture gets a black
+  // cover, which is how every cover looked before.
+  async capture(displays) {
+    const images = new Map();
+    if (!displays.length || !this.canCapture()) return images;
+    const width = Math.max(...displays.map(d => Math.round(d.bounds.width * d.scaleFactor)));
+    const height = Math.max(...displays.map(d => Math.round(d.bounds.height * d.scaleFactor)));
+    let timer;
+    try {
+      const sources = await Promise.race([
+        desktopCapturer.getSources({ types: ['screen'], thumbnailSize: { width, height }, fetchWindowIcons: false }),
+        new Promise((_, reject) => { timer = setTimeout(() => reject(Error('screen capture timed out')), CAPTURE_TIMEOUT); })
+      ]);
+      for (const display of displays) {
+        const source = sources.find(s => s.display_id === String(display.id));
+        if (source && !source.thumbnail.isEmpty()) {
+          images.set(display.id, 'data:image/jpeg;base64,' + source.thumbnail.toJPEG(90).toString('base64'));
+        }
+      }
+    } catch (error) {
+      this.trace('cover:capture-failed', error.message);
+    } finally { clearTimeout(timer); }
+    this.trace('cover:captured', [...images.keys()].join(','));
+    return images;
+  }
+
+  // Puts a cover in front of every given display that is not already covered.
+  // With remember, displays that still show their normal desktop are
+  // photographed first and the pictures are kept for the end of the show.
+  async cover(displays, { images, remember = false } = {}) {
+    let pictures = images || this.idle;
+    if (remember) {
+      const fresh = displays.filter(d => !this.idle.has(d.id) && !this.covered(d.id));
+      pictures = this.capture(fresh).then(found => {
+        for (const [id, image] of found) this.idle.set(id, image);
+        return this.idle;
+      });
+    }
+    await Promise.all(displays.map(async display => {
+      const held = (this.held.get(display.id) || []).filter(window => !window.isDestroyed());
+      if (held.length) { for (const window of held) window.moveTop(); return; }
+      const existing = this.covers.get(display.id);
+      if (existing && !existing.isDestroyed()) { existing.moveTop(); return; }
+      await this.open(display, pictures);
+    }));
+  }
+
+  async open(display, pictures) {
+    const window = new BrowserWindow({
+      ...display.bounds, frame: false, show: false, alwaysOnTop: true, backgroundColor: '#000000',
+      focusable: false, skipTaskbar: true, hasShadow: false,
+      webPreferences: { preload: PRELOAD, contextIsolation: true, nodeIntegration: false, sandbox: true, backgroundThrottling: false }
+    });
+    this.covers.set(display.id, window);
+    if (process.platform === 'darwin') {
+      window.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true, skipTransformProcessType: true });
+      window.setSimpleFullScreen(true);
+    } else window.setFullScreen(true);
+    window.setAlwaysOnTop(true, 'screen-saver');
+    try { await window.loadFile(PAGE); } catch (error) { if (window.isDestroyed()) return; throw error; }
+    const image = (await pictures).get(display.id) || '';
+    if (window.isDestroyed()) return;
+    const id = window.webContents.id;
+    await new Promise(resolve => {
+      const timer = setTimeout(resolve, PAINT_TIMEOUT);
+      this.painted.set(id, () => { clearTimeout(timer); resolve(); });
+      window.webContents.send('cover:image', image);
+    });
+    this.painted.delete(id);
+    if (window.isDestroyed()) return;
+    window.showInactive();
+    window.moveTop();
+    this.trace('cover:shown', `${display.id}${image ? '' : ' black'}`);
+  }
+
+  // Frozen output windows stay in front of their monitors until release().
+  hold(entries) {
+    for (const { displayId, window } of entries) {
+      if (!window || window.isDestroyed()) continue;
+      this.held.set(displayId, [...(this.held.get(displayId) || []), window]);
+    }
+  }
+
+  // The next output is visible: remove frozen frames and covers, keep the
+  // desktop pictures for the end of the show. A delay keeps the old windows a
+  // moment longer, until the output that was just shown is surely on screen.
+  // Resolves once every window released so far is gone.
+  release(delay = 0) {
+    const windows = [...[...this.held.values()].flat(), ...this.covers.values()];
+    this.held.clear();
+    this.covers.clear();
+    if (windows.length) {
+      const wait = delay ? new Promise(resolve => setTimeout(resolve, delay)) : Promise.resolve();
+      const done = wait.then(() => Promise.all(windows.map(removeWindow)));
+      this.removing.add(done);
+      done.finally(() => this.removing.delete(done));
+    }
+    return Promise.all([...this.removing]).then(() => {});
+  }
+
+  // The show is over.
+  end() {
+    this.idle.clear();
+    return this.release();
+  }
+}
+
+module.exports = { OutputCovers, removeWindow };

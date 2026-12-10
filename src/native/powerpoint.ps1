@@ -168,7 +168,8 @@ while ($null -ne ($line = [Console]::ReadLine())) {
             $closingDeck.Close()
           }
           $stage='close-office'
-          $officeClosed=Close-EmptyPowerPoint $ppt
+          # Switching decks: the next deck opens in this PowerPoint at once, so it stays open.
+          $officeClosed=if($req.options.keepOffice -eq $true){$false}else{Close-EmptyPowerPoint $ppt}
           $session=$sessions[$req.path]
           if($officeClosed){
             foreach($com in @($closingDeck,$w,$show,$deck,$ppt)){if($null -ne $com -and [Runtime.InteropServices.Marshal]::IsComObject($com)){try{[Runtime.InteropServices.Marshal]::FinalReleaseComObject($com)|Out-Null}catch{}}}
