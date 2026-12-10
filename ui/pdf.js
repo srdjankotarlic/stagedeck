@@ -10,6 +10,7 @@ let pageNumber = 1;
 let rendering = false;
 let pending = false;
 let failed = false;
+let drawn = false;
 
 async function render() {
   if (!doc || failed) return;
@@ -29,6 +30,12 @@ async function render() {
     canvas.style.width = viewport.width / devicePixelRatio + 'px';
     canvas.style.height = viewport.height / devicePixelRatio + 'px';
     await page.render({canvasContext: canvas.getContext('2d'), viewport}).promise;
+    // StageDeck shows the window when the first page is reported. Reported only
+    // once the page is in a drawn frame, so Windows has no black frame to show.
+    if (!drawn) {
+      drawn = true;
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    }
     if (target === pageNumber) window.stage.pdfPosition(target, doc.numPages);
   } catch (error) {
     failed = true;
