@@ -2,6 +2,7 @@ const { outputLabels } = require('./i18n.cjs');
 const path=require('node:path');const {spawn}=require('node:child_process');const readline=require('node:readline');
 const {BrowserWindow,desktopCapturer,ipcMain,session,webContents,systemPreferences}=require('electron');
 const {findWindowSource}=require('./window-source.cjs');
+const {removeWindow}=require('./output-covers.cjs');
 class MirrorOutputs{
  constructor(onFailure){
   this.outputs=new Map();this.onFailure=onFailure;this.generation=0;
@@ -28,37 +29,43 @@ class MirrorOutputs{
   for(const target of targets){
    let source=null;
    if(!native){source=findWindowSource(sources,handles[target.role]);if(!source)throw Error('PowerPoint ['+target.role+']: prozor nije dostupan za prikaz. Zatvori otvorene Office dijaloge i ponovi GO.');}
-   const window=new BrowserWindow({...target.display.bounds,frame:false,show:false,alwaysOnTop:true,backgroundColor:'#000000',autoHideMenuBar:true,skipTaskbar:true,title:`StageDeck · ${target.role} · ${target.display.id}`,webPreferences:{preload:path.join(__dirname,'mirror-preload.cjs'),contextIsolation:true,nodeIntegration:false,sandbox:true,backgroundThrottling:false,session:this.session}});
-   if(native){window.setVisibleOnAllWorkspaces(true,{visibleOnFullScreen:true});window.setSimpleFullScreen(true);}else window.setFullScreen(true);
+   // On macOS a panel stays above other apps' full-screen Spaces without hiding StageDeck from the Dock.
+   const window=new BrowserWindow({...target.display.bounds,...(native?{type:'panel'}:{}),frame:false,show:false,alwaysOnTop:true,backgroundColor:'#000000',autoHideMenuBar:true,skipTaskbar:true,title:`StageDeck · ${target.role} · ${target.display.id}`,webPreferences:{preload:path.join(__dirname,'mirror-preload.cjs'),contextIsolation:true,nodeIntegration:false,sandbox:true,backgroundThrottling:false,session:this.session}});
+   if(native){window.setVisibleOnAllWorkspaces(true,{visibleOnFullScreen:true,skipTransformProcessType:true});window.setSimpleFullScreen(true);}else window.setFullScreen(true);
    window.setAlwaysOnTop(true,'screen-saver');
    const id=window.webContents.id;let resolve,reject;const promise=new Promise((yes,no)=>{resolve=yes;reject=no;});promise.catch(()=>{});ready.push(promise);
    const output={window,id,role:target.role,displayId:target.display.id,source,sourceName:source?.name||'',ready:false,resolve,reject,sequence:0};this.outputs.set(id,output);
    window.on('page-title-updated',event=>event.preventDefault());
    window.webContents.setWindowOpenHandler(()=>({action:'deny'}));window.webContents.on('will-navigate',event=>event.preventDefault());
    window.on('closed',()=>{this.outputs.delete(id);if(!output.closing){const error=Error('PowerPoint izlaz je zatvoren.');output.reject(error);if(output.ready)this.onFailure(error);else this.failed(error);}});
-   loaded.push(window.loadFile(path.join(__dirname,'../ui/mirror.html'),{query:{native:native?'1':'0',role:target.role,...outputLabels(plan.language)}}));
+   // A frame that arrives while the page still loads is delivered once it is ready.
+   loaded.push(window.loadFile(path.join(__dirname,'../ui/mirror.html'),{query:{native:native?'1':'0',role:target.role,...outputLabels(plan.language)}}).then(()=>{output.loaded=true;if(output.pending&&!window.isDestroyed())window.webContents.send('mirror:frame',output.pending);output.pending=null;}));
   }
-  // Independent renderers load together; every output must still become ready.
-  await Promise.all(loaded);
+  // The capture helper starts while the output pages load.
   if(native){
    const helper=path.join(__dirname,'native/window-capture').replace(/app\.asar([\\/])/,'app.asar.unpacked$1');
    const child=spawn(helper,[path.basename(file,path.extname(file)),[...new Set(targets.map(t=>t.role))].join(',')],{stdio:['ignore','pipe','pipe']});this.child=child;
    readline.createInterface({input:child.stdout}).on('line',line=>{
     if(generation!==this.generation)return;
-    try{const frame=JSON.parse(line);if(frame.error){this.failed(Error(frame.error));return;}
+    try{const frame=JSON.parse(line);if(frame.error){this.failed(Error(frame.error));return;}if(frame.sequence===1)this.trace?.('mirror:first-frame',frame.role);
      for(const output of this.outputs.values()){
       if(output.role===frame.source)output.sourceName=frame.title;
-      if(output.role===frame.role&&frame.jpeg){output.sequence=frame.sequence;output.window.webContents.send('mirror:frame',frame);}
+      if(output.role===frame.role&&frame.jpeg){output.sequence=frame.sequence;if(output.loaded)output.window.webContents.send('mirror:frame',frame);else output.pending=frame;}
      }
     }catch(error){this.failed(error);}
    });
    let stderr='';child.stderr.on('data',chunk=>{stderr=(stderr+chunk).slice(-300);});
    child.on('error',error=>{if(generation===this.generation)this.failed(error);});child.on('exit',()=>{if(generation===this.generation)this.failed(Error('PowerPoint capture veza je zatvorena. '+stderr));});
   }
+  // Independent renderers load together; every output must still become ready.
+  await Promise.all(loaded);this.trace?.('mirror:loaded');
   const timeout=setTimeout(()=>this.failed(Error('PowerPoint izlaz nije poslao sliku na vreme.')),15000);
-  try{await Promise.all(ready);for(const output of this.outputs.values())output.window.showInactive();}finally{clearTimeout(timeout);}
+  try{await Promise.all(ready);this.trace?.('mirror:ready');for(const output of this.outputs.values()){output.window.showInactive();output.window.moveTop();}}finally{clearTimeout(timeout);}
  }
  snapshot(){return [...this.outputs.values()].map(o=>({role:o.role,displayId:o.displayId,ready:o.ready,sourceName:o.sourceName,dimensions:o.dimensions,sequence:o.sequence}));}
- stop(){this.generation++;this.child?.kill();this.child=null;const outputs=[...this.outputs.values()];this.outputs.clear();for(const output of outputs){output.closing=true;output.reject(Error('Prikaz je zaustavljen.'));if(!output.window.isDestroyed())output.window.destroy();}}
+ stop(){this.generation++;this.child?.kill();this.child=null;const outputs=[...this.outputs.values()];this.outputs.clear();return Promise.all(outputs.map(output=>{output.closing=true;output.reject(Error('Prikaz je zaustavljen.'));return removeWindow(output.window);}));}
+ // Stops capture but leaves every visible output on its monitor showing its last
+ // frame. The caller removes these windows once the next output is on screen.
+ freeze(){this.generation++;this.child?.kill();this.child=null;const outputs=[...this.outputs.values()],frozen=[];this.outputs.clear();for(const output of outputs){output.closing=true;output.reject(Error('Prikaz je zaustavljen.'));if(output.window.isDestroyed())continue;if(output.ready){output.window.webContents.send('mirror:freeze');output.window.setTitle('StageDeck frozen output');frozen.push({displayId:output.displayId,window:output.window});}else removeWindow(output.window);}return frozen;}
 }
 module.exports={MirrorOutputs};

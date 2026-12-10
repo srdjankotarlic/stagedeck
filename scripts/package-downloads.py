@@ -12,6 +12,7 @@ parser = argparse.ArgumentParser()
 parser.add_argument("--windows", type=Path)
 parser.add_argument("--windows-plugin", type=Path)
 parser.add_argument("--mac", type=Path)
+parser.add_argument("--mac-plugin", type=Path, default=root / "release/mac-universal/StageDeck.app/Contents/Resources/installers")
 parser.add_argument("--destination", type=Path, required=True)
 args = parser.parse_args()
 if not (args.windows or args.mac):
@@ -28,7 +29,7 @@ def sha(file):
 
 packages = [("Windows", args.windows, "StageDeck-Setup.exe", args.windows_plugin)] if args.windows else []
 if args.mac:
-    packages.append(("Mac", args.mac, "StageDeck.dmg", root / "release/mac-universal/StageDeck.app/Contents/Resources/installers"))
+    packages.append(("Mac", args.mac, "StageDeck.dmg", args.mac_plugin))
 for system, installer, name, plugins in packages:
     folder = args.destination / ("StageDeck-" + system)
     folder.mkdir(exist_ok=True)

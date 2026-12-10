@@ -82,12 +82,12 @@ on run argv
           if not (saved of presentation existingName) then error "Sačuvaj postojeće izmene u PowerPointu pre pokretanja kroz StageDeck."
         end if
         open targetFile
-        delay 0.3
       end if
+      -- Poll for the opened document instead of waiting a fixed time; same 2.3 s limit.
       set targetName to my presentationNameForPath(targetPath)
-      repeat 20 times
+      repeat 46 times
         if targetName is not missing value then exit repeat
-        delay 0.1
+        delay 0.05
         set targetName to my presentationNameForPath(targetPath)
       end repeat
       set targetPresentation to missing value

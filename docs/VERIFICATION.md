@@ -2,6 +2,47 @@
 
 Stability takes priority over startup speed. Existing PowerPoint readiness, output placement, capture and complete-close checks remain in place.
 
+## StageDeck 0.6.1: transitions without black
+
+A ScreenCaptureKit sampler recorded the main display at 60 frames per second. Meanwhile the packaged, signed app was driven through its local Stream Deck bridge.
+
+- Setup: real PowerPoint 16.106, macOS on an M1 Pro, one display.
+- Test files: two PowerPoint files (red and blue slides) and one PDF (green).
+- *Black* is the time the screen was near-black. *Visible* is the time from the key press until the new content was on screen.
+
+| Step | 0.6.0 black | 0.6.0 visible | 0.6.1 black | 0.6.1 visible |
+|---|---|---|---|---|
+| First PowerPoint start | 4194 ms | 4680 ms | 0 ms | 1594 ms |
+| PowerPoint → PowerPoint | 2576 ms | 2744 ms | 0 ms | 1841 ms |
+| PowerPoint → PDF | 780 ms | 944 ms | 0 ms | 604 ms |
+| PDF → PowerPoint | 2329 ms | 2437 ms | 0 ms | 1426 ms |
+| Stop PowerPoint | 362 ms | 532 ms | 0 ms | 149 ms |
+| Start PDF | 0 ms | 251 ms | 0 ms | 201 ms |
+| Stop PDF | about 34 ms | 61 ms | 0 ms | 29 ms |
+
+During a switch, the previous presentation's last frame stays on screen until the next one is visible.
+
+The same run was repeated with two displays:
+- The laptop showed Notes. An external 1080p display showed Slides. Both displays were sampled.
+- Every step had 0 ms of black on both displays.
+- On the Slides display:
+  - The first PowerPoint start took 3444 ms. This includes PowerPoint's Set Up Slide Show step, which multi-display starts need, at about 1.5 s.
+  - PowerPoint → PowerPoint took 3450 ms, with the previous slide held the whole time.
+  - PowerPoint → PDF took 601 ms. PDF → PowerPoint took 3048 ms.
+  - Stopping PowerPoint showed the desktop after 223 ms. Starting a PDF took 250 ms, and stopping it 36 ms.
+- StageDeck kept its Dock icon. Its outputs stayed in front of PowerPoint's windows on both displays.
+
+Frame-by-frame screenshots show where the 0.6.0 black and blinks came from:
+- The black guards.
+- The macOS close animation of full-screen windows: one black frame, then a fade.
+- Hiding StageDeck from the Dock when outputs opened. This moved the screen to another full-screen Space on the first show. It also left StageDeck without a Dock icon until it was restarted.
+
+In 0.6.1, outputs and covers are macOS panels. A separate app was put into native full screen on the output display while a panel was showing. The panel stayed on top after the Space animation, and StageDeck remained a regular Dock app. An ordinary window disappeared in that test.
+
+Not covered by this measurement:
+- Mac layouts with more than two displays were not measured.
+- Windows speed was not measured. The Windows changes (desktop pictures, held frames, keeping PowerPoint running between two PowerPoint files) are covered by the CI Office simulation and the existing Windows checks.
+
 ## StageDeck 0.6.0: Windows and macOS CI
 
 - Every push and pull request now runs on **Windows and macOS** in GitHub Actions. The new macOS job builds the universal ScreenCaptureKit and display helpers and runs the unit and UI/PDF/Stream Deck protocol tests from source. It then packages the universal app with an ad-hoc test signature and runs the same UI tests against the packaged app. Released Mac builds are still signed on the build Mac with the persistent identity.

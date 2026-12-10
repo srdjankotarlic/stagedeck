@@ -2,6 +2,17 @@
 
 Full notes, downloads and test runs for each version are on the [releases page](https://github.com/srdjankotarlic/stagedeck/releases).
 
+## 0.6.1 (2026-12-10)
+- No black screens between presentations. While StageDeck switches, the last frame of the current presentation stays up until the next one is ready. While PowerPoint opens or closes, the audience sees the desktop instead of black.
+- Faster on Mac, measured with real PowerPoint on one display:
+  - The first PowerPoint start shows slides in about 1.6 s instead of 4.7 s.
+  - Switching between two PowerPoint files takes about 1.8 s instead of 2.7 s.
+  - Stopping returns to the desktop in about 0.15 s instead of 0.5 s.
+- Mac: StageDeck no longer disappears from the Dock after the first show. Starting a show no longer slides the screen to another full-screen app.
+- Mac: PDFs open and close instantly, without the full-screen animation.
+- A Next or Previous press made just after the slides appear, while StageDeck is still confirming the start, is applied instead of dropped.
+- Windows: switching from one PowerPoint file to another keeps PowerPoint running instead of closing and restarting Office.
+
 ## 0.6.0 (2026-12-09)
 - Every build is now tested on Windows and macOS in GitHub Actions. On Windows, CI installs the full download with `Install-StageDeck.cmd`, the same way a customer does.
 - `Install-StageDeck.cmd -NoPause` installs without prompts.
