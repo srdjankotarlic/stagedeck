@@ -2,6 +2,77 @@
 
 Stability takes priority over startup speed. Existing PowerPoint readiness, output placement, capture and complete-close checks remain in place.
 
+## StageDeck 0.6.2: no PowerPoint window after a show ends
+
+In 0.6.1, after a PowerPoint show was stopped, PowerPoint's own window blinked on the Notes screen for a moment.
+
+### What caused it
+
+PowerPoint for Mac closes its windows with a short fade, and the fade starts after the AppleScript that closed them has returned. The document window, which shows the current slide, goes last. Its fade began about 30 ms after the script returned and lasted about 170 ms. StageDeck removed its covers as soon as the script returned, so the document window was exposed while it faded.
+
+### Mac measurement
+
+- Setup: real PowerPoint 16.106 on an M1 Pro Mac with two external 1080p displays, Notes on one and Slides on the other.
+- The packaged, signed universal app was driven through its local Stream Deck bridge.
+- A ScreenCaptureKit sampler recorded one display at up to 60 frames per second. A second tool logged PowerPoint's and StageDeck's windows from the window server about every 5 ms.
+
+| | 0.6.1 | 0.6.2 |
+|---|---|---|
+| Stops measured | 2 | 5 |
+| PowerPoint window on the Notes display with nothing in front | about 145 ms after each stop | never |
+| Stop command finished after | 741–957 ms | 888–924 ms |
+
+The 0.6.2 stop finishes later because the desktop picture stays until PowerPoint's windows are gone. The audience sees the desktop picture the whole time. Over four runs and 12 closes (stops and switches), the covers waited 159–181 ms after PowerPoint returned. Every wait ended because the windows were gone; none reached the 2 s limit.
+
+The full sequence on the released build:
+- Every step had 0 ms of black on the Slides display. An earlier 0.6.2 build, which differed only in how a PDF first appears, had none on the Notes display either.
+- The window log never showed a PowerPoint window on either display without a StageDeck window in front of it.
+- On the Slides display, the new content was visible after:
+
+| Step | Visible |
+|---|---|
+| First PowerPoint start | 3656 ms |
+| PowerPoint → PowerPoint | 3545 ms |
+| PowerPoint → PDF | 616 ms |
+| PDF → PowerPoint | 3176 ms |
+| Stop PowerPoint | 208 ms |
+| Start PDF | 201 ms |
+| Stop PDF | 34 ms |
+
+Multi-display starts include PowerPoint's Set Up Slide Show step, as in 0.6.1.
+
+The user who reported the blink confirmed on an earlier 0.6.2 build, with the same stop handling, that it is gone.
+
+### Windows CI
+
+Hosted Windows runners have no desktop PowerPoint. `scripts/check-windows-transitions.cjs` plays the sequence with simulated PowerPoint windows that misbehave on purpose:
+- They open in front of everything.
+- The slideshow is black before its first slide.
+- The editor shows on the audience screen while a deck opens and closes.
+- A closed editor stays on screen for 200 ms after the stop has returned, as PowerPoint for Mac's document window did above.
+
+The audience screen was sampled 45 times a second. *Editor* is the time the simulated PowerPoint editor was visible. The times come from simulated Office and do not show how fast real Office is. Results from the [CI run](https://github.com/srdjankotarlic/stagedeck/actions/runs/48648937598):
+
+| Step | Black | Editor | Visible after |
+|---|---|---|---|
+| First PowerPoint start | 0 ms | 0 ms | 1163 ms |
+| Next slide | 0 ms | 0 ms | 7 ms |
+| PowerPoint → PowerPoint | 0 ms | 0 ms | 1536 ms |
+| PowerPoint → PDF | 0 ms | 0 ms | 1578 ms |
+| PDF → PowerPoint | 0 ms | 0 ms | 1047 ms |
+| Stop PowerPoint | 0 ms | 0 ms | 121 ms |
+| Start PDF | 0 ms | 0 ms | 384 ms |
+| Stop PDF | 0 ms | 0 ms | 22 ms |
+| Start PDF again | 0 ms | 0 ms | 363 ms |
+| Stop PDF again | 0 ms | 0 ms | 8 ms |
+| Start PDF a third time | 0 ms | 0 ms | 344 ms |
+| PDF → PowerPoint again | 0 ms | 0 ms | 1079 ms |
+| Stop PowerPoint again | 0 ms | 0 ms | 144 ms |
+
+While this release was prepared, the check found one black frame (about 30 ms) in two of three PDF starts. Waiting for drawn frames before showing the PDF did not remove it. A Windows PDF start now opens behind a photo of the desktop, as a PDF already opened behind the previous show's last frame during a switch. On the runner this makes a PDF start about 100 ms slower than before (344–384 ms instead of 233–292 ms).
+
+Not covered: real PowerPoint on Windows was not run for this release. Test native Office output on your own show computer before an event, for example with the included `Proveri Windows.cmd`.
+
 ## StageDeck 0.6.1: transitions without black
 
 A ScreenCaptureKit sampler recorded the main display at 60 frames per second. Meanwhile the packaged, signed app was driven through its local Stream Deck bridge.
