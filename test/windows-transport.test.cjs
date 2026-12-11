@@ -45,3 +45,12 @@ test('Windows standby worker takes over after Office closes without a new PowerS
     assert.ok(unused.killed, 'dispose must stop an unused standby worker');
   } finally { ppt.dispose(); }
 });
+test('Windows worker brings windows to the front without starting Office', { skip: process.platform !== 'win32', timeout: 30000 }, async () => {
+  const ppt = new PowerPoint();
+  try {
+    const result = await ppt.execute('front', '', '', { handles: [] });
+    assert.equal(result.ok, true);
+    assert.equal(result.active, false, 'no window was given');
+    assert.equal((await ppt.execute('status')).running, false, 'bringing a window forward must not start PowerPoint');
+  } finally { ppt.dispose(); }
+});
