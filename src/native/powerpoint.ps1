@@ -24,6 +24,11 @@ while ($null -ne ($line = [Console]::ReadLine())) {
       } while($remaining.Count -and [DateTime]::UtcNow -lt $deadline)
       if($remaining.Count){throw 'PowerPoint prozor je još otvoren. Zatvaranje nije završeno; ponovi isti taster.'}
       $result=@{ok=$true;remainingWindows=@()}
+    } elseif ($req.operation -eq 'front') {
+      # Windows: brings StageDeck's own output windows to the front and makes
+      # the last one active; Windows would leave them behind the active window.
+      $stage='front'
+      $result=@{ok=$true;active=[PptDisplay]::BringToFront([long[]]@($req.options.handles))}
     } elseif ($req.operation -eq 'status') {
       if (-not (Get-Process POWERPNT -ErrorAction SilentlyContinue)) {
         $ppt = $null

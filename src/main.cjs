@@ -354,6 +354,8 @@ async function toggle(index) {
       if(plan.missing.length)throw Error('Dodeljeni ekran nije priključen. Proveri Ekrane.');
       if(!plan.slides.length)throw Error('Za PDF izaberi bar jedan Slajdovi ekran.');
       projectionPlan={labels:Object.fromEntries(screen.getAllDisplays().map(d=>[d.id,d.label])),assignments:{...plan.assignments},appControlId:plan.control.id};
+      // Windows: the worker that brings the PDF forward starts while it loads.
+      if (process.platform === 'win32') ppt.warmup();
       // Photograph the desktop while the PDF loads, for a later PowerPoint close.
       const remembered = covers.canCapture() ? covers.capture(outputDisplays('pptx').filter(d => !covers.idle.has(d.id) && !covers.covered(d.id))) : Promise.resolve(new Map());
       // Windows can draw a full-screen window black for a frame when it first
@@ -368,6 +370,14 @@ async function toggle(index) {
       if (screenChangePending) throw Error('Ekran je odvojen tokom pokretanja. Proveri raspored pa ponovi.');
       live = {id: slot.id, path: slot.path, name: slot.name, kind: 'pdf', ...firstPage};
       for (const win of pdfWindows) { win.show(); win.moveTop(); }
+      // Windows opens a background app's windows behind the active window, as
+      // with PowerPoint's: bring them forward and activate the first, so the
+      // audience sees it and a clicker's keys reach it.
+      if (process.platform === 'win32' && pdfWindows.size) {
+        const handles = [...pdfWindows].reverse().map(win => Number(win.getNativeWindowHandle().readBigUInt64LE()));
+        try { trace('pdf:front', String((await ppt.execute('front', '', '', {handles})).active)); }
+        catch (error) { trace('pdf:front-failed', error.message); }
+      }
       trace('pdf:shown');
     } else {
       const [options,known]=await Promise.all([prepareProjection(),officeWindows()]);

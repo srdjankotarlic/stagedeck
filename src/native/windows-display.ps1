@@ -114,6 +114,30 @@ public class PptDisplay {
       return DwmGetWindowAttribute(handle,9,out rect,Marshal.SizeOf(typeof(Rect))) == 0 && SameBounds(rect,x,y,width,height);
     } catch { return false; }
   }
+  [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
+  [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, IntPtr pid);
+  [DllImport("kernel32.dll")] static extern uint GetCurrentThreadId();
+  [DllImport("user32.dll")] static extern bool AttachThreadInput(uint attach, uint to, bool on);
+  [DllImport("user32.dll")] static extern bool BringWindowToTop(IntPtr h);
+  [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr h);
+  // Brings the windows to the front in the given order and makes the last one
+  // the active window, so a presentation clicker's keys reach it. Windows opens
+  // PowerPoint's show windows behind whatever window is active, StageDeck's
+  // desk or another app when a Stream Deck key is pressed, and only the thread
+  // of the active window may hand activation on; this thread shares that
+  // thread's input state for the moment it takes. Returns whether the last
+  // window is now the active one.
+  public static bool BringToFront(long[] handles) {
+    IntPtr active = GetForegroundWindow();
+    uint activeThread = active == IntPtr.Zero ? 0 : GetWindowThreadProcessId(active, IntPtr.Zero), own = GetCurrentThreadId();
+    bool attached = activeThread != 0 && activeThread != own && AttachThreadInput(own, activeThread, true);
+    IntPtr last = IntPtr.Zero;
+    try {
+      foreach (long h in handles) { last = new IntPtr(Handle(h)); BringWindowToTop(last); }
+      if (last != IntPtr.Zero) SetForegroundWindow(last);
+    } finally { if (attached) AttachThreadInput(own, activeThread, false); }
+    return last != IntPtr.Zero && GetForegroundWindow() == last;
+  }
   public static void Move(long h,int x,int y,int width,int height) {
     if(!SetWindowPos(new IntPtr(Handle(h)),IntPtr.Zero,x,y,width,height,0x0010|0x0004|0x0020))throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error(),"PowerPoint prozor nije moguće postaviti na izabrani ekran.");
   }
@@ -229,6 +253,8 @@ function Set-ProjectionWindows($application,$show,$options,[long]$rootHandle=0,[
     if($placed){break}
   }
   if(-not $placed){throw 'PowerPoint nije zadržao izabrani raspored monitora. Proveri Windows Proširi ekrane i ponovi GO.'}
+  # The slide show ends up in front on its screen, and active for the clicker.
+  [PptDisplay]::BringToFront(@(@($presenter,$slides) | Where-Object { $_ -ne 0 })) | Out-Null
   $handles=@{slides=$slides};if($presenter -ne 0){$handles.notes=[PptDisplay]::Handle($presenter)}
   return $handles
 }

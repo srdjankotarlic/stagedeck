@@ -14,7 +14,14 @@ if(native){
 }
 addEventListener('beforeunload',()=>{stopping=true;stream?.getTracks().forEach(t=>t.stop());});
 // The next presentation is starting: hold the last frame on screen and stop capturing.
-window.output.onFreeze(()=>{frozen=true;pending=null;if(!native&&video.videoWidth){canvas.width=video.videoWidth;canvas.height=video.videoHeight;canvas.getContext('2d',{alpha:false}).drawImage(video,0,0);canvas.hidden=false;video.hidden=true;}stopping=true;stream?.getTracks().forEach(t=>t.stop());});
+// Windows: a newly shown canvas can reach the screen black for a few frames, so
+// it is laid under the paused video and the video goes once the canvas is drawn.
+const frames=count=>new Promise(done=>{const tick=()=>--count?requestAnimationFrame(tick):done();requestAnimationFrame(tick);});
+window.output.onFreeze(async()=>{frozen=true;pending=null;stopping=true;
+ if(!native&&video.videoWidth){canvas.width=video.videoWidth;canvas.height=video.videoHeight;canvas.getContext('2d',{alpha:false}).drawImage(video,0,0);
+  if(new URLSearchParams(location.search).get('platform')==='win32'){video.pause();canvas.classList.add('over');canvas.hidden=false;await frames(3);}
+  canvas.hidden=false;video.hidden=true;}
+ stream?.getTracks().forEach(t=>t.stop());});
 document.addEventListener('keydown',event=>{if(event.key==='Escape')window.output.stop();});
 
 let controlsTimer;document.addEventListener('mousemove',()=>{document.body.classList.add('controls-visible');clearTimeout(controlsTimer);controlsTimer=setTimeout(()=>document.body.classList.remove('controls-visible'),2200);});document.getElementById('show-controls').onclick=()=>window.output.controls();document.getElementById('close-output').onclick=()=>window.output.stop();

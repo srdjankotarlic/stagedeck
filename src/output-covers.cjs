@@ -11,14 +11,58 @@ const PAINT_TIMEOUT = 600;
 const CAPTURE_TIMEOUT = 1500;
 const CLOSE_DELAY = 80;
 
+// Windows: a newly shown window is first shown almost invisible and made
+// opaque once its page has drawn two animation frames and a picture of it has
+// been taken, which makes Chromium composite the page. Shown fully transparent,
+// or made opaque after the frames alone, its page was often not on screen yet
+// on a real Windows 11 laptop, and the screen went black or gray for 30-90 ms.
+// The longest wait is PRESENT_TIMEOUT.
+const PRESENT_ALPHA = 0.01;
+const PRESENT_FRAMES = 2;
+const PRESENT_TIMEOUT = 250;
+
 // macOS animates a closing window: it turns black and then fades out, which
 // shows as a black blink on a full-screen output. A window made fully
 // transparent first, and destroyed a moment later, disappears in one frame.
+// Windows can draw a full-screen window in Chromium's dark frame color for a
+// frame while it is destroyed, so it is made transparent first there too; the
+// caller does not wait for the destroy.
 function removeWindow(window) {
   if (!window || window.isDestroyed()) return Promise.resolve();
+  if (process.platform === 'win32') {
+    window.setOpacity(0);
+    setTimeout(() => { if (!window.isDestroyed()) window.destroy(); }, CLOSE_DELAY);
+    return Promise.resolve();
+  }
   if (process.platform !== 'darwin') { window.destroy(); return Promise.resolve(); }
   window.setOpacity(0);
   return new Promise(resolve => setTimeout(() => { if (!window.isDestroyed()) window.destroy(); resolve(); }, CLOSE_DELAY));
+}
+
+// Windows: shows a full-screen output without taking focus. A newly shown
+// window can appear for a frame or more in Chromium's window frame color (light
+// blue, or dark gray in the dark theme) or its black background before its page
+// is drawn. It is shown almost transparent and made opaque once its page has
+// been composited (see PRESENT_FRAMES).
+async function presentWindow(window, trace = () => {}) {
+  window.setOpacity(PRESENT_ALPHA);
+  window.showInactive();
+  window.moveTop();
+  const started = Date.now();
+  let timer;
+  const drawn = await Promise.race([
+    window.webContents.executeJavaScript(`new Promise(done => { let left = ${PRESENT_FRAMES}; const tick = () => --left ? requestAnimationFrame(tick) : done(true); requestAnimationFrame(tick); })`).catch(() => false),
+    new Promise(resolve => { timer = setTimeout(() => resolve(false), PRESENT_TIMEOUT); })
+  ]);
+  clearTimeout(timer);
+  const deadline = started + PRESENT_TIMEOUT;
+  let composited = false;
+  while (drawn && !composited && !window.isDestroyed() && Date.now() < deadline) {
+    const image = await window.webContents.capturePage({ x: 0, y: 0, width: 4, height: 4 }).catch(() => null);
+    composited = !!image && !image.isEmpty();
+  }
+  if (!window.isDestroyed()) window.setOpacity(1);
+  trace('window:presented', `${Date.now() - started} ms${drawn && composited ? '' : ' timeout'}`);
 }
 
 class OutputCovers {
@@ -125,8 +169,13 @@ class OutputCovers {
     });
     this.painted.delete(id);
     if (window.isDestroyed()) return;
-    window.showInactive();
-    window.moveTop();
+    if (process.platform === 'win32') {
+      await presentWindow(window, this.trace);
+      if (window.isDestroyed()) return;
+    } else {
+      window.showInactive();
+      window.moveTop();
+    }
     this.trace('cover:shown', `${display.id}${image ? '' : ' black'}`);
   }
 
@@ -174,4 +223,4 @@ class OutputCovers {
   }
 }
 
-module.exports = { OutputCovers, removeWindow };
+module.exports = { OutputCovers, removeWindow, presentWindow };

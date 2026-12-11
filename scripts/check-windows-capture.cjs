@@ -47,14 +47,18 @@ const assert = require('node:assert/strict');
       for (let i = 0; i < data.length; i += 4) sum += data[i] + data[i + 1] + data[i + 2];
       return { shown: true, video: !video.hidden, capturing: !!video.srcObject?.getVideoTracks().some(track => track.readyState === 'live'), brightness: Math.round(sum / (data.length / 4) / 3) };
     });
-    await expect.poll(async () => (await still()).shown, { timeout: 5000 }).toBe(true);
+    // On Windows the still frame is drawn under the paused video first, and the
+    // video goes a few frames later.
+    await expect.poll(async () => { const f = await still(); return f.shown && !f.video && !f.capturing; }, { timeout: 5000 }).toBe(true);
     const frame = await still();
     assert.equal(frame.video, false, 'the live video must be replaced by the still frame');
     assert.equal(frame.capturing, false, 'capture must stop while the frame is held');
     assert.ok(frame.brightness > 40, `the held frame must show the last picture, not black (brightness ${frame.brightness})`);
     assert.equal(await app.evaluate(({ BrowserWindow }) => frozen.every(entry => !entry.window.isDestroyed() && entry.window.isVisible())), true, 'the frozen output must stay on screen');
     await app.evaluate(() => Promise.all(frozen.map(entry => removeWindow(entry.window))));
-    assert.equal(await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().filter(window => !window.isDestroyed() && window.webContents.getURL().includes('mirror.html')).length), 0);
+    // A removed window turns transparent at once and is destroyed a moment later.
+    await expect.poll(() => app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().filter(window => !window.isDestroyed() && window.webContents.getURL().includes('mirror.html') && window.getOpacity() > 0).length), { timeout: 2000 }).toBe(0);
+    await expect.poll(() => app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().filter(window => !window.isDestroyed() && window.webContents.getURL().includes('mirror.html')).length), { timeout: 2000 }).toBe(0);
     assert.deepEqual(await app.evaluate(() => captureErrors), [], 'holding and removing a frozen output is not a capture failure');
     await app.evaluate(() => mirrors.stop());
     console.log('PASS Windows source handle selection, automatic capture without a click, real changing frames, a held last frame and complete stop');

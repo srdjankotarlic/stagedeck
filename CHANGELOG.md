@@ -2,6 +2,15 @@
 
 Full notes, downloads and test runs for each version are on the [releases page](https://github.com/srdjankotarlic/stagedeck/releases).
 
+## 0.6.3 (2026-12-11)
+- Windows, verified with real PowerPoint:
+  - The slide show and Presenter View now open in front and the slide show is the active window, so a presentation clicker works at once. Before, they could open behind StageDeck's window or behind whatever app was active when a Stream Deck key was pressed.
+  - A PDF also opens in front and gets the clicker's keys.
+  - No more short black or gray flashes (25–200 ms) when StageDeck's cover picture appears or goes away.
+  - No black frame when one presentation replaces another with Slides on more than one screen.
+- Mac: no changes. The Mac download is the same build as 0.6.2.
+- New test, `scripts/check-windows-real-powerpoint.cjs`. It measures every transition with the installed PowerPoint on all two-screen layouts.
+
 ## 0.6.2 (2026-12-10)
 - When a PowerPoint show ends, PowerPoint's own window no longer blinks on the Notes screen. PowerPoint keeps closing its windows for a moment after it reports the show closed. StageDeck now keeps the desktop picture up until they are gone:
   - Mac: StageDeck follows PowerPoint's windows until they have faded out.
