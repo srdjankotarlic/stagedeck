@@ -115,7 +115,7 @@ You don't need a Stream Deck: the whole show runs from the StageDeck window.
 | **Stream Deck** | Optional, Elgato app 6.6+ | Optional, Elgato app 6.6+ |
 | **Displays** | 1–3 | 1–3 |
 
-Rehearse every event deck on the show computer before the event. Windows downloads include **`Proveri Windows.cmd`**, which tests the installed app with real PowerPoint on your displays and saves a report. See [what is tested and how](docs/VERIFICATION.md).
+Rehearse every event deck on the show computer before the event. The Windows app includes **`Proveri Windows.cmd`** (in `resources\validation` in StageDeck's install folder), which tests the installed app with real PowerPoint on your displays and saves a report. See [what is tested and how](docs/VERIFICATION.md).
 
 ## Language and appearance
 
