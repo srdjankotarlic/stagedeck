@@ -105,10 +105,24 @@ Checked with the laptop screen only, after the external monitor disconnected:
 
   With one screen the editor sits on the audience screen. With two it sits on the control screen.
 
+### Installed build
+
+The bundle from `npm run build:win` was installed over 0.6.2 with `Install-StageDeck.cmd`. That also updated the Elgato plugin, which had stayed at 0.5.6 on this machine. The installed app was then measured with `--exe`:
+
+- Layout 1, full sequence: 0 ms black and 0 ms Office windows on both screens in all 23 steps. First start 5.1 s, PPT → PPT 3.0 s, stops 1.05–1.14 s, start cycles 3.7–3.9 s.
+- Slides on both screens (capture path): 0 ms black and 0 ms Office windows in all 23 steps. A further run with six start/stop cycles also passed.
+  - In one start of the 23-step run, the show began on slide 2 instead of 1. StageDeck sent no next command, and it did not happen again in 22 more starts.
+  - On the capture path the slide show is now the active window, so a stray key goes to it, as a clicker's keys should.
+- `--sequence live` with two screens:
+  - Keys, PDF keys and the video slide behaved as above. The video's colors changed every 0.5 s on the Slides screen while Presenter View stayed on it.
+  - Esc and PowerPoint's close button each showed one black frame from PowerPoint's own exit on the Slides screen (54–63 ms).
+  - The editor appeared on the Notes screen for about 1 s after Esc, and for about 0.1 s after the close button.
+  - No PowerPoint process was left.
+- `npm run test:ui` against the installed app passed.
+
 ### Not verified
 
 - Three-screen layouts. With two screens, the Slides + Notes path was checked on both screens, and the capture path with Slides on both.
-- The video slide and closing PowerPoint by hand with two screens.
 - Newer Office versions (Microsoft 365). Their window classes and Presenter View may behave differently.
 - A physical presentation clicker and Stream Deck keys. Keys were typed into the active window the way a clicker sends them.
 
