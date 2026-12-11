@@ -50,6 +50,13 @@ The media test uses a generated `06 Video test.pptx` with embedded motion video.
 
 On Windows, `node scripts/check-windows-transitions.cjs` plays every transition with simulated PowerPoint windows from `scripts/fake-powerpoint.cjs`. StageDeck loads the simulation only in a development run with `STAGEDECK_FAKE_POWERPOINT=1`. The simulated windows open in front, start black and show the editor while a deck opens and closes. A closed editor stays on screen for 200 ms after the stop returns. The screen is sampled about 45 times a second. Black frames, Office windows or covers left on screen fail the run. CI runs it on every push.
 
+With desktop PowerPoint installed, `node scripts/check-windows-real-powerpoint.cjs` runs the same sequence with the real Office. Options:
+- `--slides internal|external|both --notes internal|external|none` picks the layout.
+- `--exe` measures an installed app.
+- `--sequence live` checks clicker keys, Esc, PDF keys, a video slide and closing PowerPoint by hand.
+
+It samples every output screen and logs every top-level window. It refuses to run while PowerPoint is open, and uses only its own test files and test library. `scripts/real-powerpoint-timeline.cjs` prints one step as a timeline.
+
 The Mac DMG/ZIP is universal Intel/Apple Silicon for macOS 13+. The NSIS installer targets Windows 10/11 x64 and creates desktop/Start menu shortcuts. Native binaries are bundled; installed users do not need developer tools. Builds are development releases: Mac uses a persistent local code-signing certificate without Developer ID/notarization, Windows has no commercial code-signing certificate.
 
 State lives at `~/Library/Application Support/StageDeck` or `%APPDATA%\StageDeck`. Corrupt libraries are preserved before replacement. The localhost bridge uses an owner-readable random token, rejects browser-origin requests and allows only presentation commands. Native captured frames remain in the app and are never streamed to a network service.

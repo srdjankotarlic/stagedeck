@@ -2,7 +2,7 @@
 
 Stability takes priority over startup speed. Existing PowerPoint readiness, output placement, capture and complete-close checks remain in place.
 
-## Windows with real PowerPoint (after 0.6.2)
+## StageDeck 0.6.3: Windows with real PowerPoint
 
 The 0.6.2 Windows CI uses a simulated PowerPoint that runs inside StageDeck's own process. This section is the first measurement with the real Office.
 
