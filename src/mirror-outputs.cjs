@@ -39,7 +39,7 @@ class MirrorOutputs{
    window.webContents.setWindowOpenHandler(()=>({action:'deny'}));window.webContents.on('will-navigate',event=>event.preventDefault());
    window.on('closed',()=>{this.outputs.delete(id);if(!output.closing){const error=Error('PowerPoint izlaz je zatvoren.');output.reject(error);if(output.ready)this.onFailure(error);else this.failed(error);}});
    // A frame that arrives while the page still loads is delivered once it is ready.
-   loaded.push(window.loadFile(path.join(__dirname,'../ui/mirror.html'),{query:{native:native?'1':'0',role:target.role,...outputLabels(plan.language)}}).then(()=>{output.loaded=true;if(output.pending&&!window.isDestroyed())window.webContents.send('mirror:frame',output.pending);output.pending=null;}));
+   loaded.push(window.loadFile(path.join(__dirname,'../ui/mirror.html'),{query:{native:native?'1':'0',role:target.role,...(process.platform==='win32'?{platform:'win32'}:{}),...outputLabels(plan.language)}}).then(()=>{output.loaded=true;if(output.pending&&!window.isDestroyed())window.webContents.send('mirror:frame',output.pending);output.pending=null;}));
   }
   // The capture helper starts while the output pages load.
   if(native){
