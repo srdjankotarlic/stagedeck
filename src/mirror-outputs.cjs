@@ -2,7 +2,7 @@ const { outputLabels } = require('./i18n.cjs');
 const path=require('node:path');const {spawn}=require('node:child_process');const readline=require('node:readline');
 const {BrowserWindow,desktopCapturer,ipcMain,session,webContents,systemPreferences}=require('electron');
 const {findWindowSource}=require('./window-source.cjs');
-const {removeWindow}=require('./output-covers.cjs');
+const {removeWindow,presentWindow}=require('./output-covers.cjs');
 class MirrorOutputs{
  constructor(onFailure){
   this.outputs=new Map();this.onFailure=onFailure;this.generation=0;
@@ -60,7 +60,7 @@ class MirrorOutputs{
   // Independent renderers load together; every output must still become ready.
   await Promise.all(loaded);this.trace?.('mirror:loaded');
   const timeout=setTimeout(()=>this.failed(Error('PowerPoint izlaz nije poslao sliku na vreme.')),15000);
-  try{await Promise.all(ready);this.trace?.('mirror:ready');for(const output of this.outputs.values()){output.window.showInactive();output.window.moveTop();}}finally{clearTimeout(timeout);}
+  try{await Promise.all(ready);this.trace?.('mirror:ready');if(process.platform==='win32')await Promise.all([...this.outputs.values()].map(output=>presentWindow(output.window,this.trace)));else for(const output of this.outputs.values()){output.window.showInactive();output.window.moveTop();}}finally{clearTimeout(timeout);}
  }
  snapshot(){return [...this.outputs.values()].map(o=>({role:o.role,displayId:o.displayId,ready:o.ready,sourceName:o.sourceName,dimensions:o.dimensions,sequence:o.sequence}));}
  stop(){this.generation++;this.child?.kill();this.child=null;const outputs=[...this.outputs.values()];this.outputs.clear();return Promise.all(outputs.map(output=>{output.closing=true;output.reject(Error('Prikaz je zaustavljen.'));return removeWindow(output.window);}));}
