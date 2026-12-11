@@ -53,7 +53,8 @@ On Windows, `node scripts/check-windows-transitions.cjs` plays every transition 
 With desktop PowerPoint installed, `node scripts/check-windows-real-powerpoint.cjs` runs the same sequence with the real Office. Options:
 - `--slides internal|external|both --notes internal|external|none` picks the layout.
 - `--exe` measures an installed app.
-- `--sequence live` checks clicker keys, Esc, PDF keys, a video slide and closing PowerPoint by hand.
+- `--sequence live` checks clicker keys, one press past the last slide, Esc, PDF keys, a video slide, and Esc and closing PowerPoint by hand after one deck replaced another. Black that PowerPoint paints itself when a show is ended or overrun in PowerPoint is listed apart and does not fail the run.
+- `--streamdeck <exe>` presses StageDeck's keys through the real Elgato plugin (`installed` uses the copy the Stream Deck app runs). The plugin talks to a stand-in for the Stream Deck app and reaches only the test's StageDeck.
 
 It samples every output screen and logs every top-level window. It refuses to run while PowerPoint is open, and uses only its own test files and test library. `scripts/real-powerpoint-timeline.cjs` prints one step as a timeline.
 
