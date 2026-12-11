@@ -2,6 +2,116 @@
 
 Stability takes priority over startup speed. Existing PowerPoint readiness, output placement, capture and complete-close checks remain in place.
 
+## Windows with real PowerPoint (after 0.6.2)
+
+The 0.6.2 Windows CI uses a simulated PowerPoint that runs inside StageDeck's own process. This section is the first measurement with the real Office.
+
+### Setup
+
+- Windows 11 laptop with a 2560×1600 panel at 150%, plus an external 1080p monitor at 100%. The scaling is mixed.
+- PowerPoint 2010 x64 (14.0).
+- The app ran from source, with a separate test library (`STAGEDECK_TEST_DATA`).
+- `scripts/check-windows-real-powerpoint.cjs` drives the app through its local bridge, using its own fixtures:
+  - two decks of two solid-color slides with notes;
+  - a two-page PDF.
+- One GDI sampler per output screen reads the middle of the screen, 27–41 times a second.
+- A window logger records every top-level window in z-order every 5 ms.
+- A plain colored window on each screen stands in for the desktop. Before every start it is made the active window, as another app is when a Stream Deck key is pressed.
+- The sequence:
+  - first start;
+  - next slide;
+  - PowerPoint → PowerPoint;
+  - PowerPoint → PDF;
+  - PDF → PowerPoint;
+  - stop;
+  - three PDF starts and stops;
+  - PDF → PowerPoint;
+  - stop;
+  - five start/stop cycles.
+- Each step is judged until the next one begins:
+  - **Black:** the ms a screen was black or the empty-window gray.
+  - **Office:** the ms a PowerPoint window other than the slide show (Slides) or Presenter View (Notes) was visible.
+  - **Visible:** when every screen showed its new content.
+- Frames where another program's window (a pop-up, the operator's own apps) is in front of a screen are not judged.
+
+### What was wrong in 0.6.2
+
+1. **The show opened behind the active window.** Windows opens a background process's new windows behind the active window:
+   - When the operator's last click was on StageDeck's desk, Presenter View opened behind the desk, so the presenter could not see the notes.
+   - When another app was active, the audience saw that app once the covers went away.
+   - The slide show never became the active window, so a presentation clicker's Page Down/Up went to the desk, which ignores them.
+
+   The simulated PowerPoint did not show this, because it is part of StageDeck's own process. `SetWindowPos(HWND_TOP)` from the worker did not help.
+2. **Black or gray frames of 25–200 ms** appeared on both screens whenever a cover appeared and in some switches.
+   - A newly shown full-screen Chromium window reaches the screen in its frame color (#D3E3FD, or #202020 in the dark theme) or its black background before its page.
+   - Waiting for two animation frames was not enough: the page was often still not composited.
+3. **A PDF output also opened behind the active window**, for the same reason. `BrowserWindow.focus()` is refused by Windows' foreground lock.
+4. **A 70 ms black frame on the window-capture path.** When one deck replaced another and more than one Slides screen was used, the captured output swapped its video for a canvas, and the canvas first reached the screen black.
+
+### What changed
+
+- After placing the windows, the worker brings Presenter View and then the slide show to the front and activates the slide show. For that moment it shares the active window's input state, which Windows requires before it lets a background process take the foreground.
+- A PDF output is brought forward and activated the same way, by a new worker operation (`front`) that does not touch Office. The worker is warmed up while the PDF loads. The step takes about 25 ms with a running worker, and about 125 ms right after it started.
+- On Windows, covers and captured outputs are shown at 1% opacity. They turn opaque once their page has drawn two animation frames and a 4×4 picture of it has been taken, which makes Chromium composite it. The wait is at most 250 ms, and measured 11–99 ms (mostly 20–40 ms).
+- Removed windows are made transparent at once, and destroyed 80 ms later without anyone waiting for it.
+- On Windows a freezing captured output pauses its video and draws the still frame under the video before the video goes.
+- The macOS code paths are unchanged.
+
+### Result
+
+Layout 1 (Slides on the external screen, Notes on the laptop), full sequence with another app active:
+
+| | 0.6.2 | This branch |
+|---|---|---|
+| Steps with black, external (Slides) | 13 of 23, up to 198 ms | 0 of 23 |
+| Steps with black, laptop (Notes) | 14 of 23, up to 119 ms | 0 of 23 |
+| PowerPoint editor or other Office window visible | 0 ms | 0 ms |
+| Steps where the new show stayed hidden behind the active window | 14 (every start and switch, and the next slide after the first start) | 0 |
+| Active window after a PowerPoint start | the other app | the slide show |
+| Active window after a PDF start | the other app | the PDF output |
+| PowerPoint left running after the last stop | no | no |
+
+Every two-screen layout, full sequence (23 steps), on this branch:
+
+| Layout | Path | Black | Office windows | First start | PPT → PPT | Stop (command) | Start/stop cycles |
+|---|---|---|---|---|---|---|---|
+| Slides external, Notes laptop | PowerPoint full screen | 0 ms | 0 ms | 4.7 s | 3.1 s | 1.2 s | 3.7–4.1 s / 1.10–1.15 s |
+| Slides laptop, Notes external | PowerPoint full screen | 0 ms | 0 ms | 4.6 s | 2.8 s | 1.1 s | 3.6–4.0 s / 1.05–1.16 s |
+| Slides external, laptop controls | PowerPoint full screen | 0 ms | 0 ms | 3.6 s | 2.1 s | 1.0 s | 2.8–2.9 s / 0.96–1.00 s |
+| Slides laptop, external controls | PowerPoint full screen | 0 ms | 0 ms | 3.7 s | 1.9 s | 1.0 s | 2.7–2.9 s / 0.93–1.03 s |
+| Slides on both screens | window capture | 0 ms | 0 ms | 6.0 s | 3.3 s | 1.1 s | 4.7–4.9 s / 1.07–1.16 s |
+
+Times are command durations. The audience sees the desktop picture, or the last slide when switching, until the new content appears.
+
+Compared with 0.6.2 in layout 1, a start or switch takes about 0–200 ms longer, a stop about 0–40 ms. Each cover now waits until its page is composited (11–99 ms, in parallel on every screen) before the audience can see it.
+
+A PDF started first in a fresh session, before any PowerPoint show, opened behind the active window on the measured branch until the `front` step was added. It now appears after about 1.4 s, and after about 1.2 s later in the session, and it is the active window.
+
+Live checks in layout 1, typing keys into the active window as a clicker does:
+- Page Down, Page Up and Right arrow moved the slide show, and Presenter View followed within about 140 ms.
+- StageDeck's own next and previous worked.
+- In a PDF, Page Down and Page Up moved the page in about 50 ms.
+- Esc in the slide show:
+  - PowerPoint itself ends the show and draws one black frame (about 50 ms) on the Slides screen, which StageDeck cannot prevent.
+  - Its editor is visible on the Notes screen for about 0.6 s, until StageDeck's next status check covers the screens and closes PowerPoint.
+  - No PowerPoint process is left behind.
+
+Checked with the laptop screen only, after the external monitor disconnected:
+- A slide with a self-starting video played its colors every 0.5 s on the Slides screen, the slide stayed at 1, and there was no black frame. After the stop, the desktop picture appeared.
+- PowerPoint closed with its close button during a show:
+  - Its editor was visible for about 120 ms while Windows animated the close.
+  - StageDeck noticed within about 0.8 s, covered the screen and ended the show.
+  - No PowerPoint process was left behind.
+
+  With one screen the editor sits on the audience screen. With two it sits on the control screen.
+
+### Not verified
+
+- Three-screen layouts. With two screens, the Slides + Notes path was checked on both screens, and the capture path with Slides on both.
+- The video slide and closing PowerPoint by hand with two screens.
+- Newer Office versions (Microsoft 365). Their window classes and Presenter View may behave differently.
+- A physical presentation clicker and Stream Deck keys. Keys were typed into the active window the way a clicker sends them.
+
 ## StageDeck 0.6.2: no PowerPoint window after a show ends
 
 In 0.6.1, after a PowerPoint show was stopped, PowerPoint's own window blinked on the Notes screen for a moment.
