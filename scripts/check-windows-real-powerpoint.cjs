@@ -262,7 +262,12 @@ function foreignWindow(list, display) {
       ...Array.from({ length: repeat }, (_, i) => [[`Start PowerPoint, cycle ${i + 1}`, toggle('A'), ppt('A1'), 'pptx'], [`Stop PowerPoint, cycle ${i + 1}`, toggle('A'), off, null]]).flat()
     ].map(([name, run, expect, live]) => ({ name, run, expect, live }));
     // In captured mode every screen shows the slides; PDF pages go to Slides screens only.
-    const expected = (step, display) => display.role === 'notes' && !nativeOutput ? null : nativeOutput || display.role === 'slides' ? step.expect[display.role] : null;
+    // With no free screen the desk shares an output screen and is what that
+    // screen shows once the show has ended.
+    const expected = (step, display) => {
+      const want = display.role === 'notes' && !nativeOutput ? null : nativeOutput || display.role === 'slides' ? step.expect[display.role] : null;
+      return want === 'desktop' && display === desk && display.role === 'slides' ? null : want;
+    };
 
     for (const step of steps) {
       await sleep(1500);
