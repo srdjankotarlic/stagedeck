@@ -82,7 +82,7 @@ const { _electron:electron,expect }=require('@playwright/test');const assert=req
   await page.locator('[data-index="3"] .slot-trigger').dblclick();
   assert.equal((await page.evaluate(()=>window.stage.getState())).live,null,'double click must only select');
   await page.locator('#go').click();await waitState(s=>s.live?.kind==='pdf'&&!s.busy);
-  assert.equal((await app.windows()).filter(w=>w.url().includes('/pdf.html')).length,1,'PDF uses the assigned Slides output without requiring Notes reassignment');
+  await expect.poll(async()=>(await app.windows()).filter(w=>w.url().includes('/pdf.html')).length,{message:'PDF uses the assigned Slides output without requiring Notes reassignment',timeout:2000}).toBe(1);
   const pdf=(await app.windows()).find(w=>w.url().includes('/pdf.html'));await pdf.waitForFunction(()=>document.querySelector('canvas').width>300);
   assert.equal(await page.locator('#go').isDisabled(),true,'GO cannot stop an active deck');
   const active=await page.evaluate(()=>window.stage.getState());await page.evaluate(s=>window.stage.command('play',{id:s.live.id,eventId:s.current.id}),active);assert.equal((await page.evaluate(()=>window.stage.getState())).live.id,active.live.id);
@@ -126,7 +126,7 @@ const { _electron:electron,expect }=require('@playwright/test');const assert=req
    assert.equal(result.ok,false);
    assert.match(result.error,/Could not display the PDF/i);
    assert.equal((await page.evaluate(()=>window.stage.getState())).live,null);
-   assert.equal((await app.windows()).filter(w=>w.url().includes('/pdf.html')).length,0);
+   await expect.poll(async()=>(await app.windows()).filter(w=>w.url().includes('/pdf.html')).length,{timeout:2000}).toBe(0);
    fs.copyFileSync(files[3],watchedPdf);
    fs.utimesSync(watchedPdf,new Date(),new Date(Date.now()+3000));
    await waitState(s=>!!s.current.slots[index]?.thumbnail);
@@ -175,10 +175,10 @@ const { _electron:electron,expect }=require('@playwright/test');const assert=req
    await page.locator(`[data-index="${powerpointIndex}"] .slot-trigger`).click();
    await page.locator('#go').click();
    await waitState(s=>s.live?.kind==='pptx'&&s.routing.nativeOutputs.length===1);
-   assert.equal((await app.windows()).filter(w=>w.url().includes('/mirror.html')).length,0);
+   await expect.poll(async()=>(await app.windows()).filter(w=>w.url().includes('/mirror.html')).length,{timeout:2000}).toBe(0);
    await app.evaluate(()=>globalThis.moveWindowsSlideshowFixture());
    await waitState(s=>!s.live&&s.lastError==='Native window moved');
-   assert.equal((await app.windows()).filter(w=>w.url().startsWith('data:text/html')).length,0);
+   await expect.poll(async()=>(await app.windows()).filter(w=>w.url().startsWith('data:text/html')).length,{timeout:2000}).toBe(0);
    await page.evaluate(()=>window.stage.command('dismiss-error'));
   }
   // Actual canvas measurements: text-only N23 is larger than the thumbnail layout.
