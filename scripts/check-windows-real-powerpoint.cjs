@@ -22,6 +22,7 @@
 //   --exe "C:\Program Files\StageDeck\StageDeck.exe"   measure an installed app
 //   --app <folder>      measure another source checkout, e.g. the previous release
 //   --repeat 5          extra start/stop cycles of the same deck at the end
+//   --sequence pdf       a PDF first in a fresh session, then PowerPoint and PDF again
 //   --sequence short    only start, next, stop and the repeated cycles
 //   --foreground other  before a show starts, another app's window on the
 //                       Slides screen is the active window, as when a Stream
@@ -49,13 +50,39 @@ const COLORS = {
   desktop: [110, 90, 160],
   A1: [200, 40, 40], A2: [240, 150, 20],
   B1: [40, 170, 70], B2: [40, 90, 210],
-  P1: [235, 215, 40], P2: [40, 200, 220]
+  P1: [235, 215, 40], P2: [40, 200, 220],
+  V: [150, 150, 150]
 };
+// The test video cycles through these colors, half a second each.
+const VIDEO_COLORS = ['A1', 'B1', 'B2', 'P1'];
 const NAMES = Object.keys(COLORS);
 const hex = color => color.map(value => value.toString(16).padStart(2, '0')).join('').toUpperCase();
 const STAGEDECK_PROCESSES = new Set(['electron', 'stagedeck']);
 
-async function makeFixtures(folder) {
+// An uncompressed AVI, which PowerPoint 2010 plays without extra codecs.
+function makeVideo(file, { width = 320, height = 180, fps = 4, seconds = 8 } = {}) {
+  const frameBytes = width * height * 3, count = fps * seconds;
+  const chunk = (id, body) => { const head = Buffer.alloc(8); head.write(id, 0, 'ascii'); head.writeUInt32LE(body.length, 4); return Buffer.concat([head, body, body.length % 2 ? Buffer.alloc(1) : Buffer.alloc(0)]); };
+  const list = (type, parts) => chunk('LIST', Buffer.concat([Buffer.from(type, 'ascii'), ...parts]));
+  const u32 = values => { const b = Buffer.alloc(values.length * 4); values.forEach((v, i) => b.writeUInt32LE(v, i * 4)); return b; };
+  const avih = chunk('avih', u32([Math.round(1e6 / fps), frameBytes * fps, 0, 0x10, count, 0, 1, frameBytes, width, height, 0, 0, 0, 0]));
+  const strh = chunk('strh', Buffer.concat([Buffer.from('vidsDIB ', 'ascii'), u32([0, 0, 0, 1, fps, 0, count, frameBytes, 0xffffffff, 0, 0, 0])]));
+  const strf = chunk('strf', Buffer.concat([u32([40, width, height]), Buffer.from([1, 0, 24, 0]), u32([0, frameBytes, 0, 0, 0, 0])]));
+  const frames = [], index = [];
+  let offset = 4;
+  for (let i = 0; i < count; i++) {
+    const [r, g, b] = COLORS[VIDEO_COLORS[Math.floor(i / (fps / 2)) % VIDEO_COLORS.length]];
+    const pixels = Buffer.alloc(frameBytes);
+    for (let p = 0; p < frameBytes; p += 3) { pixels[p] = b; pixels[p + 1] = g; pixels[p + 2] = r; }
+    const data = chunk('00db', pixels);
+    index.push(Buffer.concat([Buffer.from('00db', 'ascii'), u32([0x10, offset, frameBytes])]));
+    offset += data.length; frames.push(data);
+  }
+  const body = Buffer.concat([Buffer.from('AVI ', 'ascii'), list('hdrl', [avih, list('strl', [strh, strf])]), list('movi', frames), chunk('idx1', Buffer.concat(index))]);
+  fs.writeFileSync(file, chunk('RIFF', body));
+}
+
+async function makeFixtures(folder, video = false) {
   fs.mkdirSync(folder, { recursive: true });
   const decks = {};
   for (const [name, slides] of [['A', ['A1', 'A2']], ['B', ['B1', 'B2']]]) {
@@ -74,6 +101,12 @@ async function makeFixtures(folder) {
   for (const key of ['P1', 'P2']) pdf.addPage([1280, 720]).drawRectangle({ x: 0, y: 0, width: 1280, height: 720, color: rgb(...COLORS[key].map(v => v / 255)) });
   decks.P = path.join(folder, 'Real P.pdf');
   fs.writeFileSync(decks.P, await pdf.save());
+  if (video) {
+    const movie = path.join(folder, 'colors.avi');
+    makeVideo(movie);
+    decks.V = path.join(folder, 'Real V.pptx');
+    execFileSync(powershell, ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', path.join(__dirname, 'windows-video-deck.ps1'), '-Video', movie, '-Output', decks.V, '-Color', COLORS.V.join(',')], { stdio: 'inherit' });
+  }
   return decks;
 }
 
@@ -148,14 +181,15 @@ function foreignWindow(list, display) {
   const source = path.resolve(argument('app', root));
   const repeat = Number(argument('repeat', '5'));
   const short = argument('sequence', 'full') === 'short';
+  const live = argument('sequence', 'full') === 'live';
   const foreground = argument('foreground', 'other');
   const layout = `slides-${slidesOn}_notes-${notesOn}_${foreground}${executable ? '_installed' : ''}`;
   const out = path.resolve(argument('out', path.join(root, '.test-output/real-powerpoint', layout)));
   fs.rmSync(out, { recursive: true, force: true });
   const framesDir = path.join(out, 'frames');
   fs.mkdirSync(framesDir, { recursive: true });
-  const files = await makeFixtures(path.join(out, 'fixtures'));
   if (execFileSync('tasklist', ['/FI', 'IMAGENAME eq POWERPNT.EXE']).toString().includes('POWERPNT')) throw Error('PowerPoint is running. Save and close your documents first.');
+  const files = await makeFixtures(path.join(out, 'fixtures'), live);
 
   const helpers = [];
   const frames = {}, windowLog = [];
@@ -184,7 +218,8 @@ function foreignWindow(list, display) {
     report.nativeOutput = nativeOutput;
     console.log(`Layout ${layout}: ${displays.map(d => `${d.label || d.id} (${d.internal ? 'laptop' : 'external'}, ${d.physical.width}x${d.physical.height} @${Math.round(d.scaleFactor * 100)}%) = ${d.role}`).join(', ')}; ${nativeOutput ? 'PowerPoint full-screen windows' : 'captured outputs'}`);
 
-    assert((await command('import', { paths: [files.A, files.B, files.P] })).count === 3, 'Import failed.');
+    const paths = Object.values(files);
+    assert((await command('import', { paths })).count === paths.length, 'Import failed.');
     await until(async () => !(await state()).busy, 90000, 'Import did not finish.');
     // Windows previews come from PowerPoint, which quits again afterwards.
     await until(() => !execFileSync('tasklist', ['/FI', 'IMAGENAME eq POWERPNT.EXE']).toString().includes('POWERPNT'), 20000, 'PowerPoint did not quit after the previews.');
@@ -197,7 +232,7 @@ function foreignWindow(list, display) {
       main.setBounds({ x: bounds.x + 40, y: bounds.y + 40, width: Math.min(1430, bounds.width - 80), height: Math.min(940, bounds.height - 80) });
     }, desk.bounds);
     const slot = name => (state().then(s => s.current.slots.findIndex(x => x?.name === name)));
-    const index = { A: await slot('Real A'), B: await slot('Real B'), P: await slot('Real P') };
+    const index = { A: await slot('Real A'), B: await slot('Real B'), P: await slot('Real P'), ...(live ? { V: await slot('Real V') } : {}) };
 
     // Helpers: desktop stand-in, one sampler per screen, the window log.
     const backdrop = ps('windows-backdrop.ps1', ['-Bounds', displays.map(d => rectText(d.physical)).join(';'), '-Color', COLORS.desktop.join(',')], 'pipe');
@@ -211,6 +246,19 @@ function foreignWindow(list, display) {
       backdrop.stdin.write(foreground === 'stagedeck' ? `focus ${deskHandle}\n` : `front ${displays.indexOf(slides[0])}\n`);
       const reply = await until(() => replies.slice(count).find(r => /focused/.test(r)), 3000, 'The test window did not answer.');
       return reply.startsWith('focused');
+    };
+    // A clicker's key into the active window, and PowerPoint's close button.
+    const ask = async (line, pattern) => {
+      const count = replies.length;
+      backdrop.stdin.write(line + '\n');
+      return until(() => replies.slice(count).find(r => pattern.test(r)), 5000, `No answer to ${line}.`);
+    };
+    const key = keys => async () => { const reply = await ask(`key ${keys}`, /sent/); return reply.startsWith('sent') ? { ok: true } : { ok: false, error: `${keys} not typed: ${reply}` }; };
+    const closeOffice = async () => {
+      const editor = windowLog.at(-1).windows.find(w => w.process === 'powerpnt' && w.className === 'PPTFrameClass');
+      if (!editor) return { ok: false, error: 'No PowerPoint window to close.' };
+      const reply = await ask(`close ${editor.handle}`, /closed/);
+      return { ok: reply.startsWith('closed'), error: reply.startsWith('closed') ? '' : reply };
     };
     for (const display of displays) {
       const label = display.internal ? 'laptop' : 'external';
@@ -243,7 +291,33 @@ function foreignWindow(list, display) {
     const off = { slides: 'desktop', notes: 'desktop' };
     const toggle = key => () => command('toggle', { index: index[key] });
     const next = () => command('next');
-    const steps = [
+    const wait = ms => async () => { await sleep(ms); return { ok: true }; };
+    const pdfFirst = argument('sequence', 'full') === 'pdf';
+    const steps = (pdfFirst ? [
+      ['Start PDF first', toggle('P'), P, 'pdf'],
+      ['Stop PDF', toggle('P'), off, null],
+      ['Start PowerPoint', toggle('A'), ppt('A1'), 'pptx'],
+      ['Stop PowerPoint', toggle('A'), off, null],
+      ['Start PDF again', toggle('P'), P, 'pdf'],
+      ['Stop PDF again', toggle('P'), off, null]
+    ] : live ? [
+      ['Start PowerPoint', toggle('A'), ppt('A1'), 'pptx'],
+      ['Clicker Page Down', key('{PGDN}'), ppt('A2'), 'pptx'],
+      ['Clicker Page Up', key('{PGUP}'), ppt('A1'), 'pptx'],
+      ['Keyboard Right arrow', key('{RIGHT}'), ppt('A2'), 'pptx'],
+      ['StageDeck previous', () => command('previous'), ppt('A1'), 'pptx'],
+      ['StageDeck next', next, ppt('A2'), 'pptx'],
+      ['Esc in the slide show', key('{ESC}'), off, null],
+      ['Start PDF', toggle('P'), P, 'pdf'],
+      ['PDF Page Down', key('{PGDN}'), { slides: 'P2', notes: 'desktop' }, 'pdf'],
+      ['PDF Page Up', key('{PGUP}'), P, 'pdf'],
+      ['Stop PDF', toggle('P'), off, null],
+      ['Start video slide', toggle('V'), { slides: null, notes: null }, 'pptx'],
+      ['Video plays', wait(4000), { slides: null, notes: null }, 'pptx'],
+      ['Stop video slide', toggle('V'), off, null],
+      ['Start PowerPoint again', toggle('A'), ppt('A1'), 'pptx'],
+      ['Close PowerPoint by hand', closeOffice, off, null]
+    ] : [
       ['First PowerPoint start', toggle('A'), ppt('A1'), 'pptx'],
       ['Next slide', next, ppt('A2'), 'pptx'],
       ...(short ? [['Stop PowerPoint', toggle('A'), off, null]] : [
@@ -259,8 +333,8 @@ function foreignWindow(list, display) {
         ['PDF → PowerPoint again', toggle('B'), ppt('B1'), 'pptx'],
         ['Stop PowerPoint again', toggle('B'), off, null]
       ]),
-      ...Array.from({ length: repeat }, (_, i) => [[`Start PowerPoint, cycle ${i + 1}`, toggle('A'), ppt('A1'), 'pptx'], [`Stop PowerPoint, cycle ${i + 1}`, toggle('A'), off, null]]).flat()
-    ].map(([name, run, expect, live]) => ({ name, run, expect, live }));
+      ...Array.from({ length: live ? 0 : repeat }, (_, i) => [[`Start PowerPoint, cycle ${i + 1}`, toggle('A'), ppt('A1'), 'pptx'], [`Stop PowerPoint, cycle ${i + 1}`, toggle('A'), off, null]]).flat()
+    ]).map(([name, run, expect, live]) => ({ name, run, expect, live }));
     // In captured mode every screen shows the slides; PDF pages go to Slides screens only.
     // With no free screen the desk shares an output screen and is what that
     // screen shows once the show has ended.
@@ -273,7 +347,7 @@ function foreignWindow(list, display) {
       await sleep(1500);
       const before = await state();
       // Next, and any key while a show runs, leaves the active window alone.
-      if (step.run !== next && (foreground === 'stagedeck' || !before.live)) {
+      if (step.run !== next && !/^(Clicker|Keyboard|PDF Page|Esc|Video plays|Close PowerPoint|StageDeck (next|previous))/.test(step.name) && (foreground === 'stagedeck' || !before.live)) {
         step.foreground = await activate() ? foreground : 'unchanged';
         await sleep(100);
       }
@@ -283,7 +357,10 @@ function foreignWindow(list, display) {
       step.command = step.finished - step.started;
       step.ok = result?.ok === true;
       step.error = result?.error || '';
-      const after = await until(async () => { const s = await state(); return s.busy ? false : s; }, 30000, `${step.name}: StageDeck stayed busy.`);
+      // StageDeck learns of a key typed into PowerPoint by polling it.
+      const after = await until(async () => { const s = await state(); return s.busy || ((s.live?.kind || null) !== step.live && Date.now() - step.finished < 10000) ? false : s; }, 30000, `${step.name}: StageDeck stayed busy.`);
+      step.slide = after.live?.slide ?? null;
+      if (live) step.powerpoint = execFileSync('tasklist', ['/FI', 'IMAGENAME eq POWERPNT.EXE']).toString().includes('POWERPNT') ? 'running' : 'not running';
       step.nativeOutputs = after.routing.nativeOutputs;
       step.liveKind = after.live?.kind || null;
       if (step.liveKind !== step.live) step.error ||= `live is ${step.liveKind}, expected ${step.live}`;
@@ -294,7 +371,7 @@ function foreignWindow(list, display) {
       await sleep(900);
       step.settled = Date.now();
       const line = outputs.map(d => { const want = expected(step, d); const seen = want && frames[d.name].find(f => f.time >= step.started && classify(f, d.role) === want); return `${d.name} ${seen ? seen.time - step.started + ' ms' : '-'}`; }).join(', ');
-      console.log(`${step.name}: command ${step.command} ms, visible ${line}${step.error ? ' ERROR ' + step.error : ''}`);
+      console.log(`${step.name}: command ${step.command} ms, visible ${line}${live ? `, live ${step.liveKind} slide ${step.slide}, PowerPoint ${step.powerpoint}` : ''}${step.error ? ' ERROR ' + step.error : ''}`);
     }
     await sleep(3000);
     report.ended = Date.now();

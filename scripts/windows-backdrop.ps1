@@ -6,6 +6,10 @@
 #   front <index>   makes the window on that screen the foreground window, as
 #                   another app is when a Stream Deck key is pressed
 #   focus <handle>  makes the given window the foreground window
+#   key <keys>      types the keys (SendKeys notation, e.g. {PGDN}) into the
+#                   foreground window, as a presentation clicker does; only
+#                   into PowerPoint or StageDeck
+#   close <handle>  asks a PowerPoint window to close, as its close button does
 param([Parameter(Mandatory=$true)][string]$Bounds, [string]$Color = '110,90,160')
 $ErrorActionPreference = 'Stop'
 Add-Type -ReferencedAssemblies System.Windows.Forms, System.Drawing -TypeDefinition @'
@@ -23,6 +27,13 @@ public static class Backdrop {
   [DllImport("user32.dll")] static extern bool AttachThreadInput(uint attach, uint to, bool on);
   [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr h);
   [DllImport("user32.dll")] static extern bool BringWindowToTop(IntPtr h);
+  [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
+  [DllImport("user32.dll")] static extern bool PostMessage(IntPtr h, uint message, IntPtr w, IntPtr l);
+  static string ProcessOf(IntPtr window) {
+    uint pid; GetWindowThreadProcessId(window, out pid);
+    try { return System.Diagnostics.Process.GetProcessById((int)pid).ProcessName.ToLowerInvariant(); } catch { return "?"; }
+  }
+  static bool Ours(string name) { return name == "powerpnt" || name == "electron" || name == "stagedeck"; }
   // Windows lets only the foreground thread hand the foreground on; sharing its
   // input state for a moment makes this thread count as that thread.
   static bool Focus(IntPtr window) {
@@ -49,7 +60,20 @@ public static class Backdrop {
     timer.Tick += (s, e) => {
       string command;
       while (commands.TryDequeue(out command)) {
-        var parts = command.Split(' ');
+        var parts = command.Split(new[] { ' ' }, 2);
+        if (parts[0] == "key") {
+          string owner = ProcessOf(GetForegroundWindow());
+          if (Ours(owner)) SendKeys.SendWait(parts[1]);
+          Console.WriteLine((Ours(owner) ? "sent " : "not sent ") + owner);
+          continue;
+        }
+        if (parts[0] == "close") {
+          IntPtr window = new IntPtr(long.Parse(parts[1]));
+          bool office = ProcessOf(window) == "powerpnt";
+          if (office) PostMessage(window, 0x0010, IntPtr.Zero, IntPtr.Zero);
+          Console.WriteLine((office ? "closed " : "not closed ") + parts[1]);
+          continue;
+        }
         IntPtr target = parts[0] == "front" ? forms[int.Parse(parts[1])].Handle : new IntPtr(long.Parse(parts[1]));
         Console.WriteLine((Focus(target) ? "focused " : "not focused ") + parts[1]);
       }
