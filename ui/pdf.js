@@ -5,6 +5,9 @@ document.documentElement.lang = params.get('language') === 'sr' ? 'sr-Latn' : 'e
 pdfjs.GlobalWorkerOptions.workerSrc = new URL('../node_modules/pdfjs-dist/build/pdf.worker.mjs', location.href).href;
 
 const canvas = document.getElementById('page');
+// Windows: a page is drawn off screen and copied over in one step, so turning a
+// page never shows the cleared canvas (black) while the new page renders.
+const offscreen = params.get('platform') === 'win32' ? document.createElement('canvas') : null;
 let doc;
 let pageNumber = 1;
 let rendering = false;
@@ -24,11 +27,24 @@ async function render() {
     const raw = page.getViewport({scale: 1});
     const scale = Math.min(innerWidth / raw.width, innerHeight / raw.height) * devicePixelRatio;
     const viewport = page.getViewport({scale});
-    canvas.width = viewport.width;
-    canvas.height = viewport.height;
-    canvas.style.width = viewport.width / devicePixelRatio + 'px';
-    canvas.style.height = viewport.height / devicePixelRatio + 'px';
-    await page.render({canvasContext: canvas.getContext('2d'), viewport}).promise;
+    if (offscreen) {
+      offscreen.width = viewport.width;
+      offscreen.height = viewport.height;
+      await page.render({canvasContext: offscreen.getContext('2d'), viewport}).promise;
+      if (canvas.width !== offscreen.width || canvas.height !== offscreen.height) {
+        canvas.width = offscreen.width;
+        canvas.height = offscreen.height;
+      }
+      canvas.style.width = viewport.width / devicePixelRatio + 'px';
+      canvas.style.height = viewport.height / devicePixelRatio + 'px';
+      canvas.getContext('2d').drawImage(offscreen, 0, 0);
+    } else {
+      canvas.width = viewport.width;
+      canvas.height = viewport.height;
+      canvas.style.width = viewport.width / devicePixelRatio + 'px';
+      canvas.style.height = viewport.height / devicePixelRatio + 'px';
+      await page.render({canvasContext: canvas.getContext('2d'), viewport}).promise;
+    }
     if (target === pageNumber) window.stage.pdfPosition(target, doc.numPages);
   } catch (error) {
     failed = true;

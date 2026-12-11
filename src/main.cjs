@@ -27,6 +27,9 @@ const OFFICE_FADE_TIMEOUT = 2000;
 // Windows animates a closing window for a moment after it is gone; Office's
 // windows stay behind the covers that much longer.
 const WINDOWS_CLOSE_MARGIN = 300;
+// Windows: how often a running PowerPoint show is checked for an end that
+// StageDeck did not start, and on its last slide for a press past the end.
+const WINDOWS_WATCH_MS = 100, WINDOWS_WATCH_LAST_MS = 40;
 const { languageOf, text, localMessage, localResult, outputLabels } = require('./i18n.cjs');
 const language = () => languageOf(library.language);
 const t = (key, values) => text(language(), key, values);
@@ -256,7 +259,7 @@ async function openPdfOutput(display, slot) {
   });
   try {
     const [, firstPage] = await Promise.all([
-      win.loadFile(path.join(__dirname, '../ui/pdf.html'), {query: {id: slot.id, language: language()}}),
+      win.loadFile(path.join(__dirname, '../ui/pdf.html'), {query: {id: slot.id, language: language(), ...(process.platform === 'win32' ? {platform: 'win32'} : {})}}),
       ready
     ]);
     return firstPage;
@@ -290,6 +293,7 @@ async function stopLive({switching=false,nextKind=''}={}) {
     const watch=watchOffice();
     // Office stays open only when the next deck opens in it right away.
     try{await ppt.execute('stop',current.path,'',{keepOffice:switching&&nextKind!=='pdf'});}catch(error){watch?.stop();throw error;}
+    officeRevealed();
     coverClosingOffice(watch,displays,current.path);
   }
   await closePdfOutputs();
@@ -301,6 +305,45 @@ async function stopLive({switching=false,nextKind=''}={}) {
   trace('stop:done');
   mainWindow?.setAlwaysOnTop(false);mainWindow?.show();mainWindow?.focus();publish();
 }
+// Windows: PowerPoint's editor is transparent while StageDeck's show runs. The
+// marker lets the next StageDeck start show it again after a crash.
+const concealedOffice = () => path.join(app.getPath('userData'), 'office-concealed.json');
+function officeRevealed() { if (process.platform === 'win32') fs.rmSync(concealedOffice(), {force: true}); }
+let watchingShow = false;
+// Windows: a show that ends outside StageDeck (Esc, a press past the end or
+// PowerPoint closed by hand) is found within a tenth of a second instead of at
+// the next status check, which confirms it and closes Office. The worker also
+// takes a press past the last slide straight back to that slide.
+async function watchShow() {
+  let delay = WINDOWS_WATCH_MS;
+  if (!watchingShow && !busy && !polling && managedPresentation && live?.kind === 'pptx') {
+    watchingShow = true;
+    let ended = false;
+    try {
+      const current = managedPresentation;
+      const result = await ppt.execute('watch', current);
+      ended = result.showing === false && current === managedPresentation && !busy;
+      if (result.returned) trace('show:back-from-end');
+      if (result.last) delay = WINDOWS_WATCH_LAST_MS;
+    } catch { /* The status check reports PowerPoint errors. */ }
+    finally { watchingShow = false; }
+    if (ended) { trace('show:ended-outside'); mirrors?.showEnded(); await pollPpt(); }
+  }
+  setTimeout(watchShow, delay).unref();
+}
+// Windows: a capture ends when PowerPoint's show window closes. A show ended in
+// PowerPoint (Esc, or PowerPoint closed by hand) is then handled as any show that
+// ends outside StageDeck, without an error.
+async function captureEndedOutside(error) {
+  if (process.platform !== 'win32' || !error.ended || busy || live?.kind !== 'pptx' || !managedPresentation) return false;
+  const current = managedPresentation;
+  const result = await ppt.execute('watch', current).catch(() => null);
+  if (result?.showing !== false || busy || current !== managedPresentation) return false;
+  trace('show:ended-outside', 'capture');
+  await pollPpt();
+  return true;
+}
+
 async function pollPpt() {
   if (busy || polling || !managedPresentation) return;
   polling = true;
@@ -325,6 +368,7 @@ async function pollPpt() {
         const displays=outputDisplays('pptx');await covers.cover(displays);await mirrors?.stop();
         const watch=watchOffice();
         try{await ppt.execute('close',managedPresentation);}catch(error){watch?.stop();throw error;}
+        officeRevealed();
         coverClosingOffice(watch,displays,managedPresentation);
         managedPresentation=null;await restoreProjection();await covers.end();
       }
@@ -385,6 +429,7 @@ async function toggle(index) {
       trace('ppt:covered');
       powerpointStarted = true;
       const started=await ppt.execute('start',slot.path,'',options);
+      if(process.platform==='win32'&&started.concealed)fs.writeFileSync(concealedOffice(),JSON.stringify({editor:started.editorHandle}));
       trace('ppt:started');
       if(process.platform==='darwin'){
         const wanted=outputPlan(),deadline=Date.now()+15000;let ready=false;
@@ -429,7 +474,7 @@ async function toggle(index) {
     live = null;
     if (powerpointStarted) {
       const watch = watchOffice();
-      await ppt.execute('stop', slot.path).catch(()=>{});
+      await ppt.execute('stop', slot.path).then(officeRevealed, ()=>{});
       coverClosingOffice(watch, displays, slot.path);
     }
     await restoreProjection().catch(()=>{});
@@ -714,7 +759,7 @@ app.whenReady().then(async () => {
   if (process.platform==='darwin' && fs.existsSync(displayRecovery())) await macDisplays('restore');
   ppt.trace=trace;
   covers=new OutputCovers(trace);
-  mirrors=new MirrorOutputs(async error=>{lastError=error.message;if(!busy){busy=true;try{await stopLive();}catch(e){lastError+=' '+e.message;}finally{busy=false;publish();}}else publish();});
+  mirrors=new MirrorOutputs(async error=>{if(await captureEndedOutside(error))return;lastError=error.message;if(!busy){busy=true;try{await stopLive();}catch(e){lastError+=' '+e.message;}finally{busy=false;publish();}}else publish();});
   mirrors.trace=trace;
   ipcMain.on('output:stop',event=>{if(mirrors.outputs.has(event.sender.id))command('stop');});
   const showControls=()=>{if(mainWindow&&!mainWindow.isDestroyed()){if(live)mainWindow.setAlwaysOnTop(true,'screen-saver',1);mainWindow.show();mainWindow.focus();}};
@@ -723,6 +768,10 @@ app.whenReady().then(async () => {
   createMainWindow(); await bridge();
   // Prepare the Windows transport without opening PowerPoint or a document.
   ppt.warmup();
+  if (process.platform === 'win32') {
+    if (fs.existsSync(concealedOffice())) ppt.execute('reveal').then(result => { trace('office:revealed', String(result.revealed)); officeRevealed(); }, () => {});
+    watchShow();
+  }
   if (app.isPackaged && process.platform==='darwin' && !library.desktopShortcutCreated) {
     try { await createDesktopShortcut(); library.desktopShortcutCreated=true; persist(); } catch(error) { fail(error); }
   }

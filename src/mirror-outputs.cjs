@@ -9,7 +9,10 @@ class MirrorOutputs{
   this.session=session.fromPartition('stagedeck-output-capture');
   this.session.setDisplayMediaRequestHandler((request,callback)=>{const owner=webContents.fromFrame(request.frame),output=owner&&this.outputs.get(owner.id);callback(output?.source?{video:output.source}:{});},{useSystemPicker:false});
   ipcMain.on('mirror:ready',(event,dimensions)=>{const output=this.outputs.get(event.sender.id);if(output&&dimensions.width>0&&dimensions.height>0){output.ready=true;output.dimensions=dimensions;output.resolve();}});
-  ipcMain.on('mirror:failed',(event,message)=>{if(this.outputs.has(event.sender.id))this.failed(Error('PowerPoint izlaz je prekinut: '+String(message).slice(0,200)));});
+  ipcMain.on('mirror:failed',(event,message,reason)=>{if(!this.outputs.has(event.sender.id))return;const error=Error('PowerPoint izlaz je prekinut: '+String(message).slice(0,200));
+   // Windows: the capture ended, which PowerPoint's show window closing also does.
+   if(process.platform==='win32'&&reason==='ended')error.ended=true;
+   this.failed(error);});
  }
  permission(){return process.platform!=='darwin'||systemPreferences.getMediaAccessStatus('screen')==='granted';}
  failed(error){const ready=[...this.outputs.values()].some(o=>o.ready);for(const output of this.outputs.values())output.reject(error);if(ready)this.onFailure(error);}
@@ -62,6 +65,8 @@ class MirrorOutputs{
   const timeout=setTimeout(()=>this.failed(Error('PowerPoint izlaz nije poslao sliku na vreme.')),15000);
   try{await Promise.all(ready);this.trace?.('mirror:ready');if(process.platform==='win32')await Promise.all([...this.outputs.values()].map(output=>presentWindow(output.window,this.trace)));else for(const output of this.outputs.values()){output.window.showInactive();output.window.moveTop();}}finally{clearTimeout(timeout);}
  }
+ // Windows: the show ended in PowerPoint; a frame held over its black stays.
+ showEnded(){for(const output of this.outputs.values())if(!output.window.isDestroyed())output.window.webContents.send('mirror:show-ended');}
  snapshot(){return [...this.outputs.values()].map(o=>({role:o.role,displayId:o.displayId,ready:o.ready,sourceName:o.sourceName,dimensions:o.dimensions,sequence:o.sequence}));}
  stop(){this.generation++;this.child?.kill();this.child=null;const outputs=[...this.outputs.values()];this.outputs.clear();return Promise.all(outputs.map(output=>{output.closing=true;output.reject(Error('Prikaz je zaustavljen.'));return removeWindow(output.window);}));}
  // Stops capture but leaves every visible output on its monitor showing its last
