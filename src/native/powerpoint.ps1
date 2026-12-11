@@ -29,6 +29,29 @@ while ($null -ne ($line = [Console]::ReadLine())) {
       # the last one active; Windows would leave them behind the active window.
       $stage='front'
       $result=@{ok=$true;active=[PptDisplay]::BringToFront([long[]]@($req.options.handles))}
+    } elseif ($req.operation -eq 'watch') {
+      # A quick look at StageDeck's running show, several times a second. It
+      # reports a show that ended outside StageDeck, and leaves PowerPoint's
+      # black end-of-show screen at once: a press past the last slide goes
+      # back to that slide.
+      $stage='watch'
+      $result=@{ok=$true}
+      $session=$sessions[$req.path]
+      if($null -ne $session -and $null -ne $session.view){
+        if(-not [PptDisplay]::Visible($session.slides)){$result.showing=$false}
+        else {
+          try {
+            $view=$session.view
+            if([int]$view.State -eq 5){$view.Previous();$result.returned=$true}
+            else{$result.last=Test-ShowFinished $view $session.last}
+          } catch { # PowerPoint is busy; the regular status check reports problems.
+          }
+        }
+      }
+    } elseif ($req.operation -eq 'reveal') {
+      # StageDeck quit during a show and left PowerPoint's editor transparent.
+      $stage='reveal'
+      $result=@{ok=$true;revealed=[PptDisplay]::RevealConcealed()}
     } elseif ($req.operation -eq 'status') {
       if (-not (Get-Process POWERPNT -ErrorAction SilentlyContinue)) {
         $ppt = $null
@@ -138,7 +161,11 @@ while ($null -ne ($line = [Console]::ReadLine())) {
           $stage='route-windows'
           $handles=Set-ProjectionWindows $ppt $show $req.options $rootHandle $before
           $sessions[$req.path].outputs=@($handles.Values)
-          $result=@{ok=$true;handles=$handles;editorHandle=$rootHandle}
+          $concealed=[PptDisplay]::Conceal($rootHandle)
+          $sessions[$req.path].view=$show.View
+          $sessions[$req.path].slides=[long]$handles.slides
+          $sessions[$req.path].last=Get-ShowLastSlide $deck
+          $result=@{ok=$true;handles=$handles;editorHandle=$rootHandle;concealed=$concealed}
           if ($req.options.nativeOutput) {
             $stage='verify-native-output'
             $result.nativeOutputs=@(Get-VerifiedNativeOutputs $handles $req.options)
@@ -158,7 +185,12 @@ while ($null -ne ($line = [Console]::ReadLine())) {
             switch ($req.operation) {
               'stop' { $w.View.Exit() }
               'close' { $w.View.Exit() }
-              'next' { $w.View.Next() }
+              'next' {
+                # One press too many on the last slide must not end the show.
+                $view=$w.View
+                if([int]$view.State -eq 5){$view.Previous()}
+                elseif(-not (Test-ShowFinished $view (Get-ShowLastSlide $w.Presentation))){$view.Next()}
+              }
               'previous' { $w.View.Previous() }
             }
             break
@@ -175,9 +207,11 @@ while ($null -ne ($line = [Console]::ReadLine())) {
             $closingDeck.Close()
           }
           $stage='close-office'
+          $session=$sessions[$req.path]
+          if($null -ne $session -and $null -ne $session.view){try{[Runtime.InteropServices.Marshal]::FinalReleaseComObject($session.view)|Out-Null}catch{};$session.view=$null}
           # Switching decks: the next deck opens in this PowerPoint at once, so it stays open.
           $officeClosed=if($req.options.keepOffice -eq $true){$false}else{Close-EmptyPowerPoint $ppt}
-          $session=$sessions[$req.path]
+          if(-not $officeClosed){[PptDisplay]::RevealConcealed()|Out-Null}
           if($officeClosed){
             foreach($com in @($closingDeck,$w,$show,$deck,$ppt)){if($null -ne $com -and [Runtime.InteropServices.Marshal]::IsComObject($com)){try{[Runtime.InteropServices.Marshal]::FinalReleaseComObject($com)|Out-Null}catch{}}}
             $closingDeck=$null; $w=$null; $show=$null; $deck=$null; $ppt=$null
@@ -211,8 +245,12 @@ while ($null -ne ($line = [Console]::ReadLine())) {
     $code=('{0:X8}' -f ([long]$cause.HResult -band 4294967295L))
     if($detail -match '80040154|Class not registered'){$detail='Desktop Microsoft PowerPoint nije registrovan na Windowsu. Otvori PowerPoint ručno ili popravi Office instalaciju.'}
     elseif($detail -match '80010001|8001010A'){$detail='PowerPoint je zauzet ili čeka dijalog. Zatvori dijalog u PowerPointu i ponovi GO.'}
+    if($req.operation -eq 'stop' -or $req.operation -eq 'close'){try{[PptDisplay]::RevealConcealed()|Out-Null}catch{}}
     $windows=@([PptDisplay]::Windows($rootHandle) | ForEach-Object { [PptDisplay]::Describe($_) })
     @{ id = $req.id; error = ('PowerPoint ['+$stage+', '+$code+']: '+$detail); diagnostics=@{stage=$stage;hresult=$code;message=$detail;windows=$windows} } | ConvertTo-Json -Depth 6 -Compress | ForEach-Object { [Console]::WriteLine($_) }
     $ppt = $null
   }
 }
+# StageDeck quit or crashed while this worker still controlled PowerPoint: an
+# editor that StageDeck made transparent shows again.
+if ($null -ne $ppt) { try { [PptDisplay]::RevealConcealed() | Out-Null } catch {} }

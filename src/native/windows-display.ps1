@@ -127,9 +127,11 @@ public class PptDisplay {
   // of the active window may hand activation on; this thread shares that
   // thread's input state for the moment it takes. Returns whether the last
   // window is now the active one.
+  [DllImport("user32.dll")] static extern bool IsHungAppWindow(IntPtr h);
   public static bool BringToFront(long[] handles) {
     IntPtr active = GetForegroundWindow();
-    uint activeThread = active == IntPtr.Zero ? 0 : GetWindowThreadProcessId(active, IntPtr.Zero), own = GetCurrentThreadId();
+    // A program that has stopped responding could hold this thread up too.
+    uint activeThread = active == IntPtr.Zero || IsHungAppWindow(active) ? 0 : GetWindowThreadProcessId(active, IntPtr.Zero), own = GetCurrentThreadId();
     bool attached = activeThread != 0 && activeThread != own && AttachThreadInput(own, activeThread, true);
     IntPtr last = IntPtr.Zero;
     try {
@@ -137,6 +139,46 @@ public class PptDisplay {
       if (last != IntPtr.Zero) SetForegroundWindow(last);
     } finally { if (attached) AttachThreadInput(own, activeThread, false); }
     return last != IntPtr.Zero && GetForegroundWindow() == last;
+  }
+  [DllImport("user32.dll")] static extern bool IsWindow(IntPtr h);
+  [DllImport("user32.dll")] static extern int GetWindowLong(IntPtr h,int index);
+  [DllImport("user32.dll")] static extern int SetWindowLong(IntPtr h,int index,int value);
+  [DllImport("user32.dll")] static extern bool SetLayeredWindowAttributes(IntPtr h,uint key,byte alpha,uint flags);
+  [DllImport("user32.dll")] static extern bool GetLayeredWindowAttributes(IntPtr h,out uint key,out byte alpha,out uint flags);
+  [DllImport("user32.dll")] static extern bool RedrawWindow(IntPtr h,IntPtr rect,IntPtr region,uint flags);
+  const int ExStyle=-20, Layered=0x80000;
+  // PowerPoint shows its editor the moment a show ends outside StageDeck: Esc,
+  // a press past the end, or PowerPoint closed by hand. The editor waits behind
+  // the show on the presenter's screen or, with no Notes screen, on the
+  // audience's. While StageDeck's show runs the editor is fully transparent,
+  // so that screen shows the desktop until StageDeck covers it and closes
+  // PowerPoint. A window that is layered already is left alone.
+  public static bool Conceal(long h) {
+    IntPtr w=new IntPtr(Handle(h));
+    if(h==0||!IsWindow(w))return false;
+    int style=GetWindowLong(w,ExStyle);
+    if((style&Layered)!=0)return Concealed(w);
+    SetWindowLong(w,ExStyle,style|Layered);
+    return SetLayeredWindowAttributes(w,0,0,2);
+  }
+  static bool Concealed(IntPtr w) {
+    uint key,flags;byte alpha;
+    return (GetWindowLong(w,ExStyle)&Layered)!=0 && GetLayeredWindowAttributes(w,out key,out alpha,out flags) && (flags&2)!=0 && alpha==0;
+  }
+  public static bool Reveal(long h) {
+    IntPtr w=new IntPtr(Handle(h));
+    if(h==0||!IsWindow(w)||!Concealed(w))return false;
+    SetWindowLong(w,ExStyle,GetWindowLong(w,ExStyle)&~Layered);
+    RedrawWindow(w,IntPtr.Zero,IntPtr.Zero,0x0001|0x0004|0x0080|0x0400);
+    return true;
+  }
+  // Shows every PowerPoint editor that StageDeck made transparent: after a
+  // show when PowerPoint stays open, and when StageDeck starts again after it
+  // quit during a show.
+  public static int RevealConcealed() {
+    int count=0;
+    foreach(long h in PowerPointWindows())if(Describe(h).ClassName=="PPTFrameClass"&&Reveal(h))count++;
+    return count;
   }
   public static void Move(long h,int x,int y,int width,int height) {
     if(!SetWindowPos(new IntPtr(Handle(h)),IntPtr.Zero,x,y,width,height,0x0010|0x0004|0x0020))throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error(),"PowerPoint prozor nije moguće postaviti na izabrani ekran.");

@@ -54,3 +54,15 @@ test('Windows worker brings windows to the front without starting Office', { ski
     assert.equal((await ppt.execute('status')).running, false, 'bringing a window forward must not start PowerPoint');
   } finally { ppt.dispose(); }
 });
+test('Windows worker watches a show and reveals PowerPoint without starting Office', { skip: process.platform !== 'win32', timeout: 30000 }, async () => {
+  const ppt = new PowerPoint();
+  try {
+    const watched = await ppt.execute('watch', 'C:\\StageDeck test\\Not started.pptx');
+    assert.equal(watched.ok, true);
+    assert.equal(watched.showing, undefined, 'with no StageDeck show there is nothing to report');
+    const revealed = await ppt.execute('reveal');
+    assert.equal(revealed.ok, true);
+    assert.equal(revealed.revealed, 0, 'no PowerPoint editor was made transparent');
+    assert.equal((await ppt.execute('status')).running, false, 'watching must not start PowerPoint');
+  } finally { ppt.dispose(); }
+});
