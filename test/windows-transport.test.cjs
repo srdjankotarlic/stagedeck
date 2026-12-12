@@ -45,6 +45,17 @@ test('Windows standby worker takes over after Office closes without a new PowerS
     assert.ok(unused.killed, 'dispose must stop an unused standby worker');
   } finally { ppt.dispose(); }
 });
+test('Windows lets go of a PowerPoint that stays open for the user\'s presentations', { skip: process.platform !== 'win32' }, async () => {
+  for (const [result, retire] of [[{ ok: true, officeLeftOpen: true }, true], [{ ok: true, officeClosed: true }, true], [{ ok: true, officeLeftOpen: false }, false]]) {
+    const ppt = new PowerPoint();
+    let retired = false;
+    ppt.run = async () => result;
+    ppt.retireWindows = async () => { retired = true; };
+    await ppt.execute('stop', 'deck.pptx');
+    assert.equal(retired, retire, JSON.stringify(result));
+    ppt.dispose();
+  }
+});
 test('Windows worker brings windows to the front without starting Office', { skip: process.platform !== 'win32', timeout: 30000 }, async () => {
   const ppt = new PowerPoint();
   try {

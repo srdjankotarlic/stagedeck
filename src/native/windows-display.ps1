@@ -180,6 +180,21 @@ public class PptDisplay {
     foreach(long h in PowerPointWindows())if(Describe(h).ClassName=="PPTFrameClass"&&Reveal(h))count++;
     return count;
   }
+  [StructLayout(LayoutKind.Sequential,CharSet=CharSet.Unicode)] struct StartupInfo { public int Size; public string Reserved, Desktop, Title; public int X, Y, Width, Height, Columns, Rows, Fill, Flags; public short Show, Reserved2; public IntPtr Reserved3, Input, Output, Error; }
+  [StructLayout(LayoutKind.Sequential)] struct ProcessInformation { public IntPtr Process, Thread; public int ProcessId, ThreadId; }
+  [DllImport("kernel32.dll",SetLastError=true,CharSet=CharSet.Unicode,EntryPoint="CreateProcessW")] static extern bool CreateProcess(string application,StringBuilder command,IntPtr processAttributes,IntPtr threadAttributes,bool inheritHandles,uint flags,IntPtr environment,string directory,ref StartupInfo startup,out ProcessInformation information);
+  [DllImport("kernel32.dll")] static extern bool CloseHandle(IntPtr h);
+  // Starts a console process without a window, at below normal priority,
+  // that inherits none of this process's handles. Windows ends StageDeck's workers together with
+  // StageDeck (Node puts them in a job that closes with it); a process that a
+  // worker starts is not in that job.
+  public static int StartHidden(string command) {
+    var startup=new StartupInfo{Size=Marshal.SizeOf(typeof(StartupInfo))};
+    ProcessInformation information;
+    if(!CreateProcess(null,new StringBuilder(command),IntPtr.Zero,IntPtr.Zero,false,0x08004000,IntPtr.Zero,null,ref startup,out information))return 0;
+    CloseHandle(information.Thread);CloseHandle(information.Process);
+    return information.ProcessId;
+  }
   public static void Move(long h,int x,int y,int width,int height) {
     if(!SetWindowPos(new IntPtr(Handle(h)),IntPtr.Zero,x,y,width,height,0x0010|0x0004|0x0020))throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error(),"PowerPoint prozor nije moguće postaviti na izabrani ekran.");
   }

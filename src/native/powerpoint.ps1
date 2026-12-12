@@ -8,6 +8,16 @@
 [Console]::WriteLine('{"ready":true}')
 $ppt = $null
 $sessions = @{}
+# Windows ends this worker together with StageDeck. If StageDeck ends during a
+# show, powerpoint-guard.ps1 shows the transparent editor again; this worker
+# starts it when it makes the editor transparent and ends it when it exits
+# normally.
+$guard = 0
+$startGuard = $false
+function Start-RevealGuard {
+  if ($script:guard -and (Get-Process -Id $script:guard -ErrorAction SilentlyContinue)) { return }
+  $script:guard = [PptDisplay]::StartHidden('"' + (Join-Path $PSHOME 'powershell.exe') + '" -NoLogo -NoProfile -ExecutionPolicy Bypass -File "' + (Join-Path $PSScriptRoot 'powerpoint-guard.ps1') + '" -Worker ' + $PID)
+}
 while ($null -ne ($line = [Console]::ReadLine())) {
   $stage='request'
   $rootHandle=0
@@ -83,6 +93,10 @@ while ($null -ne ($line = [Console]::ReadLine())) {
       }
     } else {
       $stage='connect-office'
+      # A PowerPoint that quit or was ended since the last command.
+      if ($null -ne $ppt -and ($req.operation -eq 'start' -or $req.operation -eq 'thumbnail')) {
+        try { if ($null -eq $ppt.Presentations) { $ppt = $null } } catch { $ppt = $null }
+      }
       if ($null -eq $ppt) {
         try { $ppt = [Runtime.InteropServices.Marshal]::GetActiveObject('PowerPoint.Application') }
         catch { $ppt = New-Object -ComObject PowerPoint.Application }
@@ -162,6 +176,7 @@ while ($null -ne ($line = [Console]::ReadLine())) {
           $handles=Set-ProjectionWindows $ppt $show $req.options $rootHandle $before
           $sessions[$req.path].outputs=@($handles.Values)
           $concealed=[PptDisplay]::Conceal($rootHandle)
+          $startGuard=$concealed
           $sessions[$req.path].view=$show.View
           $sessions[$req.path].slides=[long]$handles.slides
           $sessions[$req.path].last=Get-ShowLastSlide $deck
@@ -232,13 +247,18 @@ while ($null -ne ($line = [Console]::ReadLine())) {
           }
           if($remaining.Count){throw 'PowerPoint prozor je još otvoren. Zatvaranje nije završeno; ponovi isti taster.'}
           $sessions.Remove($req.path)
-          $result=@{ok=$true;officeClosed=$officeClosed;closingHandles=$expected;remainingWindows=@()}
+          # Office stays open for the user's own presentations. StageDeck lets
+          # go of it by ending this worker, or PowerPoint could not quit when
+          # the user closes it.
+          $result=@{ok=$true;officeClosed=$officeClosed;officeLeftOpen=(-not $officeClosed -and $req.options.keepOffice -ne $true);closingHandles=$expected;remainingWindows=@()}
         }
       }
       if ($req.operation -notin @('thumbnail','start','stop','close')) { $result = @{ ok = $true } }
     }
     @{ id = $req.id; result = $result } | ConvertTo-Json -Depth 10 -Compress | ForEach-Object { [Console]::WriteLine($_) }
+    if ($startGuard) { $startGuard = $false; try { Start-RevealGuard } catch {} }
   } catch {
+    $startGuard = $false
     $cause=$_.Exception
     while($null -ne $cause.InnerException){$cause=$cause.InnerException}
     $detail=$cause.Message
@@ -251,6 +271,7 @@ while ($null -ne ($line = [Console]::ReadLine())) {
     $ppt = $null
   }
 }
-# StageDeck quit or crashed while this worker still controlled PowerPoint: an
-# editor that StageDeck made transparent shows again.
+# StageDeck closed this worker's input while it still controlled PowerPoint:
+# an editor that StageDeck made transparent shows again.
 if ($null -ne $ppt) { try { [PptDisplay]::RevealConcealed() | Out-Null } catch {} }
+if ($guard) { try { Stop-Process -Id $guard -Force -ErrorAction SilentlyContinue } catch {} }
