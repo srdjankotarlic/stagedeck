@@ -29,6 +29,10 @@ class PowerPoint {
         // Office 2010 may retain its editor until the automation worker exits.
         await this.retireWindows();
         if (result.closingHandles?.length) await this.run('confirm-close', file, '', {handles:result.closingHandles});
+      } else if (process.platform === 'win32' && result.officeLeftOpen) {
+        // PowerPoint stays open for the user's own presentations. It can quit
+        // when the user closes it only once the worker has exited.
+        await this.retireWindows();
       }
       return result;
     });

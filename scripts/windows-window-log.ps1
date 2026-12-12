@@ -3,7 +3,8 @@
 # list or the active window changes: {"t":unix ms,"f":active window handle,
 # "w":[[handle,process id,process name,class,title,x,y,width,height,flags]]}. Bounds are physical pixels (the visible frame
 # without the invisible resize border). Flags: 1 topmost, 2 minimized, 4 click-through (an overlay that
-# does not hide what is below it). Cloaked
+# does not hide what is below it), 8 transparent (layered at zero opacity: it
+# neither shows nor hides anything). Cloaked
 # windows (hidden by the shell, such as suspended apps) are left out.
 param([int]$Interval = 5)
 $ErrorActionPreference = 'Stop'
@@ -29,6 +30,11 @@ public static class WindowLog {
   [DllImport("dwmapi.dll")] static extern int DwmGetWindowAttribute(IntPtr h, int attribute, out int value, int size);
   [DllImport("user32.dll")] static extern bool SetProcessDpiAwarenessContext(IntPtr value);
   [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
+  [DllImport("user32.dll")] static extern bool GetLayeredWindowAttributes(IntPtr h, out uint key, out byte alpha, out uint flags);
+  static bool Transparent(IntPtr h, long exStyle) {
+    uint key, flags; byte alpha;
+    return (exStyle & 0x80000) != 0 && GetLayeredWindowAttributes(h, out key, out alpha, out flags) && (flags & 2) != 0 && alpha == 0;
+  }
   static readonly Dictionary<uint, string> names = new Dictionary<uint, string>();
   static string Name(uint pid) {
     string name;
@@ -64,7 +70,7 @@ public static class WindowLog {
         cls.Clear(); title.Clear();
         GetClassName(h, cls, 256); GetWindowText(h, title, 256);
         long exStyle = GetWindowLongPtr(h, -20).ToInt64();
-        int flags = ((exStyle & 0x8) != 0 ? 1 : 0) | (IsIconic(h) ? 2 : 0) | ((exStyle & 0x20) != 0 ? 4 : 0);
+        int flags = ((exStyle & 0x8) != 0 ? 1 : 0) | (IsIconic(h) ? 2 : 0) | ((exStyle & 0x20) != 0 ? 4 : 0) | (Transparent(h, exStyle) ? 8 : 0);
         if (list.Length > 0) list.Append(',');
         list.AppendFormat("[{0},{1},{2},{3},{4},{5},{6},{7},{8},{9}]", h.ToInt64(), pid, Json(Name(pid)), Json(cls.ToString()),
           Json(title.Length > 60 ? title.ToString(0, 60) : title.ToString()), r.Left, r.Top, r.Right - r.Left, r.Bottom - r.Top, flags);

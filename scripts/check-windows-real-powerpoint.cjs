@@ -24,12 +24,23 @@
 //   --repeat 5          extra start/stop cycles of the same deck at the end
 //   --sequence pdf       a PDF first in a fresh session, then PowerPoint and PDF again
 //   --sequence short    only start, next, stop and the repeated cycles
+//   --sequence live     a running show: clicker, keyboard and StageDeck
+//                       commands, one press past the last slide, Esc, PDF keys,
+//                       a video slide, and Esc and PowerPoint closed by hand
+//                       after one deck replaced another. Black that
+//                       PowerPoint paints itself when a show is ended or overrun
+//                       in PowerPoint is listed apart and does not fail the run
 //   --foreground other  before a show starts, another app's window on the
 //                       Slides screen is the active window, as when a Stream
 //                       Deck key is pressed while the operator works elsewhere
 //                       (default); 'stagedeck' activates StageDeck's desk before
 //                       every start, switch and stop, as a click on GO does
 //   --out <folder>      default .test-output/real-powerpoint/<layout>
+//   --streamdeck <exe>  press StageDeck's keys through the Elgato plugin
+//                       (StageDeckPlugin.exe, or 'installed' for the copy the
+//                       Stream Deck app uses) instead of StageDeck's own
+//                       command; the plugin runs against a stand-in for the
+//                       Stream Deck app and this test's StageDeck connection
 //
 // Close your own PowerPoint documents first: the check starts and quits Office.
 const { _electron: electron } = require('@playwright/test');
@@ -148,7 +159,7 @@ function classify(frame, role) {
 function windowProblem(list, display, allowed) {
   const area = display.physical.width * display.physical.height;
   for (const w of list) {
-    if (w.minimized) continue;
+    if (w.minimized || w.transparent) continue;
     const overlap = intersect(w, display.physical);
     if (overlap < area * 0.01) continue;
     if (w.process === 'powerpnt') {
@@ -168,7 +179,7 @@ const SHELL_CLASSES = ['Shell_TrayWnd', 'Shell_SecondaryTrayWnd'];
 function foreignWindow(list, display) {
   const area = display.physical.width * display.physical.height;
   for (const w of list) {
-    if (w.minimized || w.clickThrough || SHELL_CLASSES.includes(w.className) || intersect(w, display.physical) < area * 0.05) continue;
+    if (w.minimized || w.clickThrough || w.transparent || SHELL_CLASSES.includes(w.className) || intersect(w, display.physical) < area * 0.05) continue;
     return TEST_PROCESSES.includes(w.process) ? null : w.process;
   }
   return null;
@@ -276,9 +287,13 @@ function foreignWindow(list, display) {
     lines(logger, line => {
       try {
         const entry = JSON.parse(line);
-        windowLog.push({ time: entry.t, foreground: entry.f, windows: entry.w.map(([handle, pid, processName, className, title, x, y, width, height, flags]) => ({ handle, pid, process: processName.toLowerCase(), className, title, x, y, width, height, topmost: !!(flags & 1), minimized: !!(flags & 2), clickThrough: !!(flags & 4) })) });
+        windowLog.push({ time: entry.t, foreground: entry.f, windows: entry.w.map(([handle, pid, processName, className, title, x, y, width, height, flags]) => ({ handle, pid, process: processName.toLowerCase(), className, title, x, y, width, height, topmost: !!(flags & 1), minimized: !!(flags & 2), clickThrough: !!(flags & 4), transparent: !!(flags & 8) })) });
       } catch {}
     });
+    // Windows opens a background process's new windows behind the active app,
+    // so the operator's own windows may cover the stand-in: it comes to the
+    // front on every screen.
+    for (let i = 0; i < displays.length; i++) await ask(`front ${i}`, /focused/);
     await until(() => displays.every(d => frames[d.name].length && frames[d.name].at(-1).shares[0] > 0.8) && windowLog.length, 30000, 'The samplers never saw the test desktop on every screen. ' + backdropErrors());
     for (const d of displays) {
       const recent = frames[d.name].slice(-40);
@@ -286,10 +301,38 @@ function foreignWindow(list, display) {
     }
     console.log('Samples per second: ' + displays.map(d => `${d.name} ${d.samplesPerSecond}`).join(', '));
 
+    // --streamdeck: the real Elgato plugin reads this test's StageDeck
+    // connection (STAGEDECK_TEST_DATA), never the owner's library, and talks
+    // to a stand-in for the Stream Deck app that presses its keys.
+    let press = null;
+    const pluginExe = argument('streamdeck', '');
+    if (pluginExe) {
+      const exe = pluginExe === 'installed' ? path.join(process.env.APPDATA, 'Elgato/StreamDeck/Plugins/com.stagedeck.presentations.sdPlugin/windows/StageDeckPlugin.exe') : path.resolve(pluginExe);
+      const { WebSocketServer } = require('ws');
+      const host = new WebSocketServer({ port: 0, host: '127.0.0.1' });
+      await new Promise(resolve => host.on('listening', resolve));
+      let deck = null; const painted = new Set();
+      host.on('connection', socket => socket.on('message', raw => { const m = JSON.parse(raw); if (m.event === 'registerPlugin') deck = socket; if (m.event === 'setImage') painted.add(m.context); }));
+      const plugin = spawn(exe, ['-port', String(host.address().port), '-pluginUUID', 'stagedeck-check', '-registerEvent', 'registerPlugin', '-info', JSON.stringify({ application: { language: 'en' }, devices: [{ id: 'check', type: 2, name: 'Stream Deck XL', size: { columns: 8, rows: 4 } }] })], { env: { ...process.env, STAGEDECK_TEST_DATA: path.join(out, 'data') }, stdio: 'ignore' });
+      helpers.push({ kill: () => { plugin.kill(); host.close(); } });
+      await until(() => deck, 15000, 'The Elgato plugin did not register.');
+      for (let i = 0; i < 32; i++) deck.send(JSON.stringify({ event: 'willAppear', context: 'key-' + i, payload: { coordinates: { row: Math.floor(i / 8), column: i % 8 }, settings: {} } }));
+      await until(async () => painted.size === 32 && (await state()).bridge.connected, 15000, 'The Elgato plugin did not reach StageDeck.');
+      report.streamDeck = exe;
+      console.log('Keys are pressed through ' + exe);
+      press = slot => async () => {
+        const before = await state();
+        deck.send(JSON.stringify({ event: 'keyDown', context: 'key-' + slot, payload: {} }));
+        deck.send(JSON.stringify({ event: 'keyUp', context: 'key-' + slot, payload: {} }));
+        await until(async () => { const s = await state(); return s.busy || (s.live?.id || null) !== (before.live?.id || null); }, 10000, 'The key press never reached StageDeck.');
+        await until(async () => !(await state()).busy, 60000, 'StageDeck stayed busy.');
+        return { ok: true };
+      };
+    }
     const P = { slides: 'P1', notes: 'desktop' };
     const ppt = (slide) => ({ slides: slide, notes: 'presenter:' + slide });
     const off = { slides: 'desktop', notes: 'desktop' };
-    const toggle = key => () => command('toggle', { index: index[key] });
+    const toggle = key => press ? press(index[key]) : () => command('toggle', { index: index[key] });
     const next = () => command('next');
     const wait = ms => async () => { await sleep(ms); return { ok: true }; };
     const pdfFirst = argument('sequence', 'full') === 'pdf';
@@ -307,7 +350,10 @@ function foreignWindow(list, display) {
       ['Keyboard Right arrow', key('{RIGHT}'), ppt('A2'), 'pptx'],
       ['StageDeck previous', () => command('previous'), ppt('A1'), 'pptx'],
       ['StageDeck next', next, ppt('A2'), 'pptx'],
-      ['Esc in the slide show', key('{ESC}'), off, null],
+      // A2 is the last slide: one press too many must not end the show.
+      ['StageDeck next on the last slide', next, ppt('A2'), 'pptx'],
+      ['Clicker Page Down on the last slide', key('{PGDN}'), ppt('A2'), 'pptx', 'PowerPoint draws its black end-of-show screen until StageDeck takes the show back to the last slide.'],
+      ['Esc in the slide show', key('{ESC}'), off, null, 'PowerPoint draws its show black before it closes it.'],
       ['Start PDF', toggle('P'), P, 'pdf'],
       ['PDF Page Down', key('{PGDN}'), { slides: 'P2', notes: 'desktop' }, 'pdf'],
       ['PDF Page Up', key('{PGUP}'), P, 'pdf'],
@@ -316,7 +362,12 @@ function foreignWindow(list, display) {
       ['Video plays', wait(4000), { slides: null, notes: null }, 'pptx'],
       ['Stop video slide', toggle('V'), off, null],
       ['Start PowerPoint again', toggle('A'), ppt('A1'), 'pptx'],
-      ['Close PowerPoint by hand', closeOffice, off, null]
+      // After a switch PowerPoint stays open: no editor may be left to show.
+      ['PowerPoint → PowerPoint', toggle('B'), ppt('B1'), 'pptx'],
+      ['Esc after a switch', key('{ESC}'), off, null, 'PowerPoint draws its show black before it closes it.'],
+      ['Start PowerPoint a third time', toggle('A'), ppt('A1'), 'pptx'],
+      ['PowerPoint → PowerPoint again', toggle('B'), ppt('B1'), 'pptx'],
+      ['Close PowerPoint by hand', closeOffice, off, null, 'PowerPoint draws its show black before it closes it.']
     ] : [
       ['First PowerPoint start', toggle('A'), ppt('A1'), 'pptx'],
       ['Next slide', next, ppt('A2'), 'pptx'],
@@ -334,7 +385,7 @@ function foreignWindow(list, display) {
         ['Stop PowerPoint again', toggle('B'), off, null]
       ]),
       ...Array.from({ length: live ? 0 : repeat }, (_, i) => [[`Start PowerPoint, cycle ${i + 1}`, toggle('A'), ppt('A1'), 'pptx'], [`Stop PowerPoint, cycle ${i + 1}`, toggle('A'), off, null]]).flat()
-    ]).map(([name, run, expect, live]) => ({ name, run, expect, live }));
+    ]).map(([name, run, expect, live, own]) => ({ name, run, expect, live, own }));
     // In captured mode every screen shows the slides; PDF pages go to Slides screens only.
     // With no free screen the desk shares an output screen and is what that
     // screen shows once the show has ended.
@@ -382,7 +433,7 @@ function foreignWindow(list, display) {
     const allowed = (w, display) => nativeOutput &&
       (display.role === 'slides' ? same(w, display.physical) && w.className === 'screenClass' && !/Presenter/i.test(w.title)
         : display.role === 'notes' ? fills(w, display.physical) && /Presenter/i.test(w.title) : false);
-    const problems = [];
+    const problems = [], powerpointOwn = [];
     steps.forEach((step, i) => {
       // A step is judged until the next one begins, the last one until it settled.
       const end = steps[i + 1]?.started || step.settled || report.ended;
@@ -410,8 +461,12 @@ function foreignWindow(list, display) {
         });
         const screen = step.screens[display.name] = { role: display.role, black, office, visible: seen ? seen.time - step.started : null, sequence: runs.map(r => `${r.label} ${r.ms}`).join(' → '), offenders: [...offenders].map(([w, t]) => `${t - step.started} ms: ${w}`), ...(disturbed.length ? { disturbed } : {}) };
         const mixed = runs.filter(r => r.label === 'mixed' && !(display.role === 'notes' && !want));
+        // Black that PowerPoint draws itself when a show is ended or overrun
+        // from its own window is listed apart; Office windows still fail.
+        const theirs = step.own && black && !office && !(want && !seen) && !step.error;
+        if (theirs) powerpointOwn.push(`${step.name} [${display.name} ${display.role}]: ${black} ms black. ${step.own}`);
         if (black || office || (want && !seen) || step.error) {
-          problems.push(`${step.name} [${display.name} ${display.role}]: ${black} ms black, ${office} ms PowerPoint window${want && !seen ? ', new content not seen' : ''}${step.error ? ', error ' + step.error : ''}`);
+          if (!theirs) problems.push(`${step.name} [${display.name} ${display.role}]: ${black} ms black, ${office} ms PowerPoint window${want && !seen ? ', new content not seen' : ''}${step.error ? ', error ' + step.error : ''}`);
           // Keep the frames and windows of the problem together.
           const folder = path.join(out, 'problems', `${String(i + 1).padStart(2, '0')} ${step.name.replace(/[^\w ,-]+/g, '-')}`);
           fs.mkdirSync(folder, { recursive: true });
@@ -419,13 +474,14 @@ function foreignWindow(list, display) {
             const time = Number(file.match(/-(\d+)\.png$/)?.[1]);
             if (time >= step.started - 200 && time < end) fs.copyFileSync(path.join(framesDir, file), path.join(folder, `${time - step.started} ms ${file}`));
           }
-          fs.writeFileSync(path.join(folder, 'windows.json'), JSON.stringify(entries.map(e => ({ at: e.time - step.started, windows: e.windows.filter(w => intersect(w, display.physical) > 0).map(w => `${w.process} ${w.className} "${w.title}" ${w.x},${w.y} ${w.width}x${w.height}${w.topmost ? ' topmost' : ''}`) })), null, 1));
+          fs.writeFileSync(path.join(folder, 'windows.json'), JSON.stringify(entries.map(e => ({ at: e.time - step.started, windows: e.windows.filter(w => intersect(w, display.physical) > 0).map(w => `${w.process} ${w.className} "${w.title}" ${w.x},${w.y} ${w.width}x${w.height}${w.topmost ? ' topmost' : ''}${w.transparent ? ' transparent' : ''}`) })), null, 1));
         }
         if (mixed.length) screen.mixed = mixed.map(r => `${r.from - step.started} ms for ${r.ms} ms`);
       }
     });
     report.steps = steps.map(({ run, ...rest }) => rest);
     report.problems = problems;
+    report.powerpointOwn = powerpointOwn;
     console.log('');
     console.log(`Step                              ${outputs.map(d => `${(d.name + ' ' + d.role).padEnd(35)}`).join('')}Command`);
     console.log(`                                  ${outputs.map(() => 'Black   Office  Visible'.padEnd(35)).join('')}`);
@@ -433,8 +489,9 @@ function foreignWindow(list, display) {
     console.log(`PowerPoint after the last stop: ${report.powerpointAfter}`);
     const disturbed = steps.flatMap(step => Object.entries(step.screens).filter(([, v]) => v.disturbed).map(([name, v]) => `${step.name} [${name}]: ${v.disturbed.join(', ')} in front, those frames not judged`));
     if (disturbed.length) console.log('\nOTHER PROGRAMS\n' + disturbed.join('\n'));
+    if (powerpointOwn.length) console.log("\nPOWERPOINT'S OWN BLACK (the show was ended or overrun in PowerPoint, not by StageDeck)\n" + powerpointOwn.join('\n'));
     if (problems.length) { console.log('\nPROBLEMS\n' + problems.join('\n')); process.exitCode = 1; }
-    else console.log('\nPASS 0 ms black and 0 ms PowerPoint windows on every output screen');
+    else console.log(`\nPASS 0 ms black${powerpointOwn.length ? ' from StageDeck' : ''} and 0 ms PowerPoint windows on every output screen`);
   } catch (error) {
     report.error = error.stack;
     console.error(error);
