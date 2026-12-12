@@ -2,6 +2,127 @@
 
 Stability takes priority over startup speed. Existing PowerPoint readiness, output placement, capture and complete-close checks remain in place.
 
+## StageDeck 0.6.4: a show ended or overrun in PowerPoint
+
+The 0.6.3 measurements covered StageDeck's own commands. This round also ends and overruns shows from inside PowerPoint, as a presenter can: a clicker press past the last slide, Esc, and PowerPoint's close button.
+
+### Setup
+
+Same computer and method as for 0.6.3 (below): a Windows 11 laptop with an external 1080p monitor and PowerPoint 2010 x64. The app ran from source with a separate test library. `scripts/check-windows-real-powerpoint.cjs` gained:
+- **The live sequence (`--sequence live`).** In a running show it uses the clicker keys, the keyboard and StageDeck's next and previous, then:
+  - Next and a clicker press on the last slide;
+  - Esc;
+  - PDF keys and a video slide;
+  - Esc and the close button after one deck replaced another.
+- **PowerPoint's own black.** Black that PowerPoint paints itself when a show is ended or overrun inside PowerPoint is listed apart and does not fail the run. Office windows still fail it.
+- **`--streamdeck`.** It presses StageDeck's keys through the real Elgato plugin. The plugin talks to a stand-in for the Stream Deck app and reaches only the test's StageDeck.
+- **Transparent windows.** The window log marks fully transparent windows, which neither show nor hide anything.
+
+### What was wrong in 0.6.3
+
+Measured on the installed 0.6.3:
+1. **One press too many ended the show.**
+   - StageDeck's Next on the last slide took PowerPoint to its black "End of slide show" screen. The Slides screen stayed black until the next command: 2.6 s and 17.6 s in the test.
+   - A clicker press on that screen ended the show.
+2. **PowerPoint's editor after an end inside PowerPoint.** PowerPoint shows its editor as soon as a show ends inside it. StageDeck noticed such an end only at its next status check, which runs every 1.5 s.
+   - Slides on the external screen, Notes on the laptop: the editor showed on the Notes screen for about 0.8 s after Esc, 0.9 s after a press that ended the show, and 0.1 s after the close button.
+   - With no Notes screen, the worker places the editor on the control screen, which is then the Slides screen. The audience saw it for 0.46 s after a press that ended the show, and for 0.1 s after the close button.
+3. **Black on captured outputs.** This was measured on the work branch before the capture change, with Slides on both screens.
+   - Closing PowerPoint by hand turned both screens black for 172–199 ms, until StageDeck covered them.
+   - StageDeck reported "The PowerPoint video connection was interrupted."
+   - The cause: PowerPoint paints its show black before it closes it, and the capture ended on that frame.
+4. **A PDF page turn once showed 46 ms of black.** The page canvas is cleared before the next page is drawn.
+
+### What changed
+
+- **Next on the last slide.** The worker leaves out Next once the show's last slide has played every click. The last slide is the end of the slide range, before any hidden slides there. Looping and custom shows are unchanged.
+- **The `watch` operation.** It runs every 100 ms, and every 40 ms on the last step. It takes 3 ms (median; 7–11 ms at the 95th percentile).
+  - It checks that the show window is still visible.
+  - It takes a show on PowerPoint's end screen back to the last slide with `View.Previous()`.
+  - A show that is gone is then handled as before: the status check covers the screens and closes Office.
+- **A transparent editor.** PowerPoint's editor is fully transparent (a layered window at alpha 0) while StageDeck's show runs. It is shown again:
+  - when Office stays open after a stop, or after a stop or close that failed;
+  - when the worker exits while it still controls PowerPoint;
+  - when StageDeck ends unexpectedly. Windows then ends StageDeck's PowerPoint workers at once, so the worker starts a small helper (`powerpoint-guard.ps1`) when it makes the editor transparent. The helper has no window, runs at below-normal priority and waits for the worker to end; the worker ends it when it exits normally;
+  - at StageDeck's next start, when StageDeck and the helper were both ended, using a marker file in the app data.
+- **Letting go of PowerPoint.** When a stop leaves PowerPoint open for the user's own presentations, the worker that controlled it now exits, and a standby worker takes over. Before, the worker kept its hold on PowerPoint, which then could not quit when the user closed it and stayed running without a window.
+- **Captured outputs keep the last frame that was not black.**
+  - Each new frame is checked on a 64×36 copy, which takes 4–6 ms. A slide that does not change sends no frames.
+  - A black frame brings the kept frame to the front for up to 250 ms, so a black slide in a deck shows after 250 ms.
+  - The kept frame stays once the capture ends or the watch reports the end.
+  - A capture that ends because the show window closed is handled as a show that ended outside StageDeck.
+- **PDF pages** are drawn off screen and copied over in one step.
+- **A hung active window.** Before activating the show, the worker no longer shares input with an active window that has stopped responding.
+- The macOS code paths are unchanged.
+
+### Result
+
+Live sequence (22 steps) on every two-screen layout, app from source with the final code. There was 0 ms of black from StageDeck and 0 ms of Office windows on every output screen, the Notes screen included. The table lists the black that PowerPoint painted itself on the Slides screens. It varies from run to run: an earlier round of the same runs measured between 0 and 98 ms in the same places.
+
+| Layout | Next on the last slide | Press past the end | Esc | Esc after a switch | Close button after a switch |
+|---|---|---|---|---|---|
+| Slides external, Notes laptop | stays on the slide | 74 ms, then the last slide again | 68 ms | 47 ms | 44 ms |
+| Slides laptop, Notes external | stays | 113 ms | 72 ms | 64 ms | 64 ms |
+| Slides external, laptop controls | stays | 47 ms | 0 ms | 0 ms | 0 ms |
+| Slides laptop, external controls | stays | 0 ms | 0 ms | 56 ms | 57 ms |
+| Slides on both screens (capture) | stays | 0 ms | 0 ms | 0 ms | 0 ms |
+
+- **Captured outputs** now keep the last slide when PowerPoint is closed or Esc is pressed.
+- **PowerPoint's end screen** still shows on captured outputs for a moment after a press past the end. It carries the small "End of slide show" text, so it is not black enough to bring the kept frame forward. PowerPoint's own outputs show it just as long.
+- **The rest of the live sequence** behaved as in 0.6.3: keys, PDF keys and the video slide.
+- **PowerPoint quit** after each run, and no process was left behind.
+
+Full sequence (23 starts, switches and stops) on every two-screen layout:
+
+| Layout | Path | Black | Office windows | First start | PPT → PPT | Stop (command) | Start/stop cycles |
+|---|---|---|---|---|---|---|---|
+| Slides external, Notes laptop | PowerPoint full screen | 0 ms | 0 ms | 4.9 s | 3.1 s | 1.04 s | 3.8–4.3 s / 1.02–1.08 s |
+| Slides laptop, Notes external | PowerPoint full screen | 0 ms | 0 ms | 4.7 s | 2.8 s | 1.06 s | 3.8–3.9 s / 1.02–1.13 s |
+| Slides external, laptop controls | PowerPoint full screen | 0 ms | 0 ms | 3.9 s | 2.1 s | 0.95 s | 3.0–3.1 s / 0.94–1.00 s |
+| Slides laptop, external controls | PowerPoint full screen | 0 ms | 0 ms | 3.7 s | 1.9 s | 0.98 s | 2.8–2.9 s / 0.95–0.99 s |
+| Slides on both screens | window capture | 0 ms | 0 ms | 5.0 s | 3.3 s | 1.11 s | 4.0–5.0 s / 1.07–1.12 s |
+
+Starts, switches and stops take about as long as in 0.6.3.
+
+Other runs, all with 0 ms black and 0 ms Office windows:
+- a PDF first in a fresh session (shown after 1.2 s);
+- the full sequence with StageDeck's desk active before each step;
+- starts and stops pressed through the Elgato plugin built from this branch, six starts and stops: starts 3.9–4.8 s, stops 1.2–1.3 s.
+
+### Shows that end without StageDeck's stop
+
+`scripts/check-windows-crash.cjs` is new. It starts the app with a test library and opens and closes only its own presentations. It watches PowerPoint's editor windows in the window log every 20 ms. From source, all 22 checks passed:
+
+| Case | Result |
+|---|---|
+| StageDeck stops the show while another presentation keeps PowerPoint open | the editor is shown again and PowerPoint stays open |
+| The show is ended in PowerPoint (`View.Exit`, as with Esc) while another presentation keeps it open | StageDeck notices the end after 1.5 s, measured from the check's own PowerShell command, which takes most of that; the editor is shown again |
+| The user then quits PowerPoint | PowerPoint quits on its own |
+| The next start after that | works |
+| StageDeck's main process is ended during a show | the helper shows the editor again after 0.48 s; no worker or helper is left |
+| StageDeck and every process it started are ended during a show (`taskkill /T`) | the editor stays transparent until StageDeck starts again, and is shown 1.1 s after that launch |
+| StageDeck closes normally | no helper is left |
+
+### The installed build
+
+Built from this branch with `npm run build:win`, packaged with `scripts/package-downloads.py` and installed with `Install-StageDeck.cmd` (app and plugin 0.6.4.0). Every run had 0 ms of black from StageDeck and 0 ms of Office windows:
+- live sequence, Slides external and Notes laptop. PowerPoint's own black: 0 ms after a press past the end, 89 ms after Esc, 78 ms after Esc following a switch, 42 ms after the close button;
+- live sequence, Slides on both screens: 0 ms;
+- full sequence, Slides external and Notes laptop: first start 4.6 s, PPT → PPT 3.0 s, stop 1.08 s, cycles 3.8–3.9 s / 1.01–1.12 s;
+- starts and stops pressed through the installed Elgato plugin: starts 3.9–4.8 s, stops 1.16–1.25 s;
+- `Proveri Windows.cmd` (11 checks) passed in 16 s, and `npm run test:ui` against the installed app passed in 21 s;
+- `check-windows-crash.cjs --exe`: 22 of 22 checks. The editor was shown again 0.42 s after StageDeck's main process was ended, and 1.0 s after the next launch when every StageDeck process had been ended.
+
+### Known limits
+
+- After StageDeck's workers were ended, PowerPoint stays running in the background for several minutes after the user quits it. Windows releases an ended program's hold on PowerPoint only after that time. The check stops such a PowerPoint itself, and only an instance it started that shows no window.
+
+### Not verified
+
+- Three-screen layouts.
+- Microsoft 365 PowerPoint. The test used PowerPoint 2010.
+- A physical clicker and a physical Stream Deck. Clicker keys were typed into the active window, and Stream Deck keys went through the real plugin with a stand-in for the Stream Deck app.
+
 ## StageDeck 0.6.3: Windows with real PowerPoint
 
 The 0.6.2 Windows CI uses a simulated PowerPoint that runs inside StageDeck's own process. This section is the first measurement with the real Office.

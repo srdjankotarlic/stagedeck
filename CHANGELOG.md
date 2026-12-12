@@ -5,12 +5,14 @@ Full notes, downloads and test runs for each version are on the [releases page](
 ## 0.6.4 (2026-12-11)
 - Windows, verified with real PowerPoint:
   - One press too many on the last slide no longer ends the show. StageDeck's Next now stays on the last slide. A clicker or keyboard press past the end is taken back to the last slide within about 0.1 s. Before, PowerPoint's black "end of slide show" screen stayed until the next press, and that press ended the show.
-  - After Esc in the slide show, or after PowerPoint is closed by hand, the audience no longer sees PowerPoint's editor. It showed for up to about 0.9 s on the Notes screen, or on the Slides screen when there is no Notes screen. The editor is now transparent while StageDeck's show runs, and StageDeck notices such an end within 0.1 s instead of 1.5 s.
+  - After Esc in the slide show, or after PowerPoint is closed by hand, PowerPoint's editor no longer shows. It showed for up to about 0.9 s on the Notes screen and, when there is no Notes screen, for up to about 0.5 s on the Slides screen. The editor is now transparent while StageDeck's show runs, and StageDeck notices such an end within 0.1 s instead of 1.5 s.
   - With Slides on more than one screen, closing PowerPoint by hand no longer turns the screens black for about 0.2 s or reports an error. The screens keep the last slide until StageDeck covers them. On these screens a black slide in a deck now shows after 0.25 s.
   - Turning a PDF page no longer shows a black frame while the next page is drawn.
-  - If StageDeck quits during a show, PowerPoint's editor becomes visible again.
+  - If StageDeck quits or ends unexpectedly during a show, PowerPoint's editor is shown again, within about 0.5 s after an unexpected end. If StageDeck and every process it started are ended together, the editor is shown at StageDeck's next start.
+  - When your own presentation keeps PowerPoint open after a StageDeck show, PowerPoint now quits when you close it. Before, StageDeck kept its hold on PowerPoint, so PowerPoint stayed running in the background without a window.
 - Mac: no changes. The Mac download is the same build as 0.6.2.
 - `scripts/check-windows-real-powerpoint.cjs`: `--sequence live` also presses past the last slide and ends shows after a deck switch. Black that PowerPoint paints itself is listed apart. `--streamdeck` presses keys through the real Elgato plugin.
+- `scripts/check-windows-crash.cjs`: a new real-PowerPoint check of every way a show can end without StageDeck's own stop.
 
 ## 0.6.3 (2026-12-11)
 - Windows, verified with real PowerPoint:
