@@ -58,6 +58,13 @@ With desktop PowerPoint installed, `node scripts/check-windows-real-powerpoint.c
 
 It samples every output screen and logs every top-level window. It refuses to run while PowerPoint is open, and uses only its own test files and test library. `scripts/real-powerpoint-timeline.cjs` prints one step as a timeline.
 
+While StageDeck's show runs, PowerPoint's editor is transparent. `node scripts/check-windows-crash.cjs` (`--exe` for an installed app) checks with real PowerPoint that the editor is shown again in every case:
+- a stop, and an end in PowerPoint, while another presentation keeps PowerPoint open;
+- StageDeck ending during a show (its workers end with it, and the helper a worker started shows the editor);
+- StageDeck and everything it started ending, after which StageDeck shows the editor at its next start.
+
+It also checks that PowerPoint quits when the user quits it, and that the next start works afterwards. It needs Slides on an external screen and Notes on the laptop.
+
 The Mac DMG/ZIP is universal Intel/Apple Silicon for macOS 13+. The NSIS installer targets Windows 10/11 x64 and creates desktop/Start menu shortcuts. Native binaries are bundled; installed users do not need developer tools. Builds are development releases: Mac uses a persistent local code-signing certificate without Developer ID/notarization, Windows has no commercial code-signing certificate.
 
 State lives at `~/Library/Application Support/StageDeck` or `%APPDATA%\StageDeck`. Corrupt libraries are preserved before replacement. The localhost bridge uses an owner-readable random token, rejects browser-origin requests and allows only presentation commands. Native captured frames remain in the app and are never streamed to a network service.
