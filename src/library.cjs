@@ -60,6 +60,10 @@ function allocateFiles(event, files, preferredIndex) {
 function samePath(a, b, platform = process.platform) {
   if (typeof a !== 'string' || typeof b !== 'string') return false;
   const normalize = p => platform === 'win32' ? p.normalize('NFC').toLowerCase() : p.normalize('NFC');
-  return normalize(a) === normalize(b);
+  if (normalize(a) === normalize(b)) return true;
+  // Office can report the same file through a link: /tmp for /private/tmp on
+  // a Mac, a linked or mapped folder, or a synced cloud folder.
+  const real = p => { try { return fs.realpathSync.native(p); } catch { return p; } };
+  return normalize(real(a)) === normalize(real(b));
 }
 module.exports = { makeEvent, loadLibrary, saveLibrary, collectFiles, allocateFiles, SUPPORTED, samePath };

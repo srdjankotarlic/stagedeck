@@ -193,6 +193,7 @@
     "PowerPoint nije jednoznačno otvorio prozor sa slajdovima.": "StageDeck could not find the PowerPoint slide show window. Check that Windows is in Extend mode (Win+P), close other slide shows and press GO again.",
     "PowerPoint nije otvorio prozor sa slajdovima.": "PowerPoint did not open the slide show window.",
     "PowerPoint nije zadržao izabrani raspored monitora. Proveri Windows Proširi ekrane i ponovi GO.": "PowerPoint did not keep the chosen display layout. Check that Windows is in Extend mode (Win+P) and press GO again.",
-    "PowerPoint prozor nije moguće postaviti na izabrani ekran.": "The PowerPoint window could not be moved to the chosen display."
+    "PowerPoint prozor nije moguće postaviti na izabrani ekran.": "The PowerPoint window could not be moved to the chosen display.",
+    "Izvorni PowerPoint prozor nije moguće zakloniti na ovom fizičkom rasporedu monitora bez ulaska u kontrolni ekran.": "The PowerPoint window cannot be hidden on this monitor layout without covering the control display."
   }
 }

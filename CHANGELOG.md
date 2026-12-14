@@ -2,6 +2,12 @@
 
 Full notes, downloads and test runs for each version are on the [releases page](https://github.com/srdjankotarlic/stagedeck/releases).
 
+## 0.6.6 (2026-12-14)
+- Mac: StageDeck finds the presentation PowerPoint opened even when PowerPoint reports it by another path: a linked folder, /tmp instead of /private/tmp, or another Unicode form of letters like č and ć. Before, GO could fail with "PowerPoint did not open the selected file" although the file was open.
+- Windows and Mac: every error StageDeck shows has an English text. A new test checks that each message the app raises is translated, so the English app no longer shows Serbian errors. The language is chosen in Settings → Language (English or Srpski).
+- Mac, verified on a MacBook Pro (Apple silicon, macOS 27.2) with PowerPoint 16.106: start, next and previous slide, switching to a deck with a Serbian name, stop, PDF playback and Presenter View on a single screen.
+- Windows: the 0.6.5 fix for English Microsoft 365 PowerPoint is included.
+
 ## 0.6.5 (2026-12-14)
 - Windows: GO no longer fails with "PowerPoint could not open the slide show window" (`route-windows`) on English Microsoft 365 PowerPoint. That PowerPoint titles the show "PowerPoint Slide Show - Deck.pptx", and StageDeck did not recognize that title, so the show stayed on the main screen. StageDeck now also recognizes this title, takes the one slide show window that just opened when the title is worded differently, and waits up to 12 s instead of 5 s for a slow first start.
 - Windows: six PowerPoint error messages were shown in Serbian in the English app. They are now translated.

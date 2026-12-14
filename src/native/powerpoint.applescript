@@ -23,11 +23,23 @@ on normalizedPath(p)
   end tell
 end normalizedPath
 
+-- PowerPoint may report a file by another path than the one StageDeck opened:
+-- /tmp instead of /private/tmp, a linked folder, or another Unicode form.
+-- Both are compared as the file they name.
+on canonicalPath(p)
+  try
+    return POSIX path of ((POSIX file p) as alias)
+  on error
+    return p
+  end try
+end canonicalPath
+
 on presentationNameForPath(targetPath)
+  set wanted to my canonicalPath(targetPath)
   tell application "Microsoft PowerPoint"
     repeat with candidateName in (get name of presentations)
       try
-        if (get full name of presentation (candidateName as text)) is targetPath then return candidateName as text
+        if my canonicalPath(get full name of presentation (candidateName as text)) is wanted then return candidateName as text
       end try
     end repeat
   end tell
@@ -53,7 +65,7 @@ on run argv
       repeat with windowIndex from 1 to count of slide show windows
         set w to slide show window windowIndex
         set p to presentation of w
-        set currentPath to (get full name of p)
+        set currentPath to my canonicalPath(get full name of p)
         set positionNumber to current show position of slideshow view of w
         set slideCount to count of slides of p
         set viewState to slide state of slideshow view of w as text
@@ -115,7 +127,7 @@ on run argv
     if targetName is not missing value then set targetPresentation to presentation targetName
     repeat with windowIndex from 1 to count of slide show windows
       set w to slide show window windowIndex
-      if (get full name of presentation of w) is targetPath then
+      if my canonicalPath(get full name of presentation of w) is my canonicalPath(targetPath) then
         set v to slideshow view of w
         if operation is "stop" then
           exit slide show v
