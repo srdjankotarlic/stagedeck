@@ -4,8 +4,10 @@ You need a laptop and a second screen (projector, TV or LED processor). A third 
 
 ## 1. Install (1 minute)
 
-- **Windows:** extract [StageDeck-Windows.zip](https://github.com/srdjankotarlic/stagedeck/releases/latest/download/StageDeck-Windows.zip), then double-click `Install-StageDeck.cmd`.
-- **Mac:** open [StageDeck-Mac.zip](https://github.com/srdjankotarlic/stagedeck/releases/latest/download/StageDeck-Mac.zip), open `StageDeck.dmg`, then drag StageDeck to Applications.
+Buy StageDeck ($2 once) on [itch.io](https://srdjankotarlic.itch.io/stagedeck), [Gumroad](https://kotagimna.gumroad.com/l/stagedeck) or [GitHub Sponsors](https://github.com/sponsors/srdjankotarlic/sponsorships?tier_id=696403) and download the ZIP for your system.
+
+- **Windows:** extract **StageDeck-Windows.zip**, then double-click `Install-StageDeck.cmd`.
+- **Mac:** open **StageDeck-Mac.zip**, open `StageDeck.dmg`, then drag StageDeck to Applications.
 
 ## 2. Load the show (1 minute)
 
