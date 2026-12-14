@@ -2,6 +2,11 @@
 
 Full notes, downloads and test runs for each version are on the [releases page](https://github.com/srdjankotarlic/stagedeck/releases).
 
+## 0.6.5 (2026-12-14)
+- Windows: GO no longer fails with "PowerPoint could not open the slide show window" (`route-windows`) on English Microsoft 365 PowerPoint. That PowerPoint titles the show "PowerPoint Slide Show - Deck.pptx", and StageDeck did not recognize that title, so the show stayed on the main screen. StageDeck now also recognizes this title, takes the one slide show window that just opened when the title is worded differently, and waits up to 12 s instead of 5 s for a slow first start.
+- Windows: six PowerPoint error messages were shown in Serbian in the English app. They are now translated.
+- Mac: no changes. The Mac download is the same build as 0.6.2.
+
 ## 0.6.4 (2026-12-11)
 - Windows, verified with real PowerPoint:
   - One press too many on the last slide no longer ends the show. StageDeck's Next now stays on the last slide. A clicker or keyboard press past the end is taken back to the last slide within about 0.1 s. Before, PowerPoint's black "end of slide show" screen stayed until the next press, and that press ended the show.

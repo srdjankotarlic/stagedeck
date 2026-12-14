@@ -76,8 +76,12 @@ public class PptDisplay {
     if (String.IsNullOrEmpty(stem)) return false;
     var document=Regex.Escape(stem) + (String.IsNullOrEmpty(extension) ? "" : "(?:" + Regex.Escape(extension) + ")?");
     const RegexOptions flags=RegexOptions.IgnoreCase|RegexOptions.CultureInvariant;
+    // Office writes the name first ("Deck - PowerPoint"), in brackets
+    // ("PowerPoint Slide Show - [Deck.pptx]") or after a dash, as English
+    // Microsoft 365 does for a show ("PowerPoint Slide Show - Deck.pptx").
     return Regex.IsMatch(title, "^"+document+@"(?=\s*(?:\[|[-–—]\s|$))", flags)
-      || Regex.IsMatch(title, @"\["+document+@"(?=\s*(?:\[|\]))", flags);
+      || Regex.IsMatch(title, @"\["+document+@"(?=\s*(?:\[|\]))", flags)
+      || Regex.IsMatch(title, @"\s[-–—]\s+"+document+@"(?=\s*(?:\[|[-–—]\s|$))", flags);
   }
   public static long[] DocumentRoots(string name) {
     var result=new List<long>();
@@ -247,19 +251,25 @@ function Select-SlideShowCandidate([long[]]$matches,[long[]]$before,$show) {
 }
 
 function Get-SlideShowHandle($show,[long]$rootHandle,[long[]]$before) {
-  $handle = 0
-  try { $handle = [PptDisplay]::Handle([long]$show.HWND) } catch { }
   $name = [string]$show.Presentation.Name
-  $deadline = [DateTime]::UtcNow.AddSeconds(5)
+  # A slow PC or a first show after Office starts can take several seconds.
+  $deadline = [DateTime]::UtcNow.AddSeconds(12)
   do {
-    $windows = @([PptDisplay]::Windows($rootHandle))
+    # Office may report the show's window only once it is drawn.
+    $handle = 0
+    try { $handle = [PptDisplay]::Handle([long]$show.HWND) } catch { }
+    $windows = @(@([PptDisplay]::Windows($rootHandle)) + @([PptDisplay]::PowerPointWindows()) | Select-Object -Unique)
     if ($handle -ne 0 -and $handle -ne $rootHandle -and $windows -contains $handle) { return $handle }
-    $matches = @($windows | Where-Object {
-      $_ -ne $rootHandle -and [PptDisplay]::Describe($_).ClassName -eq 'screenClass' -and
-      [PptDisplay]::DocumentTitle($_,$name)
+    $shows = @($windows | Where-Object {
+      $_ -ne $rootHandle -and [PptDisplay]::Describe($_).ClassName -eq 'screenClass'
     })
+    $matches = @($shows | Where-Object { [PptDisplay]::DocumentTitle($_,$name) })
     $selected = Select-SlideShowCandidate $matches $before $show
     if ($selected -ne 0) { return $selected }
+    # The title may be worded in a way StageDeck does not know. One show
+    # window that opened just now is this show.
+    $fresh = @($shows | Where-Object { $before -notcontains $_ })
+    if ($fresh.Count -eq 1) { return $fresh[0] }
     Start-Sleep -Milliseconds 100
   } while ([DateTime]::UtcNow -lt $deadline)
   throw 'PowerPoint nije jednoznačno otvorio prozor sa slajdovima.'

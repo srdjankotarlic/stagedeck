@@ -187,6 +187,12 @@
     "PowerPoint je otvorio fajl u zaštićenom prikazu. Proveri fajl u desktop PowerPointu, zatim ponovi GO.": "PowerPoint opened the file in Protected View. Review it in desktop PowerPoint, then press GO again.",
     "PowerPoint nije otvorio izabrani fajl.": "PowerPoint did not open the selected file.",
     "PowerPoint prozor nije spreman. Ponovi GO.": "The PowerPoint window is not ready. Press GO again.",
-    "PowerPoint nije otvorio podešavanje projekcije. Ponovi GO.": "PowerPoint did not open slide show settings. Press GO again."
+    "PowerPoint nije otvorio podešavanje projekcije. Ponovi GO.": "PowerPoint did not open slide show settings. Press GO again.",
+    "Nedostaje raspored izlaznih ekrana.": "The output display layout is missing.",
+    "PowerPoint editor izabrane prezentacije nije jednoznačno pronađen.": "StageDeck could not tell which PowerPoint window holds this presentation. Close other copies of the file and press GO again.",
+    "PowerPoint nije jednoznačno otvorio prozor sa slajdovima.": "StageDeck could not find the PowerPoint slide show window. Check that Windows is in Extend mode (Win+P), close other slide shows and press GO again.",
+    "PowerPoint nije otvorio prozor sa slajdovima.": "PowerPoint did not open the slide show window.",
+    "PowerPoint nije zadržao izabrani raspored monitora. Proveri Windows Proširi ekrane i ponovi GO.": "PowerPoint did not keep the chosen display layout. Check that Windows is in Extend mode (Win+P) and press GO again.",
+    "PowerPoint prozor nije moguće postaviti na izabrani ekran.": "The PowerPoint window could not be moved to the chosen display."
   }
 }
