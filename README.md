@@ -1,16 +1,16 @@
 # StageDeck — PDF & PowerPoint viewer for live events
 
-**Run every PowerPoint deck and PDF of your show from one desk. Press GO to send clean fullscreen slides to the audience. The speaker keeps PowerPoint's own Presenter View, with notes and the next slide, on a separate screen.** $2 once for Windows and macOS, open source (MIT), with optional one-key control from an Elgato Stream Deck XL.
+**Run every PowerPoint deck and PDF of your show from one desk. Press GO to send clean fullscreen slides to the audience. The speaker keeps PowerPoint's own Presenter View, with notes and the next slide, on a separate screen.** $3 once for Windows and macOS, open source (MIT), with optional one-key control from an Elgato Stream Deck XL.
 
 By **[Srdjan Kotarlic](https://github.com/srdjankotarlic)**, independent developer of live-production tools.
 
 Built for and used in real live-event production: conferences, churches, schools, corporate events and award nights. No account, no cloud, no watermark.
 
-**Church or event team that already builds slides in PowerPoint?** StageDeck is a $2, no-subscription alternative to worship and presentation software for playing those slides: [StageDeck vs ProPresenter](https://srdjankotarlic.github.io/stagedeck/guides/propresenter-alternative-powerpoint.html) · [Church presentation setup](https://srdjankotarlic.github.io/stagedeck/guides/church-presentation-software-powerpoint.html)
+**Church or event team that already builds slides in PowerPoint?** StageDeck is a $3, no-subscription alternative to worship and presentation software for playing those slides: [StageDeck vs ProPresenter](https://srdjankotarlic.github.io/stagedeck/guides/propresenter-alternative-powerpoint.html) · [Church presentation setup](https://srdjankotarlic.github.io/stagedeck/guides/church-presentation-software-powerpoint.html)
 
 [![CI: Windows and macOS](https://github.com/srdjankotarlic/stagedeck/actions/workflows/verify.yml/badge.svg)](https://github.com/srdjankotarlic/stagedeck/actions/workflows/verify.yml) [![Latest release](https://img.shields.io/github/v/release/srdjankotarlic/stagedeck?label=release&color=2ea44f)](https://github.com/srdjankotarlic/stagedeck/releases/latest) [![Downloads](https://img.shields.io/github/downloads/srdjankotarlic/stagedeck/total?color=4a7bd8)](https://github.com/srdjankotarlic/stagedeck/releases) ![Windows 10/11 x64](https://img.shields.io/badge/Windows-10%2F11%20x64-0078d4) ![macOS 13+ Intel & Apple Silicon](https://img.shields.io/badge/macOS-13%2B%20Intel%20%26%20Apple%20Silicon-555) [![MIT license](https://img.shields.io/badge/license-MIT-2ea043)](LICENSE)
 
-**[Buy StageDeck on itch.io · $2](https://srdjankotarlic.itch.io/stagedeck)** | [GitHub Sponsors · $2 once](https://github.com/sponsors/srdjankotarlic/sponsorships?tier_id=696403) | [5-minute quickstart](QUICKSTART.md) | [FAQ](FAQ.md) | [Website](https://srdjankotarlic.github.io/stagedeck/) | [Watch the demo](docs/media/stagedeck-demo.mp4)
+**[Buy StageDeck on itch.io · $3](https://srdjankotarlic.itch.io/stagedeck)** | [GitHub Sponsors · $3 once](https://github.com/sponsors/srdjankotarlic/sponsorships?tier_id=696403) | [5-minute quickstart](QUICKSTART.md) | [FAQ](FAQ.md) | [Website](https://srdjankotarlic.github.io/stagedeck/) | [Watch the demo](docs/media/stagedeck-demo.mp4)
 
 [![StageDeck: the operator desk with six cues, a fullscreen audience slide and PowerPoint Presenter View on the speaker's screen](docs/media/stagedeck-hero.png)](docs/media/stagedeck-demo.mp4)
 
@@ -47,7 +47,7 @@ Most shows still run from a laptop and a list of files. The operator double-clic
 
 ## Buy, download and install
 
-The official Windows and Mac installers cost **$2 once**. Buy on [itch.io](https://srdjankotarlic.itch.io/stagedeck) (no GitHub account needed), or with a personal GitHub account through [GitHub Sponsors](https://github.com/sponsors/srdjankotarlic/sponsorships?tier_id=696403): after payment you get a read-only invitation to the private download repository, usually within minutes. The source code stays open under the MIT license.
+The official Windows and Mac installers cost **$3 once**. Buy on [itch.io](https://srdjankotarlic.itch.io/stagedeck) (no GitHub account needed), or with a personal GitHub account through [GitHub Sponsors](https://github.com/sponsors/srdjankotarlic/sponsorships?tier_id=696403): after payment you get a read-only invitation to the private download repository, usually within minutes. The source code stays open under the MIT license.
 
 | Platform | Download | Includes |
 | --- | --- | --- |
@@ -159,7 +159,7 @@ Questions and ideas go to [GitHub Discussions](https://github.com/srdjankotarlic
 
 ## Support the project
 
-The StageDeck source code is open under the [MIT license](LICENSE); the official installers cost $2 once and pay for testing and fixes. If it saves your show, give the repository a ⭐ [star](https://github.com/srdjankotarlic/stagedeck), send a real-world test report, or share it with another AV operator. That's how the project grows.
+The StageDeck source code is open under the [MIT license](LICENSE); the official installers cost $3 once and pay for testing and fixes. If it saves your show, give the repository a ⭐ [star](https://github.com/srdjankotarlic/stagedeck), send a real-world test report, or share it with another AV operator. That's how the project grows.
 
 ### More tools for live production from the same author
 
