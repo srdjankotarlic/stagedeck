@@ -36,6 +36,9 @@ PowerPoint keeps rendering slides, video and Presenter View in its own windows. 
 ### Can I install StageDeck on many computers silently?
 Yes. On Windows, run `Install-StageDeck.cmd -NoPause` from an elevated prompt, or `StageDeck-Setup.exe /S` for the app only.
 
+### How do I create or delete an event (a show)?
+Click **+** next to **Events** in the sidebar to create one, and the pencil next to the event name to rename it. To delete the event that's open, click the trash icon next to its name and confirm. StageDeck removes only its own layout. Your PowerPoint and PDF files stay on disk. Unlock a locked layout before you delete it, and stop the live presentation first.
+
 ### Where are my events stored? How do I uninstall?
 Events are stored in `%APPDATA%\StageDeck` on Windows and `~/Library/Application Support/StageDeck` on Mac. Your presentation files stay where they are. To uninstall on Windows, use **Settings → Apps**. On Mac, drag StageDeck from Applications to the Trash.
 

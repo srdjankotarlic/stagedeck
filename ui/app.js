@@ -111,6 +111,9 @@ $('stop').onclick = () => command('stop'); $('next').onclick = () => command('ne
 $('dismiss-error').onclick = () => command('dismiss-error');
 $('new-event').onclick = () => openName(t('Novi događaj'),'',name => command('event-new',{name}));
 $('rename-event').onclick = () => openName(t('Naziv događaja'),state.current.name,name => command('event-rename',{name}));
+$('delete-event').onclick = () => { const s = state.current; $('delete-text').textContent = t('Obrisati „{name}“? Briše se raspored ({count}/32), fajlovi na disku ostaju netaknuti.', {name: s.name, count: s.slots.filter(Boolean).length}); $('delete-dialog').dataset.event = s.id; $('delete-dialog').showModal(); };
+$('cancel-delete').onclick = () => $('delete-dialog').close();
+$('confirm-delete').onclick = async () => { const id = $('delete-dialog').dataset.event; $('delete-dialog').close(); await command('event-delete',{id}); };
 $('name-form').onsubmit = async e => { e.preventDefault(); await nameAction?.($('name-input').value); $('name-dialog').close(); };
 $('cancel-name').onclick = () => $('name-dialog').close();
 $('events').onclick = e => { const button = e.target.closest('[data-event]'); if (button) command('event-switch',{id:button.dataset.event}); };

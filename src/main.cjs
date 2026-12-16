@@ -9,7 +9,7 @@ const { promisify } = require('node:util');
 const runFile = promisify(execFile);
 const { WebSocketServer, WebSocket } = require('ws');
 const AdmZip = require('adm-zip');
-const { makeEvent, loadLibrary, saveLibrary, collectFiles, allocateFiles, samePath } = require('./library.cjs');
+const { makeEvent, deleteEvent, loadLibrary, saveLibrary, collectFiles, allocateFiles, samePath } = require('./library.cjs');
 // The Windows transition test runs StageDeck with simulated Office windows
 // (scripts/fake-powerpoint.cjs). A packaged app always drives real PowerPoint.
 const { PowerPoint } = !app.isPackaged && process.env.STAGEDECK_FAKE_POWERPOINT === '1' ? require('../scripts/fake-powerpoint.cjs') : require('./powerpoint.cjs');
@@ -591,6 +591,10 @@ async function command(name, payload = {}) {
       case 'event-switch': {
         if (live || busy) throw Error('Prvo zatvori aktivnu prezentaciju.');
         if (library.events.some(e => e.id === payload.id)) library.currentEvent = payload.id; persist(); break;
+      }
+      case 'event-delete': {
+        if (live || busy) throw Error('Prvo zatvori aktivnu prezentaciju.');
+        deleteEvent(library, payload.id || library.currentEvent, t('Moj događaj')); persist(); break;
       }
       case 'event-rename': if (typeof payload.name === 'string' && payload.name.trim()) { event().name = payload.name.trim().slice(0,100); persist(); } break;
       case 'language':

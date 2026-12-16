@@ -110,7 +110,10 @@
     "Nalepi": "Paste",
     "Izaberi sve": "Select All",
     "Osveži": "Reload",
-    "Alati za razvoj": "Toggle Developer Tools"
+    "Alati za razvoj": "Toggle Developer Tools",
+    "Obriši događaj": "Delete event",
+    "Obriši": "Delete",
+    "Obrisati „{name}“? Briše se raspored ({count}/32), fajlovi na disku ostaju netaknuti.": "Delete “{name}”? Its layout ({count}/32) is removed; the files on disk stay untouched."
   },
   "messages": {
     "Dodeljeni ekran nije priključen. Proveri Ekrane pre pokretanja; prikaz neće biti preusmeren na drugi monitor.": "An assigned display is disconnected. Check Displays before starting; output will not be sent to another screen.",
@@ -194,6 +197,8 @@
     "PowerPoint nije otvorio prozor sa slajdovima.": "PowerPoint did not open the slide show window.",
     "PowerPoint nije zadržao izabrani raspored monitora. Proveri Windows Proširi ekrane i ponovi GO.": "PowerPoint did not keep the chosen display layout. Check that Windows is in Extend mode (Win+P) and press GO again.",
     "PowerPoint prozor nije moguće postaviti na izabrani ekran.": "The PowerPoint window could not be moved to the chosen display.",
-    "Izvorni PowerPoint prozor nije moguće zakloniti na ovom fizičkom rasporedu monitora bez ulaska u kontrolni ekran.": "The PowerPoint window cannot be hidden on this monitor layout without covering the control display."
+    "Izvorni PowerPoint prozor nije moguće zakloniti na ovom fizičkom rasporedu monitora bez ulaska u kontrolni ekran.": "The PowerPoint window cannot be hidden on this monitor layout without covering the control display.",
+    "Taj događaj više ne postoji.": "That event no longer exists.",
+    "Raspored je zaključan. Otključaj ga pre brisanja događaja.": "The layout is locked. Unlock it before deleting the event."
   }
 }

@@ -66,4 +66,17 @@ function samePath(a, b, platform = process.platform) {
   const real = p => { try { return fs.realpathSync.native(p); } catch { return p; } };
   return normalize(real(a)) === normalize(real(b));
 }
-module.exports = { makeEvent, loadLibrary, saveLibrary, collectFiles, allocateFiles, SUPPORTED, samePath };
+// Removes one event from the library. The presentation files on disk are never
+// touched. The last event is replaced by an empty one so the app always has a layout.
+function deleteEvent(library, id, emptyName) {
+  const index = library.events.findIndex(e => e.id === id);
+  if (index < 0) throw Error('Taj događaj više ne postoji.');
+  if (library.events[index].locked) throw Error('Raspored je zaključan. Otključaj ga pre brisanja događaja.');
+  library.events.splice(index, 1);
+  if (!library.events.length) library.events.push(makeEvent(emptyName));
+  if (!library.events.some(e => e.id === library.currentEvent))
+    library.currentEvent = library.events[Math.min(index, library.events.length - 1)].id;
+  return library.events.find(e => e.id === library.currentEvent);
+}
+
+module.exports = { makeEvent, deleteEvent, loadLibrary, saveLibrary, collectFiles, allocateFiles, SUPPORTED, samePath };
