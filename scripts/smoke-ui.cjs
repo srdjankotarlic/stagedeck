@@ -111,6 +111,16 @@ const { _electron:electron,expect }=require('@playwright/test');const assert=req
   await page.locator('[data-index="7"] .slot-trigger').click();await page.evaluate(()=>window.stage.command('move',{from:7,to:6}));
   await expect(page.locator('[data-index="6"]')).toHaveClass(/selected/);
   await page.evaluate(()=>window.stage.command('remove',{index:6}));await expect(page.locator('#cue-panel')).toBeHidden();
+  // Create a whole show, then delete it through the UI confirmation; the original layout survives.
+  const showBefore=await page.evaluate(()=>window.stage.getState());
+  await page.locator('#new-event').click();await page.locator('#name-input').fill('Show za brisanje');await page.locator('#name-form button[type="submit"]').click();
+  await waitState(s=>s.events.length===showBefore.events.length+1&&s.current.name==='Show za brisanje');
+  await page.locator('#delete-event').click();await expect(page.locator('#delete-dialog')).toBeVisible();
+  await page.locator('#cancel-delete').click();assert.equal((await page.evaluate(()=>window.stage.getState())).events.length,showBefore.events.length+1,'cancel keeps the show');
+  await page.locator('#delete-event').click();await expect(page.locator('#delete-text')).toContainText('Show za brisanje');await page.locator('#confirm-delete').click();
+  await waitState(s=>s.events.length===showBefore.events.length&&!s.events.some(e=>e.name==='Show za brisanje'));
+  await page.locator(`[data-event="${showBefore.current.id}"]`).click();await waitState(s=>s.current.id===showBefore.current.id);
+  assert.equal((await page.evaluate(()=>window.stage.getState())).current.slots.filter(Boolean).length,showBefore.current.slots.filter(Boolean).length,'other shows keep their layouts');
   // A broken PDF must fail the GO command and never be marked live.
   const watched = fs.mkdtempSync(path.join(data, 'watched-'));
   const watchedPdf = path.join(watched, 'Agenda.pdf');

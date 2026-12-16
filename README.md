@@ -26,7 +26,7 @@ Most shows still run from a laptop and a list of files. The operator double-clic
 
 - **Nothing goes live by accident.** A click only selects a cue. The audience sees it only after you press **GO**. A repeated GO is harmless, and stale commands are rejected.
 - **Every screen has a job.** Assign **Slides**, **Presenter View** or **Controls only** to up to three displays. StageDeck keeps each output on its screen. If a display disconnects, the output stops instead of moving to another screen.
-- **The whole show in one grid.** You get 32 slots for PowerPoint and PDF, with previews and your own names. Use separate events, link a folder to pick up late files, and lock the layout before doors open.
+- **The whole show in one grid.** You get 32 slots for PowerPoint and PDF, with previews and your own names. Create and delete separate events per show, link a folder to pick up late files, and lock the layout before doors open.
 - **Real PowerPoint, not a screenshot.** Animations, embedded video, transitions and the native Presenter View work, because desktop PowerPoint plays the deck.
 - **PDFs without Office.** Agendas, sponsor slides and exported decks play fullscreen on one or more audience displays.
 - **One key per presentation.** With the included Stream Deck XL profile, one press starts a deck and turns the key red. The next press closes it.

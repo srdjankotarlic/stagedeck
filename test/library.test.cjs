@@ -19,3 +19,28 @@ test('a file reached through a linked folder is the same presentation', () => {
     assert.equal(samePath(path.join(base, 'linked', 'Other.pptx'), path.join(base, 'real', 'Gost predavač.pptx')), false);
   } finally { fs.rmSync(base, { recursive: true, force: true }); }
 });
+
+test('deleting an event removes only that layout and picks a neighbour', () => {
+  const { deleteEvent } = require('../src/library.cjs');
+  const [a, b, c] = ['A', 'B', 'C'].map(name => makeEvent(name));
+  const library = { events: [a, b, c], currentEvent: b.id };
+  deleteEvent(library, b.id);
+  assert.deepEqual(library.events.map(e => e.name), ['A', 'C']);
+  assert.equal(library.currentEvent, c.id, 'the next event becomes current');
+  deleteEvent(library, a.id);
+  assert.equal(library.currentEvent, c.id, 'deleting another event keeps the current one');
+  deleteEvent(library, c.id, 'Moj događaj');
+  assert.equal(library.events.length, 1, 'the last event is replaced by an empty one');
+  assert.equal(library.events[0].name, 'Moj događaj');
+  assert.equal(library.events[0].slots.filter(Boolean).length, 0);
+  assert.equal(library.currentEvent, library.events[0].id);
+});
+
+test('locked or missing events cannot be deleted', () => {
+  const { deleteEvent } = require('../src/library.cjs');
+  const a = makeEvent('A'), b = makeEvent('B'); b.locked = true;
+  const library = { events: [a, b], currentEvent: a.id };
+  assert.throws(() => deleteEvent(library, b.id), /zaključan/);
+  assert.throws(() => deleteEvent(library, 'missing'), /ne postoji/);
+  assert.equal(library.events.length, 2);
+});

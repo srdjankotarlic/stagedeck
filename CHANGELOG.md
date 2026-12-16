@@ -2,6 +2,9 @@
 
 Full notes, downloads and test runs for each version are on the [releases page](https://github.com/srdjankotarlic/stagedeck/releases).
 
+## 0.6.7 (2026-12-16)
+- Windows and Mac: shows can now be deleted. Click the trash icon next to the event name and confirm. Only StageDeck's layout is removed; the presentation files on disk stay where they are. A locked layout must be unlocked first, and a show can't be deleted while a presentation is live. Deleting the last event leaves one empty event, so StageDeck always has a layout to work with. Requested by a customer.
+
 ## 0.6.6 (2026-12-14)
 - Mac: StageDeck finds the presentation PowerPoint opened even when PowerPoint reports it by another path: a linked folder, /tmp instead of /private/tmp, or another Unicode form of letters like č and ć. Before, GO could fail with "PowerPoint did not open the selected file" although the file was open.
 - Windows and Mac: every error StageDeck shows has an English text. A new test checks that each message the app raises is translated, so the English app no longer shows Serbian errors. The language is chosen in Settings → Language (English or Srpski).
