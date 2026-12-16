@@ -1,6 +1,6 @@
 # Install StageDeck
 
-Buy StageDeck ($3 once) on [itch.io](https://srdjankotarlic.itch.io/stagedeck) or [GitHub Sponsors](https://github.com/sponsors/srdjankotarlic/sponsorships?tier_id=696403),
+Buy StageDeck ($3 once) on [itch.io](https://srdjankotarlic.itch.io/stagedeck) or [GitHub Sponsors](https://github.com/sponsors/srdjankotarlic/sponsorships?tier_id=697321),
 then download and extract the ZIP for your system.
 Both ZIPs include StageDeck, the Elgato plugin, and the 32-key Stream Deck XL profile.
 

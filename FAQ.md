@@ -1,7 +1,7 @@
 # StageDeck FAQ
 
 ### How much does StageDeck cost?
-The official Windows and Mac installers cost $3 once, on [itch.io](https://srdjankotarlic.itch.io/stagedeck) or [GitHub Sponsors](https://github.com/sponsors/srdjankotarlic/sponsorships?tier_id=696403). There is no subscription, trial, watermark or telemetry. The source code is open under the MIT license.
+The official Windows and Mac installers cost $3 once, on [itch.io](https://srdjankotarlic.itch.io/stagedeck) or [GitHub Sponsors](https://github.com/sponsors/srdjankotarlic/sponsorships?tier_id=697321). There is no subscription, trial, watermark or telemetry. The source code is open under the MIT license.
 
 ### Do I need Microsoft PowerPoint?
 Only for PowerPoint files. PDFs play inside StageDeck without Office. To play a deck without PowerPoint, export it to PDF. You lose animations, video and Presenter View notes.
