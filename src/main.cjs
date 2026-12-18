@@ -54,7 +54,7 @@ const identificationWindows=new Set();
 let queuedDirection=null,outputVisible=false;
 let live = null, busy = false, polling = false, loading = null, lastError = '', pptError = '', lastWatch = 0;
 const errors = new Map(), ppt = new PowerPoint(), devices = new Map();
-let keyImages = [], moveTimer;
+let keyImages = [], moveTimer, proRaised = false;
 let managedPresentation = null, projectionPlan = null, screenChangePending=false;
 // PowerPoint's windows from before the current show began: the user's own documents.
 let officeBefore = new Set();
@@ -507,6 +507,7 @@ async function toggle(index) {
   }
   finally {
     const direction=succeeded?queuedDirection:null;queuedDirection=null;outputVisible=false;
+    if(proRaised)pro.host.raise(false);
     busy=false;loading=null;publish();trace('toggle:done');
     if(direction)setImmediate(()=>command(direction));
     if(screenChangePending){screenChangePending=false;setImmediate(()=>command('stop'));}}
@@ -797,6 +798,7 @@ app.whenReady().then(async () => {
     sendMain: (...message) => { if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send(...message); }, captureFailed: error => mirrors.onFailure(error),
     // A waiting speaker must be noticed even when another app is in front.
     attention: () => { if (process.platform === 'darwin') app.dock?.bounce('informational'); else mainWindow?.flashFrame(true); },
+    raise: on => { if (mainWindow && !mainWindow.isDestroyed()) { proRaised = on; mainWindow.setAlwaysOnTop(on, 'screen-saver', 1); if (on) mainWindow.moveTop(); } },
     simulated: !app.isPackaged && process.env.STAGEDECK_FAKE_POWERPOINT === '1',
     port: Number(process.env.STAGEDECK_TEST_PRO_PORT || (preview ? 49420 : 49400)), bind: process.env.STAGEDECK_TEST_PRO_PORT ? '127.0.0.1' : '0.0.0.0', address: process.env.STAGEDECK_TEST_PRO_PORT ? '127.0.0.1' : ''
   });

@@ -20,5 +20,5 @@ Pokretanje uz odobrenje je podrazumevano. Uvek možeš da odbiješ, zameniš ili
 ## Još nije provereno
 
 - Windows verzija Pro moda
-- više fizičkih monitora i PowerPoint Presenter View u Pro modu
+- tri ili više fizičkih monitora i PowerPoint Presenter View u Pro modu
 - pravi tablet preko Wi-Fi mreže i pravi touch monitor

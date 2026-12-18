@@ -71,10 +71,14 @@ class ProMode {
     const plan = this.plan(), settings = this.settings;
     if (kind === 'pdf' ? !settings.destinations.some(d => d.content !== 'off' && (d.kind !== 'display' || plan.matched.has(d.id))) : !plan.hasOutput)
       throw Error(kind === 'pdf' ? 'Dodaj bar jednu destinaciju za prikaz.' : 'PowerPoint prezentaciji treba bar jedan priključen izlazni monitor. Dodaj ga u Destinacijama.');
-    this.showing = true; this.showPlan = kind === 'pdf' ? { ...plan, notes: [], slides: [] } : plan;
+    // PowerPoint opens in front of everything; the operator's controls stay above it.
+    if (kind !== 'pdf' && ![...plan.slides, ...plan.notes].some(d => d.id === plan.control.id)) this.host.raise(true);
+    this.ended = false; this.showing = true; this.showPlan = kind === 'pdf' ? { ...plan, notes: [], slides: [] } : plan;
     await this.sync();
   }
-  release() { this.showing = false; this.showPlan = null; this.clearFrames(); return this.sync(); }
+  // The show is over: destinations go straight to their idle view, without an
+  // empty slide while the app finishes closing.
+  release() { this.ended = true; this.showing = false; this.showPlan = null; this.clearFrames(); return this.sync(); }
 
   // ---- Frames ------------------------------------------------------------
   frame(role, data) {
@@ -171,7 +175,7 @@ class ProMode {
 
   // ---- Destinations ------------------------------------------------------
   model(destination) {
-    const { live, loading } = this.host.show(), event = this.host.event(), stage = model.stageOf(event);
+    const { live: current, loading } = this.host.show(), live = this.ended ? null : current, event = this.host.event(), stage = model.stageOf(event);
     const t = this.host.translate;
     const host = destination.content === 'off' && destination.kind === 'display' && this.hosts(this.showPlan?.matched.get(destination.id)?.id);
     const value = model.destinationModel(host ? { ...destination, content: 'black' } : destination, {
@@ -273,6 +277,7 @@ class ProMode {
   // Called after every change in the app.
   update() {
     const { live } = this.host.show(), liveId = live?.id || '';
+    if (!live) this.ended = false;
     if (liveId !== this.liveId) {
       this.liveId = liveId; this.startedAt = liveId ? Date.now() : 0;
       if (liveId) { if (this.request?.slotId === liveId) this.request = null; this.blackout = false; this.readNotes(live); }

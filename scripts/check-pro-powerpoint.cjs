@@ -38,6 +38,7 @@ async function openLikeFinder(bundle) {
     await expect.poll(async () => (await windows()).some(w => w[2] === 'people')).toBe(true); const speaker = (await windows()).find(w => w[2] === 'people')[0];
     const hash = w => w.evaluate(() => { const c = [...document.querySelectorAll('canvas')].find(c => c.width > 100 && c.offsetParent !== null || c.id === 'full' && c.width > 100); if (!c) return ''; const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let h = 0; for (let i = 0; i < d.length; i += 997) h = h * 31 + d[i] | 0; return c.width + 'x' + c.height + ':' + h; });
     // The speaker starts by a click on this computer.
+    fs.appendFileSync(path.join(shots, 'marks.txt'), `${Date.now()} first-start\n`);
     await speaker.evaluate(() => document.querySelector('.tile').click()); await speaker.evaluate(() => document.querySelector('[data-start]').click());
     await wait(s => s.live?.id === slots[0].id && !s.busy, 'first deck'); await expect.poll(() => hash(speaker)).not.toBe('');
     assert.match(await speaker.locator('#notes').textContent(), /Introduce the speaker/, 'notes come from the file');
@@ -52,6 +53,21 @@ async function openLikeFinder(bundle) {
     const removed = await page.evaluate(id => window.stage.command('pro-destination-remove', { id }), slides); assert.equal(removed.ok, false, 'the monitor PowerPoint uses stays covered'); await cmd('dismiss-error');
     await cmd('pro-destination-update', { id: slides, content: 'off' }); await expect.poll(() => audience.evaluate(() => document.body.dataset.screen)).toBe('standby'); await cmd('pro-destination-update', { id: slides, content: 'slides' }); await expect.poll(() => hash(audience)).not.toBe('');
     await cmd('stop'); await wait(s => !s.live && !s.busy, 'stop'); await expect.poll(async () => (await windows()).length).toBe(host.id === own ? 1 : 2); assert.equal((await state()).lastError, '');
+    if (host.id !== own) {
+      // Stage View full screen on the second monitor: the speaker starts there and the operator reroutes it live.
+      const mark = name => { fs.appendFileSync(path.join(shots, 'marks.txt'), `${Date.now()} ${name}\n`); };
+      mark('stage-idle'); await cmd('pro-destination-update', { id: slides, content: 'stage' });
+      const full = (await windows()).find(w => w[0] !== speaker)[0]; await expect(full.locator('.tile')).toHaveCount(2);
+      assert.deepEqual(await full.evaluate(() => [innerWidth, innerHeight]), [host.width, host.height], 'Stage fills the monitor');
+      await full.screenshot({ path: path.join(shots, 'second-monitor-stage.png') });
+      mark('speaker-start'); await full.locator('.tile').nth(1).click(); await full.locator('[data-choice=notes]').click(); await full.locator('[data-start]').click();
+      await wait(s => s.live?.id === slots[1].id && !s.busy, 'start on the second monitor'); mark('stage-live');
+      await full.locator('#next-slide').click(); await wait(s => s.live?.slide === 2, 'next on the second monitor'); await expect(full.locator('#counter')).toHaveText('2 / 3');
+      await full.screenshot({ path: path.join(shots, 'second-monitor-live.png') });
+      mark('to-slides'); await cmd('pro-destination-update', { id: slides, content: 'slides' }); await expect.poll(() => full.evaluate(() => document.body.dataset.screen)).toBe('output'); await expect.poll(() => hash(full)).not.toBe('');
+      mark('to-stage'); await cmd('pro-destination-update', { id: slides, content: 'stage' }); await full.locator('#finish').click(); await full.locator('.actions .primary').click(); await wait(s => !s.live && !s.busy, 'finish on the second monitor');
+      await expect(full.locator('.tile')).toHaveCount(2); mark('end'); assert.equal((await state()).lastError, '');
+    }
     console.log('Pro PowerPoint test passed (' + (real ? 'real PowerPoint' : 'simulated') + ').');
   } finally { await app.evaluate(() => {}).catch(() => {}); await app.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });
