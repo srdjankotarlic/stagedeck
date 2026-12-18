@@ -1,7 +1,7 @@
 // Windows: reads PowerPoint's windows as video and passes pictures to every
 // destination. PowerPoint paints its window black for a moment when a show
 // ends, so a black picture waits 250 ms and is dropped if the show has ended.
-const BLACK_MS = 250, FRAME_MS = 33;
+const BLACK_MS = 250, RATE = new URLSearchParams(location.search).get('rate') === '50' ? 50 : 60, FRAME_MS = 1000 / RATE;
 async function capture(role, stream) {
   const reader = new MediaStreamTrackProcessor({ track: stream.getVideoTracks()[0] }).readable.getReader();
   const canvas = new OffscreenCanvas(16, 9), context = canvas.getContext('2d', { alpha: false });
@@ -32,6 +32,6 @@ try {
   // Each request takes the next window from StageDeck's queue, so they run in order.
   const streams = [];
   for (const role of new URLSearchParams(location.search).get('roles').split(','))
-    streams.push([role, await navigator.mediaDevices.getDisplayMedia({ audio: false, video: { frameRate: { ideal: 30, max: 30 } } })]);
+    streams.push([role, await navigator.mediaDevices.getDisplayMedia({ audio: false, video: { frameRate: { ideal: RATE, max: RATE } } })]);
   await Promise.all(streams.map(([role, stream]) => capture(role, stream)));
 } catch (error) { window.source.captureFailed(error.message, false); }

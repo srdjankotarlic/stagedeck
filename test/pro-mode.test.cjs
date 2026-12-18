@@ -22,7 +22,7 @@ test('Pro is off for an existing library and reading it changes nothing', () => 
   const library = { version: 1, events: [{ id: 'e', name: 'E', slots: [] }] }, before = JSON.stringify(library);
   assert.equal(m.proOf(library).enabled, false); assert.deepEqual(m.stageOf(library.events[0]).speakers, []);
   assert.equal(JSON.stringify(library), before);
-  for (const pro of [null, 'x', [], { enabled: 'yes', destinations: [null, { id: 1 }, { id: 'a', kind: 'evil' }] }]) assert.deepEqual(m.proOf({ pro }), { enabled: false, idle: 'black', destinations: [] });
+  for (const pro of [null, 'x', [], { enabled: 'yes', destinations: [null, { id: 1 }, { id: 'a', kind: 'evil' }] }]) assert.deepEqual(m.proOf({ pro }), { enabled: false, idle: 'black', rate: 0, steady: true, destinations: [] });
 });
 test('ten destinations and no more', () => {
   const pro = m.proOf({});
@@ -47,6 +47,12 @@ test('PowerPoint is never hosted on the operator screen while another output exi
     if ([a, b, c].includes('slides')) assert.equal([a, b, c][plan.slides[0].id - 2], 'slides');
   }
   assert.equal(m.planPro({ destinations: [dest('t', 'stage')] }, displays, 1).hasOutput, false);
+  const shared = m.planPro({ destinations: [dest('a', 'slides', 2)] }, displays.slice(0, 2), 1, true);
+  assert.deepEqual([shared.shared, shared.slides[0].id, shared.notes[0].id], [true, 2, 2], 'a Mac keeps Presenter View behind the only output');
+  assert.equal(m.planPro({ destinations: [dest('a', 'slides', 1)] }, displays.slice(0, 1), 1, true).notes.length, 0);
+  const steady = m.planPro({ destinations: [dest('a', 'stage', 2), dest('b', 'slides', 3)] }, displays, 1, true, true);
+  assert.deepEqual([steady.slides[0].id, steady.notes.length, steady.steady], [3, 0, true], 'one window, no Presenter View');
+  assert.equal(m.planPro({ destinations: [dest('t', 'stage')] }, displays, 1, true, true).hasOutput, false);
   const missing = m.planPro({ destinations: [dest('x', 'slides', 7), dest('a', 'slides', 2)] }, displays, 1);
   assert.deepEqual([missing.missing, missing.slides[0].id], [['x'], 2]);
 });
@@ -72,8 +78,7 @@ test('a destination never receives paths, codes or other events', () => {
     const value = m.destinationModel({ ...dest('a', content), token: 'ABCDEFGHJKMN' }, context), text = JSON.stringify(value);
     assert.ok(!/secret|ABCDEFGHJKMN/.test(text)); assert.equal(text.includes('private'), ['stage', 'notes'].includes(content), content);
   }
-  assert.equal(m.destinationModel(dest('a', 'slides'), { ...context, blackout: true }).content, 'black');
-  assert.equal(m.destinationModel(dest('a', 'stage'), { ...context, blackout: true }).content, 'stage');
+  assert.deepEqual(['slides', 'logo', 'stage', 'notes'].map(c => m.destinationModel(dest('a', c), { ...context, blackout: true }).dark), [true, true, false, false], 'fade to black covers the audience only');
 });
 test('stage settings reject unsafe values', () => {
   const event = { stage: { access: 'root', theme: { background: 'red;url(x)', radius: 900, logo: '../../x.png', font: 'evil' }, speakers: Array.from({ length: 20 }, (_, i) => ({ id: 'i' + i, name: 'N\n' + i, photo: '/etc/passwd' })) } };
@@ -90,7 +95,7 @@ test('notes are read in slide order with line breaks and entities', () => {
   add('ppt/notesSlides/notesSlide1.xml', '<p:sp><p:nvPr><p:ph type="sldNum"/></p:nvPr><a:p><a:t>1</a:t></a:p></p:sp><p:sp><p:nvPr><p:ph type="body" idx="1"/></p:nvPr><a:p><a:r><a:t>Prvi &amp; </a:t></a:r><a:r><a:t>drugi</a:t></a:r></a:p><a:p/><a:p><a:t>Čćž &lt;3</a:t></a:p></p:sp>');
   add('ppt/notesSlides/notesSlide2.xml', '<p:sp><p:ph type="body"/><a:p><a:t>Slajd dva</a:t></a:p></p:sp>');
   const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'sd-notes-')), 'a.pptx'); zip.writeZip(file);
-  assert.deepEqual(readNotes(file), ['Slajd dva', 'Prvi & drugi\n\nČćž <3', '']);
+  const notes = readNotes(file); assert.deepEqual([...notes], ['Slajd dva', 'Prvi & drugi\n\nČćž <3', '']); assert.equal(notes.last, 3);
 });
 test('QR codes have the right size and refuse text that does not fit', () => {
   assert.equal(qrMatrix('A').length, 21); assert.equal(qrMatrix('http://192.168.100.100:49400/#ABCDEFGHJKMN').length, 29); assert.equal(qrMatrix('x'.repeat(106)).length, 41);
@@ -146,3 +151,16 @@ test('other web sites and unlisted files get nothing', () => withServer(async ({
   const response = await get('/asset/' + name); assert.equal(response.headers.get('content-type'), 'image/png'); assert.equal(response.headers.get('x-content-type-options'), 'nosniff');
   assert.equal((await fetch(`http://127.0.0.1:${port}/`, { method: 'POST' })).status, 405);
 }));
+test('a damaged, locked or foreign file is refused before the show changes', async () => {
+  const { checkDeck, openDeck } = require('../src/pro/deck-file.cjs'), dir = fs.mkdtempSync(path.join(os.tmpdir(), 'stagedeck-deck-'));
+  const put = (name, data) => { const file = path.join(dir, name); fs.writeFileSync(file, data); return file; };
+  assert.throws(() => checkDeck(put('a.pptx', 'nonsense')), /oštećen/); assert.throws(() => checkDeck(put('a.pdf', 'nonsense')), /oštećen/);
+  assert.throws(() => checkDeck(put('empty.pptx', '')), /oštećen/);
+  assert.throws(() => checkDeck(put('b.pptx', Buffer.concat([Buffer.from('d0cf11e0a1b11ae1', 'hex'), Buffer.alloc(600)]))), /lozinkom/);
+  checkDeck(put('b.pdf', '%PDF-1.7')); checkDeck(put('old.ppt', Buffer.from('d0cf11e0a1b11ae1', 'hex')));
+  const Zip = require('adm-zip'), zip = new Zip(); zip.addFile('x.txt', Buffer.from('x')); assert.throws(() => checkDeck(put('c.pptx', zip.toBuffer())), /oštećen/);
+  zip.addFile('ppt/presentation.xml', Buffer.from('<p/>'.repeat(500))); const good = put('d.pptx', zip.toBuffer()); checkDeck(good);
+  const { slideRatio } = require('../src/pro/deck-file.cjs'), size = new Zip(); size.addFile('ppt/presentation.xml', Buffer.from('<p:sldSz cx="9144000" cy="6858000" type="screen4x3"/>'));
+  assert.deepEqual([slideRatio(put('43.pptx', size.toBuffer())), slideRatio(path.join(dir, 'old.ppt')), slideRatio('/none')], [4 / 3, 16 / 9, 16 / 9]);
+  const deck = openDeck(good); assert.equal(deck.read('ppt/presentation.xml').length, 2000); deck.close(); assert.throws(() => checkDeck(put('cut.pptx', fs.readFileSync(good).subarray(0, 80))), /oštećen/);
+});

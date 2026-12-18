@@ -4,7 +4,7 @@ const $ = id => document.getElementById(id);
 const icon = name => `<img class="icon" src="../assets/icons/${name}.svg" alt="">`;
 const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const CONTENTS = [['stage', 'Stage View'], ['slides', 'Slajdovi'], ['notes', 'Notes'], ['logo', 'Logo'], ['black', 'Crno'], ['off', 'Isključeno']];
-const STATUS = { ready: 'Spremno', connected: 'Povezano', waiting: 'Čeka uređaj', missing: 'Nije priključen', off: 'Isključeno', own: 'Tvoj ekran, vidi se tokom prikaza' };
+const STATUS = { ready: 'Spremno', opening: 'Otvara se', connected: 'Povezano', waiting: 'Čeka uređaj', missing: 'Nije priključen', off: 'Isključeno', own: 'Tvoj ekran, vidi se tokom prikaza' };
 const PRESETS = [['#0b1020', '#1b2a4a', '#1a2338', '#f6f8fc', '#4c8dff'], ['#111214', '#2a2c31', '#24262b', '#f5f5f5', '#ff8a3d'], ['#f2f5fa', '#dbe4f2', '#ffffff', '#152033', '#2457d6'], ['#06231d', '#0f4a3c', '#123b31', '#f1fbf6', '#3ddc97'], ['#25070f', '#5a1226', '#43121f', '#fff3f4', '#ff5d73'], ['#170b2e', '#3b1d6b', '#2b1750', '#f8f3ff', '#c084fc']];
 const COLORS = [['background', 'Pozadina'], ['background2', 'Pozadina 2'], ['card', 'Pločice'], ['text', 'Tekst'], ['accent', 'Akcenat']];
 // A field being edited keeps the operator's text while the app updates.
@@ -42,8 +42,8 @@ function preview(role, data) {
 function renderDestinations(pro) {
   const root = $('pro-destinations');
   if (!root.firstChild) {
-    root.innerHTML = `<div class="pro-head"><p id="destination-hint"></p><button class="button secondary" id="pro-identify"></button><label id="idle-label"></label><select id="pro-idle"><option value="black"></option><option value="logo"></option></select></div><div class="destinations" id="destination-list"><div class="destination-add" id="destination-add"></div></div>`;
-    $('pro-identify').onclick = () => run('pro-identify'); $('pro-idle').onchange = event => run('pro-idle', { idle: event.target.value });
+    root.innerHTML = `<div class="pro-head"><p id="destination-hint"></p><button class="button secondary" id="pro-identify"></button><label id="rate-label" for="pro-rate"></label><select id="pro-rate"><option value="0"></option><option value="50">50 Hz</option><option value="60">60 Hz</option></select><label class="steady"><input type="checkbox" id="pro-steady"><span></span></label><label id="idle-label"></label><select id="pro-idle"><option value="black"></option><option value="logo"></option></select></div><div class="destinations" id="destination-list"><div class="destination-add" id="destination-add"></div></div>`;
+    $('pro-identify').onclick = () => run('pro-identify'); $('pro-rate').onchange = event => run('pro-rate', { rate: event.target.value }); $('pro-steady').onchange = event => run('pro-steady', { steady: event.target.checked }); $('pro-idle').onchange = event => run('pro-idle', { idle: event.target.value });
     $('destination-list').onclick = event => {
       const button = event.target.closest('button'), id = event.target.closest('.destination')?.dataset.id; if (!button) return;
       if (button.dataset.add) { const display = state.displays.find(d => String(d.id) === button.dataset.display); run('pro-destination-add', { kind: button.dataset.add, displayId: display?.id, content: button.dataset.content, name: button.dataset.name }); }
@@ -55,6 +55,9 @@ function renderDestinations(pro) {
   }
   $('destination-hint').textContent = pro.serverError || t('{count} od {max} destinacija. Klik na sadržaj menja sliku odmah, i tokom prikaza.', { count: pro.destinations.length, max: pro.max });
   $('pro-identify').textContent = t('Identifikuj ekrane'); $('idle-label').textContent = t('Bez prezentacije'); $('pro-idle').options[0].textContent = t('Crno'); $('pro-idle').options[1].textContent = t('Logo'); fill($('pro-idle'), pro.idle);
+  const steady = $('pro-steady').parentElement; steady.hidden = state.platform !== 'darwin'; steady.lastChild.textContent = t('Video bez pauze'); steady.title = t('Video i animacije rade i dok koristiš druge programe. Govornik tada vidi beleške krupnim slovima umesto Presenter View-a.'); $('pro-steady').checked = pro.steady; $('pro-steady').disabled = !!state.live || !!state.busy;
+  $('rate-label').textContent = t('Takt slike'); $('pro-rate').options[0].textContent = t('Kao na monitoru'); fill($('pro-rate'), String(pro.rate)); $('pro-rate').disabled = !!state.live || !!state.busy; $('pro-rate').title = t('Izaberi takt kojim radi ostatak video opreme: 50 ili 60 Hz.');
+  if (pro.rateMissing) $('destination-hint').textContent = t('Jedan izlaz ne podržava {rate} Hz u ovoj rezoluciji i ostaje na svom taktu.', { rate: pro.rate });
   const list = $('destination-list');
   for (const card of [...list.querySelectorAll('.destination')]) if (!pro.destinations.some(d => d.id === card.dataset.id)) { loaded.delete(card.dataset.id); card.remove(); }
   for (const d of pro.destinations) {
@@ -111,7 +114,7 @@ function buildStage() {
       ${field('Pokretanje prezentacije', `<select data-stage="access">${options([['request', 'Uz moje odobrenje'], ['direct', 'Samostalno'], ['view', 'Samo ja puštam']])}</select>`, 'Ti uvek možeš da prekineš, zameniš ili zaključaš.')}
       ${field('Sam menja slajdove', '<input type="checkbox" data-stage="navigation">')}${field('Sam završava prezentaciju', '<input type="checkbox" data-stage="finish">')}${field('Bira beleške ili slajd', '<input type="checkbox" data-stage="viewChoice">')}
       ${field('Početni prikaz', `<select data-stage="defaultView">${options([['notes', 'Beleške'], ['slides', 'Slajd']])}</select>`)}
-      ${field('Izgled beleški', `<select data-stage="notesStyle">${options([['presenter', 'PowerPoint Presenter View'], ['text', 'Krupan tekst']])}</select>`, 'Presenter View traži dva izlazna monitora. Inače se prikazuje krupan tekst.')}
+      ${field('Izgled beleški', `<select data-stage="notesStyle">${options([['presenter', 'PowerPoint Presenter View'], ['text', 'Krupan tekst']])}</select>`, 'Presenter View na Macu traži isključen „Video bez pauze“ u Destinacijama, a na Windowsu dva izlazna monitora. Inače se prikazuje krupan tekst.')}
     </div></div>
     <div class="side"><div class="screen" id="stage-preview"></div>
     <div class="box"><h3>${t('Izgled')}</h3><div class="presets">${PRESETS.map((p, i) => `<button data-preset="${i}" aria-label="${t('Tema {number}', { number: i + 1 })}"></button>`).join('')}</div>

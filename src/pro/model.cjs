@@ -73,7 +73,7 @@ function proOf(library) {
       ...(d.kind === 'display' ? { displayId: Number(d.displayId), label: clean(d.label, 80) } : {}),
       ...(d.kind === 'network' ? { token: /^[2-9A-Z]{12}$/.test(d.token) ? d.token : newToken() } : {})
     }));
-  return { enabled: saved.enabled === true, idle: saved.idle === 'logo' ? 'logo' : 'black', destinations };
+  return { enabled: saved.enabled === true, idle: saved.idle === 'logo' ? 'logo' : 'black', rate: [50, 60].includes(saved.rate) ? saved.rate : 0, steady: saved.steady !== false, destinations };
 }
 
 const sameLabel = (a, b) => String(a || '').normalize('NFC').trim().toLowerCase() === String(b || '').normalize('NFC').trim().toLowerCase();
@@ -111,7 +111,10 @@ function addDestination(pro, { kind, name, content = 'off', display }) {
 // Where PowerPoint's own windows may live: behind a StageDeck output, never on
 // the operator's screen. With one output screen only one native view is used,
 // because PowerPoint would otherwise put its second window on the controls.
-function planPro(pro, displays, controlId) {
+// A Mac keeps drawing a covered window, so there Presenter View can share the
+// slides' monitor behind the output (shareHost).
+// With steady, PowerPoint shows the deck in a window of its own: one picture, no Presenter View.
+function planPro(pro, displays, controlId, shareHost = false, steady = false) {
   const matched = matchDisplays(pro.destinations, displays);
   const active = pro.destinations.filter(d => d.content !== 'off' && matched.has(d.id));
   const missing = pro.destinations.filter(d => d.kind === 'display' && d.content !== 'off' && !matched.has(d.id)).map(d => d.id);
@@ -121,16 +124,20 @@ function planPro(pro, displays, controlId) {
   // The operator's own screen carries an output only when it is the only screen used.
   const usable = outside.length ? outside : active.map(entry);
   const prefer = contents => contents.map(c => usable.find(x => x.destination.content === c)).find(Boolean);
+  const single = steady && prefer(['slides', 'black', 'logo', 'stage', 'notes']);
+  if (single) return { matched, missing, control, hosts: usable.map(x => x.display), slides: [single.display], notes: [], notesRoot: null, slidesRoot: single.display, hasOutput: true, shared: false, steady: true,
+    assignments: Object.fromEntries(displays.map(d => [d.id, d === single.display ? 'slides' : 'none'])) };
   const slidesHost = prefer(['slides', 'black', 'logo', 'stage', 'notes']);
   const others = usable.filter(x => x !== slidesHost);
   const notesHost = others.find(x => x.destination.content === 'notes') || others.find(x => x.destination.content === 'stage') || others[0];
   const wantsSlides = pro.destinations.some(d => ['slides', 'stage'].includes(d.content));
   const onlyNotes = !notesHost && !wantsSlides && usable[0]?.destination.content === 'notes';
   const slides = slidesHost && !onlyNotes ? [slidesHost.display] : [];
-  const notes = onlyNotes ? [usable[0].display] : notesHost ? [notesHost.display] : [];
+  const shared = shareHost && displays.length > 1 && slidesHost && slidesHost.display.id !== control.id ? [slidesHost.display] : [];
+  const notes = onlyNotes ? [usable[0].display] : notesHost ? [notesHost.display] : shared;
   return {
     matched, missing, control, hosts: usable.map(x => x.display), slides, notes,
-    notesRoot: notes[0] || null, slidesRoot: slides[0] || null, hasOutput: slides.length + notes.length > 0,
+    notesRoot: notes[0] || null, slidesRoot: slides[0] || null, hasOutput: slides.length + notes.length > 0, shared: !notesHost && shared.length > 0 && !onlyNotes,
     assignments: Object.fromEntries(displays.map(d => [d.id, slides.includes(d) ? 'slides' : notes.includes(d) ? 'notes' : 'none']))
   };
 }
@@ -170,9 +177,10 @@ function decideSpeakerAction(action, { stage, slots, live, busy, locked, speaker
 function destinationModel(destination, context) {
   const { stage, event, slots, live, loading, locked, request, view, message, blackout, idle, notesText, language, strings, frames } = context;
   const speaking = live && stage.speakers.find(s => s.slotId === live.id);
-  const content = blackout && ['slides', 'logo'].includes(destination.content) ? 'black' : destination.content;
+  // Fade to black covers the audience's picture; the show keeps running under it.
+  const content = destination.content, dark = !!blackout && ['slides', 'logo'].includes(content);
   const model = {
-    content, idle, language, strings, theme: stage.theme, eventName: event.name,
+    content, dark, idle, language, strings, theme: stage.theme, eventName: event.name,
     title: stage.title || event.name, subtitle: stage.subtitle,
     live: live ? { name: live.name, slide: live.slide || 0, total: live.total || 0, kind: live.kind === 'pdf' ? 'pdf' : 'ppt' } : null,
     frames

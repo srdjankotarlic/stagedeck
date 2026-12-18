@@ -36,6 +36,8 @@ class MirrorOutputs{
    const window=new BrowserWindow({...target.display.bounds,...(native?{type:'panel'}:{}),frame:false,show:false,alwaysOnTop:true,backgroundColor:'#000000',autoHideMenuBar:true,skipTaskbar:true,title:`StageDeck · ${target.role} · ${target.display.id}`,webPreferences:{preload:path.join(__dirname,'mirror-preload.cjs'),contextIsolation:true,nodeIntegration:false,sandbox:true,backgroundThrottling:false,session:this.session}});
    if(native){window.setVisibleOnAllWorkspaces(true,{visibleOnFullScreen:true,skipTransformProcessType:true});window.setSimpleFullScreen(true);}else window.setFullScreen(true);
    window.setAlwaysOnTop(true,'screen-saver');
+   // macOS slows down PowerPoint, and its videos, while its windows are fully covered.
+   if(native)window.setOpacity(.999);
    const id=window.webContents.id;let resolve,reject;const promise=new Promise((yes,no)=>{resolve=yes;reject=no;});promise.catch(()=>{});ready.push(promise);
    const output={window,id,role:target.role,displayId:target.display.id,source,sourceName:source?.name||'',ready:false,resolve,reject,sequence:0};this.outputs.set(id,output);
    window.on('page-title-updated',event=>event.preventDefault());
@@ -47,7 +49,7 @@ class MirrorOutputs{
   // The capture helper starts while the output pages load.
   if(native){
    const helper=path.join(__dirname,'native/window-capture').replace(/app\.asar([\\/])/,'app.asar.unpacked$1');
-   const child=spawn(helper,[path.basename(file,path.extname(file)),[...new Set(targets.map(t=>t.role))].join(',')],{stdio:['ignore','pipe','pipe']});this.child=child;
+   const child=spawn(helper,[path.basename(file,path.extname(file)),[...new Set(targets.map(t=>t.role))].join(','),'60',...(plan.windowShow||[]).map(String)],{stdio:['ignore','pipe','pipe']});this.child=child;
    readline.createInterface({input:child.stdout}).on('line',line=>{
     if(generation!==this.generation)return;
     try{const frame=JSON.parse(line);if(frame.error){this.failed(Error(frame.error));return;}if(frame.sequence===1)this.trace?.('mirror:first-frame',frame.role);

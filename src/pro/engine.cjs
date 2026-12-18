@@ -6,7 +6,7 @@ const crypto = require('node:crypto');
 const readline = require('node:readline');
 const { spawn } = require('node:child_process');
 const { pathToFileURL } = require('node:url');
-const { BrowserWindow, desktopCapturer, ipcMain, nativeImage, session, webContents, clipboard, screen } = require('electron');
+const { BrowserWindow, desktopCapturer, ipcMain, nativeImage, session, webContents, clipboard, screen, powerSaveBlocker } = require('electron');
 const model = require('./model.cjs');
 const { readNotes } = require('./notes.cjs');
 const { qrSvg } = require('./qr.cjs');
@@ -15,7 +15,7 @@ const { findWindowSource } = require('../window-source.cjs');
 const { removeWindow, presentWindow } = require('../output-covers.cjs');
 
 const MAC = process.platform === 'darwin';
-const FIRST_FRAME_MS = 15000, PREVIEW_MS = 500, MAX_IMAGE = 6 << 20, MAX_FONT = 5 << 20;
+const FIRST_FRAME_MS = 15000, RESTARTS = 3, RESTART_WINDOW_MS = 20000, PREVIEW_MS = 500, MAX_IMAGE = 6 << 20, MAX_FONT = 5 << 20;
 const REASONS = {
   locked: 'Operator je zaključao Stage.', 'not-allowed': 'Operator vodi ovu radnju.', 'no-presentation': 'Prezentacija još nije spremna.',
   'already-live': 'Prezentacija je već na ekranu.', 'not-speaking': 'Na ekranu je druga prezentacija.', busy: 'Operator već ima drugi zahtev.', failed: 'Pokretanje nije uspelo. Operator je obavešten.', denied: 'Operator je odbio zahtev. Sačekaj znak.'
@@ -63,7 +63,7 @@ class ProMode {
   changeStage(update) { const event = this.host.event(), stage = model.stageOf(event); const result = update(stage); event.stage = stage; this.host.persist(); return result; }
 
   // ---- Which monitors PowerPoint may use --------------------------------
-  plan() { return model.planPro(this.settings, screen.getAllDisplays(), this.host.controlId()); }
+  plan() { return model.planPro(this.settings, screen.getAllDisplays(), this.host.controlId(), MAC, MAC && this.settings.steady); }
   activePlan() { return this.showPlan || this.plan(); }
   hosts(displayId) { return !!this.showPlan && [...this.showPlan.notes, ...this.showPlan.slides].some(d => d.id === displayId); }
   // Output windows are in front of every monitor before PowerPoint opens.
@@ -73,16 +73,34 @@ class ProMode {
       throw Error(kind === 'pdf' ? 'Dodaj bar jednu destinaciju za prikaz.' : 'PowerPoint prezentaciji treba bar jedan priključen izlazni monitor. Dodaj ga u Destinacijama.');
     // PowerPoint opens in front of everything; the operator's controls stay above it.
     if (kind !== 'pdf' && ![...plan.slides, ...plan.notes].some(d => d.id === plan.control.id)) this.host.raise(true);
-    this.ended = false; this.showing = true; this.showPlan = kind === 'pdf' ? { ...plan, notes: [], slides: [] } : plan;
+    this.ended = false; this.noNotes = false; this.showing = true; this.showPlan = kind === 'pdf' ? { ...plan, notes: [], slides: [] } : plan;
     await this.sync();
   }
   // The show is over: destinations go straight to their idle view, without an
   // empty slide while the app finishes closing.
   release() { this.ended = true; this.showing = false; this.showPlan = null; this.clearFrames(); return this.sync(); }
 
+  // ---- Picture rate -----------------------------------------------------
+  // Video is smooth when the picture rate matches the monitor: 50 or 60 a second.
+  rate() {
+    if (this.settings.rate) return this.settings.rate;
+    const shown = this.activePlan().slides[0]; return Math.round(screen.getAllDisplays().find(d => d.id === shown?.id)?.displayFrequency || 60) === 50 ? 50 : 60;
+  }
+  // macOS keeps the chosen rate only while this helper runs. Never changed during a show.
+  holdRate(ids, rate) {
+    if (!MAC || this.showing || this.host.show().live) return;
+    const key = rate && ids.length ? `${[...ids].sort().join(',')}@${rate}` : ''; if (key === (this.rateKey || '')) return;
+    this.rateHelper?.stdin.end(); this.rateHelper = null; this.rateKey = key; this.rateMissing = []; if (!key) return;
+    const helper = path.join(__dirname, '../native/display-helper').replace(/app\.asar([\\/])/, 'app.asar.unpacked$1'), child = this.rateHelper = spawn(helper, ['hold-rate', key.split('@')[0], String(rate)], { stdio: ['pipe', 'pipe', 'ignore'] });
+    child.stdin.on('error', () => {}); child.on('error', error => this.host.warn(error));
+    readline.createInterface({ input: child.stdout }).on('line', line => { if (child !== this.rateHelper) return; try { this.rateMissing = JSON.parse(line).missing || []; } catch {} this.host.trace('pro:rate', line); this.host.publish(); });
+  }
+
   // ---- Frames ------------------------------------------------------------
   frame(role, data) {
-    if (this.held) return;
+    if (role === 'notes' && this.noNotes) return;
+    if (this.held) { if (this.pending) { this.pending.set(role, data); if (role === 'slides') this.slidesAt = Date.now(); } return; }
+    if (role === 'slides') { this.counted = (this.counted || 0) + 1; const now = Date.now(); if (now - (this.countedAt || 0) >= 1000) { this.host.trace('pro:pictures', String(this.counted)); this.counted = 0; this.countedAt = now; } }
     const before = this.frames.get(role);
     this.frames.set(role, { data, generation: this.generation });
     for (const sink of this.sinks.values()) if (sink.roles.has(role)) sink.frame(role, data);
@@ -90,6 +108,18 @@ class ProMode {
     if (!before) this.push();
     this.preview(role);
   }
+  // Keeps the last picture on every screen while something happens behind it;
+  // unhold() then shows the newest one.
+  hold() { this.held = true; this.pending = new Map(); }
+  unhold() { if (!this.pending) return; const pending = this.pending; this.pending = null; this.held = false; for (const [role, data] of pending) this.frame(role, data); }
+  // After a press past the end: waits for the last slide to be back and still.
+  async settle() {
+    if (!this.pending) return;
+    this.pending.delete('slides'); this.slidesAt = 0;
+    const deadline = Date.now() + 1500;
+    while (Date.now() < deadline && !(this.slidesAt && Date.now() - this.slidesAt > 150)) await new Promise(resolve => setTimeout(resolve, 30));
+  }
+  lastSlide(total) { return this.notes.list.last || total; }
   dropFrame(role) { if (this.frames.delete(role)) this.push(); }
   clearFrames() { this.frames.clear(); this.push(); }
   // The operator's previews need only a couple of pictures a second.
@@ -105,11 +135,21 @@ class ProMode {
     const waiting = this.rejectStart;
     if (waiting) return waiting(error);
     if (!this.capturing) return;
+    if (this.recapture && !ended) {
+      // The capture broke, not the show: the last picture stays while it starts again.
+      const now = Date.now(); this.restarts = (this.restarts || []).filter(at => now - at < RESTART_WINDOW_MS);
+      if (this.restarts.length < RESTARTS) {
+        this.restarts.push(now); this.host.trace('pro:capture-restart', error.message);
+        const recapture = this.recapture; this.stopCapture(); this.capturing = true; this.recapture = recapture;
+        const generation = this.generation; setTimeout(() => { if (generation === this.generation) recapture(); }, 150);
+        return;
+      }
+    }
     if (ended) error.ended = true;
     this.host.captureFailed(error);
   }
   stopCapture() {
-    this.generation++; this.capturing = false; this.rejectStart = null; this.waiting = null;
+    this.generation++; this.capturing = false; this.recapture = null; this.pending = null; this.rejectStart = null; this.waiting = null;
     this.child?.kill(); this.child = null;
     if (this.source && !this.source.isDestroyed()) this.source.destroy();
     this.source = null;
@@ -130,11 +170,12 @@ class ProMode {
       await ready;
       for (const [role, frame] of this.frames) if (frame.generation !== generation) this.dropFrame(role);
       this.capturing = true;
+      if (MAC && !this.host.simulated) this.recapture = () => this.captureMac(file, roles.filter(role => this.frames.has(role)), this.generation);
     } finally { clearTimeout(timer); this.rejectStart = null; this.waiting = null; }
   }
   captureMac(file, roles, generation) {
     const helper = path.join(__dirname, '../native/window-capture').replace(/app\.asar([\\/])/, 'app.asar.unpacked$1');
-    const child = this.child = spawn(helper, [path.basename(file, path.extname(file)), roles.join(',')], { stdio: ['ignore', 'pipe', 'pipe'] });
+    const child = this.child = spawn(helper, [path.basename(file, path.extname(file)), roles.join(','), String(this.rate()), ...(this.host.windowShow() || []).map(String)], { stdio: ['ignore', 'pipe', 'pipe'] });
     let stderr = '';
     child.stderr.on('data', chunk => { stderr = (stderr + chunk).slice(-300); });
     readline.createInterface({ input: child.stdout }).on('line', line => {
@@ -159,7 +200,7 @@ class ProMode {
     if (!found.every(Boolean)) throw Error('PowerPoint prozor nije dostupan za prikaz. Zatvori otvorene Office dijaloge i ponovi GO.');
     this.captureQueue = found;
     this.source = this.hiddenWindow(this.captureSession);
-    await this.source.loadFile(path.join(__dirname, '../../ui/pro/capture.html'), { query: { roles: roles.join(',') } });
+    await this.source.loadFile(path.join(__dirname, '../../ui/pro/capture.html'), { query: { roles: roles.join(','), rate: String(this.rate()) } });
   }
   hiddenWindow(partition) {
     const window = new BrowserWindow({ show: false, width: 640, height: 360, skipTaskbar: true, webPreferences: { preload: path.join(__dirname, 'source-preload.cjs'), contextIsolation: true, nodeIntegration: false, sandbox: true, backgroundThrottling: false, ...(partition ? { session: partition } : {}) } });
@@ -170,6 +211,8 @@ class ProMode {
   // PowerPoint's show ended by itself: hold the last picture, not its black end.
   showEnded() { this.held = true; }
   freeze() { this.stopCapture(); this.held = true; return []; }
+  // Presenter View cannot be used for this show.
+  dropNotes() { this.noNotes = true; this.dropFrame('notes'); }
   async stop() { this.stopCapture(); }
   beginPdf() { this.stopCapture(); this.held = false; this.frames.delete('notes'); this.frames.delete('next'); }
 
@@ -226,13 +269,18 @@ class ProMode {
     await Promise.all(opening);
     for (const [id, entry] of [...this.windows]) if (!wanted.has(id)) { this.windows.delete(id); this.sinks.delete(id); entry.closing = true; removeWindow(entry.window); }
     for (const id of [...this.sinks.keys()]) if (!settings.destinations.some(d => d.id === id)) this.sinks.delete(id);
+    // Screens must not sleep while anything is shown.
+    const awake = enabled && settings.destinations.some(d => d.content !== 'off');
+    if (awake && this.blocker === undefined) this.blocker = powerSaveBlocker.start('prevent-display-sleep');
+    if (!awake && this.blocker !== undefined) { powerSaveBlocker.stop(this.blocker); this.blocker = undefined; }
+    this.holdRate(enabled && settings.rate ? [...matched].filter(([id, display]) => display.id !== control && settings.destinations.some(d => d.id === id && d.content !== 'off')).map(([, display]) => display.id) : [], settings.rate);
     await this.syncServer(enabled && settings.destinations.some(d => d.kind === 'network'));
     this.push();
   }
   async open(id, { destination, display, key }) {
     const old = this.windows.get(id);
     const window = new BrowserWindow({
-      ...(display ? { ...display.bounds, frame: false, alwaysOnTop: true, skipTaskbar: true, hasShadow: false, ...(MAC ? { type: 'panel' } : {}) } : { width: 1120, height: 660, minWidth: 420, minHeight: 300 }),
+      ...(display ? { ...display.bounds, frame: false, alwaysOnTop: true, skipTaskbar: true, hasShadow: false, ...(MAC ? { type: 'panel' } : {}) } : { width: 1120, height: 660, minWidth: 420, minHeight: 300, ...(MAC ? { type: 'panel' } : {}) }),
       show: false, backgroundColor: '#000000', autoHideMenuBar: true, title: `StageDeck · ${destination.name}`,
       webPreferences: { preload: path.join(__dirname, 'destination-preload.cjs'), contextIsolation: true, nodeIntegration: false, sandbox: true, backgroundThrottling: false }
     });
@@ -241,6 +289,9 @@ class ProMode {
     if (display) {
       if (MAC) { window.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true, skipTransformProcessType: true }); window.setSimpleFullScreen(true); } else window.setFullScreen(true);
       window.setAlwaysOnTop(true, 'screen-saver');
+      // macOS slows down an app whose windows are fully covered, and PowerPoint's
+      // videos with it. Behind a window that is not quite opaque it is not covered.
+      if (MAC) window.setOpacity(.999);
     }
     window.on('page-title-updated', event => event.preventDefault());
     window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
@@ -279,8 +330,12 @@ class ProMode {
     const { live } = this.host.show(), liveId = live?.id || '';
     if (!live) this.ended = false;
     if (liveId !== this.liveId) {
+      const before = this.liveId;
       this.liveId = liveId; this.startedAt = liveId ? Date.now() : 0;
-      if (liveId) { if (this.request?.slotId === liveId) this.request = null; this.blackout = false; this.readNotes(live); }
+      // What was set for one speaker never reaches the next one.
+      if (before) { this.message = null; this.views.clear(); if (this.chosen && liveId) this.views.set(this.chosen.id, this.chosen.view); }
+      if (liveId) this.chosen = null;
+      if (liveId) { if (this.request?.slotId === liveId) this.request = null; this.readNotes(live); }
     }
     if (this.request && !this.host.slots().some(s => s?.id === this.request.slotId)) this.request = null;
     this.push();
@@ -308,7 +363,7 @@ class ProMode {
       case 'navigate': await this.host.command(decision.direction); return;
       case 'finish': await this.host.command('stop'); return;
       case 'request': case 'launch': {
-        if (stage.viewChoice && ['notes', 'slides'].includes(action.view)) this.views.set(id, action.view);
+        if (stage.viewChoice && ['notes', 'slides'].includes(action.view)) { this.views.set(id, action.view); this.chosen = { id, view: action.view }; }
         if (decision.kind === 'launch') {
           const result = await this.host.command('play', { id: decision.slot.id, eventId: this.host.event().id });
           if (!result?.ok) notice('failed');
@@ -369,6 +424,13 @@ class ProMode {
       case 'pro-destination-token': this.change(settings => { const d = destination(settings, payload.id); if (d.kind === 'network') d.token = model.newToken(); }); this.server?.disconnect(payload.id); break;
       case 'pro-copy-link': { const link = this.link(destination(this.settings, payload.id)); if (!link) throw Error('Računar nije povezan na mrežu.'); clipboard.writeText(link); result.message = 'Link je kopiran.'; break; }
       case 'pro-identify': return this.host.command('identify-displays');
+      case 'pro-rate': {
+        if (this.host.show().live || this.host.show().busy) throw Error('Zatvori prezentaciju pre promene takta slike.');
+        this.change(settings => { settings.rate = [50, 60].includes(Number(payload.rate)) ? Number(payload.rate) : 0; }); await this.sync(); break;
+      }
+      case 'pro-steady':
+        if (this.host.show().live || this.host.show().busy) throw Error('Zatvori prezentaciju pre ove promene.');
+        this.change(settings => { settings.steady = payload.steady === true; }); await this.sync(); break;
       case 'pro-idle': this.change(settings => { settings.idle = payload.idle === 'logo' ? 'logo' : 'black'; }); break;
       case 'pro-stage': this.changeStage(stage => Object.assign(stage, model.cleanStage(payload.patch || {}, stage))); break;
       case 'pro-speaker-add': this.changeStage(stage => {
@@ -457,20 +519,20 @@ class ProMode {
     const matched = model.matchDisplays(settings.destinations, screen.getAllDisplays()), control = this.host.controlId(), stage = model.stageOf(this.host.event());
     const speaker = stage.speakers.find(s => s.id === this.request?.speakerId), slot = this.request && this.host.slots().find(s => s?.id === this.request.slotId);
     return {
-      enabled: true, max: model.MAX_DESTINATIONS, maxSpeakers: model.MAX_SPEAKERS, idle: settings.idle, locked: this.locked, blackout: this.blackout, message: this.message?.text || '',
+      enabled: true, max: model.MAX_DESTINATIONS, maxSpeakers: model.MAX_SPEAKERS, idle: settings.idle, steady: settings.steady, rate: settings.rate, rateMissing: (this.rateMissing || []).length > 0, locked: this.locked, blackout: this.blackout, message: this.message?.text || '',
       serverError: this.host.present(this.serverError || ''), stage, assets: pathToFileURL(this.assets).href + '/', fonts: model.DEFAULT_THEME,
       preview: { ...this.model({ id: 'preview', kind: 'window', content: 'stage' }), live: null },
       request: this.request && slot ? { id: this.request.id, name: speaker?.name || '', deck: slot.name } : null,
       destinations: settings.destinations.map(d => {
         const display = matched.get(d.id), link = d.kind === 'network' ? this.link(d) : '';
-        const status = d.kind === 'network' ? this.sinks.has(d.id) ? 'connected' : 'waiting' : d.kind === 'display' && !display ? 'missing' : d.content === 'off' ? 'off' : display?.id === control && !this.showing ? 'own' : 'ready';
-        return { id: d.id, kind: d.kind, name: d.name, content: d.content, status, displayId: display?.id ?? null, size: display ? `${display.size.width} × ${display.size.height}` : '',
+        const status = d.kind === 'network' ? this.sinks.has(d.id) ? 'connected' : 'waiting' : d.kind === 'display' && !display ? 'missing' : d.content === 'off' ? 'off' : display?.id === control && !this.showing ? 'own' : this.sinks.has(d.id) ? 'ready' : 'opening';
+        return { id: d.id, kind: d.kind, name: d.name, content: d.content, status, displayId: display?.id ?? null, size: display ? `${display.size.width} × ${display.size.height}${display.displayFrequency ? ` · ${Math.round(display.displayFrequency * 100) / 100} Hz` : ''}` : '',
           link, qr: link ? qrSvg(link) : '', code: d.token ? d.token.match(/.{4}/g).join(' ') : '', view: this.views.get(d.id) || stage.defaultView, model: { ...this.model(d), assets: pathToFileURL(this.assets).href + '/' } };
       })
     };
   }
   close() {
-    this.closed = true; this.stopCapture(); this.server?.stop(); this.server = null;
+    this.closed = true; this.stopCapture(); this.rateHelper?.stdin.end(); this.rateHelper = null; if (this.blocker !== undefined) powerSaveBlocker.stop(this.blocker); this.server?.stop(); this.server = null;
     for (const entry of this.windows.values()) { entry.closing = true; if (!entry.window.isDestroyed()) entry.window.destroy(); }
     this.windows.clear(); this.sinks.clear();
   }

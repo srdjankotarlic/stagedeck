@@ -37,4 +37,6 @@ Svaka destinacija prikazuje: Stage View, Slajdovi, Notes, Crno, Logo ili Isklju�
 ## Ograničenja
 
 - PowerPoint prezentacija traži bar jedan fizički izlazni monitor. PDF radi i samo sa uređajima na mreži.
-- Presenter View traži dva izlazna monitora pored kontrolnog. Inače Stage prikazuje StageDeck beleške.
+- Na Macu PowerPoint podrazumevano radi u svom prozoru iza izlaza („Video bez pauze“), a StageDeck iseca tačno slajd. Slideshow preko celog ekrana PowerPoint pauzira čim drugi program dođe napred.
+- Presenter View na Macu traži isključen „Video bez pauze“, a na Windowsu dva izlazna monitora pored kontrolnog. Inače Stage prikazuje StageDeck beleške.
+- Frekvenciju izlaznih monitora (50/60 Hz) drži pomoćni program samo dok StageDeck radi.

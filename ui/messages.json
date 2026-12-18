@@ -172,7 +172,6 @@
     "Početni prikaz": "First view",
     "Izgled beleški": "Notes style",
     "Krupan tekst": "Large text",
-    "Presenter View traži dva izlazna monitora. Inače se prikazuje krupan tekst.": "Presenter View needs two output monitors. Otherwise large text is shown.",
     "Izgled": "Look",
     "Tema {number}": "Theme {number}",
     "Naslov": "Title",
@@ -225,7 +224,21 @@
     "Na ekranu je druga prezentacija.": "Another presentation is on screen.",
     "Operator već ima drugi zahtev.": "The operator already has another request.",
     "Pokretanje nije uspelo. Operator je obavešten.": "It could not start. The operator has been told.",
-    "Operator je odbio zahtev. Sačekaj znak.": "The operator declined. Please wait for a signal."
+    "Operator je odbio zahtev. Sačekaj znak.": "The operator declined. Please wait for a signal.",
+    "Otvara se": "Opening",
+    "Esc ne prekida šou u Pro modu. Koristi dugme Zatvori.": "Esc does not end the show in Pro mode. Use the Close button.",
+    "Prezentacija je uživo. Zatvoriti StageDeck?": "A presentation is live. Close StageDeck?",
+    "Svi ekrani će se ugasiti.": "Every screen will go dark.",
+    "Nastavi šou": "Continue the show",
+    "Takt slike": "Picture rate",
+    "Kao na monitoru": "Same as the monitor",
+    "Izaberi takt kojim radi ostatak video opreme: 50 ili 60 Hz.": "Choose the rate the rest of the video system uses: 50 or 60 Hz.",
+    "Jedan izlaz ne podržava {rate} Hz u ovoj rezoluciji i ostaje na svom taktu.": "One output has no {rate} Hz at this resolution and keeps its own rate.",
+    "PowerPoint je pauzirao video i animacije jer je drugi program ispred njega.": "PowerPoint paused videos and animations because another app is in front of it.",
+    "Nastavi": "Continue",
+    "Presenter View na Macu traži isključen „Video bez pauze“ u Destinacijama, a na Windowsu dva izlazna monitora. Inače se prikazuje krupan tekst.": "On a Mac, Presenter View needs “Video without pauses” turned off in Destinations; on Windows it needs two output monitors. Otherwise large text is shown.",
+    "Video bez pauze": "Video without pauses",
+    "Video i animacije rade i dok koristiš druge programe. Govornik tada vidi beleške krupnim slovima umesto Presenter View-a.": "Videos and animations keep playing while you use other apps. The speaker then sees large-text notes instead of Presenter View."
   },
   "messages": {
     "Dodeljeni ekran nije priključen. Proveri Ekrane pre pokretanja; prikaz neće biti preusmeren na drugi monitor.": "An assigned display is disconnected. Check Displays before starting; output will not be sent to another screen.",
@@ -334,6 +347,10 @@
     "Taj zahtev više nije aktivan.": "That request is no longer active.",
     "Fajl nije moguće pročitati.": "The file could not be read.",
     "Izaberi TTF, OTF, WOFF ili WOFF2 font do 5 MB.": "Choose a TTF, OTF, WOFF or WOFF2 font up to 5 MB.",
-    "Izaberi sliku (JPG, PNG, WebP ili HEIC).": "Choose an image (JPG, PNG, WebP or HEIC)."
+    "Izaberi sliku (JPG, PNG, WebP ili HEIC).": "Choose an image (JPG, PNG, WebP or HEIC).",
+    "Fajl je oštećen ili nije prezentacija. Prikaz nije promenjen.": "The file is damaged or is not a presentation. Nothing on the screens changed.",
+    "Prezentacija je zaštićena lozinkom. Sačuvaj kopiju bez lozinke. Prikaz nije promenjen.": "The presentation is password protected. Save a copy without a password. Nothing on the screens changed.",
+    "Zatvori prezentaciju pre promene takta slike.": "Close the presentation before changing the picture rate.",
+    "Zatvori prezentaciju pre ove promene.": "Close the presentation before this change."
   }
 }

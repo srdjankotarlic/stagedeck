@@ -59,6 +59,7 @@ function render(s) {
   if (s.live) { $('live-name').textContent = s.live.name; $('live-position').textContent = `${t('Slajd {number}',{number:s.live.slide||1})}${s.live.total ? ' / '+s.live.total : ''}`; }
   const error = s.lastError || s.pptError;
   $('error').hidden = !error; $('error').querySelector('span').textContent = error;
+  $('paused').hidden = !s.live?.behind;
   $('folder-status').hidden = !s.current.folder;
   if (s.current.folder) { $('folder-status').replaceChildren(); const text=document.createElement('span');text.textContent=`${t('Folder: {path}',{path:s.current.folder})}${s.current.locked?' · '+t('dodavanje pauzirano dok je raspored zaključan'):''}`; const button=document.createElement('button');button.textContent=t('Isključi');button.onclick=()=>command('unwatch');$('folder-status').append(text,button); }
   const monitors=s.displays.map((d,i)=>`<div class="monitor-row"><span class="monitor-number">${i+1}</span><div><strong>${escape(d.label)}</strong><small>${d.width} × ${d.height}${d.internal?' · Laptop':''}${d.id===s.routing.controlId?' · StageDeck':''}</small></div><select data-monitor="${d.id}" aria-label="${t('Uloga ekrana {number}',{number:i+1})}" ${s.live||s.busy?'disabled':''}><option value="none" ${s.routing.roles[d.id]==='none'?'selected':''}>${t('Samo kontrole')}</option><option value="notes" ${s.routing.roles[d.id]==='notes'?'selected':''}>${t('Notes')}</option><option value="slides" ${s.routing.roles[d.id]==='slides'?'selected':''}>${t('Slajdovi')}</option></select></div>`).join('');
@@ -111,7 +112,7 @@ $('key-form').onsubmit=async event=>{event.preventDefault();const result=await c
 $('go').onclick=async()=>{if(!selected||$('go').disabled)return;goPending=true;$('go').disabled=true;try{await command('play',{...selected});}finally{goPending=false;render(await window.stage.getState());}};
 $('clear-cue').onclick=()=>{selected=null;render(state);};
 $('stop').onclick = () => command('stop'); $('next').onclick = () => command('next'); $('previous').onclick = () => command('previous');
-$('dismiss-error').onclick = () => command('dismiss-error');
+$('resume-show').onclick=()=>command('resume-show');$('dismiss-error').onclick = () => command('dismiss-error');
 $('new-event').onclick = () => openName(t('Novi događaj'),'',name => command('event-new',{name}));
 $('rename-event').onclick = () => openName(t('Naziv događaja'),state.current.name,name => command('event-rename',{name}));
 $('delete-event').onclick = () => { const s = state.current; $('delete-text').textContent = t('Obrisati „{name}“? Briše se raspored ({count}/32), fajlovi na disku ostaju netaknuti.', {name: s.name, count: s.slots.filter(Boolean).length}); $('delete-dialog').dataset.event = s.id; $('delete-dialog').showModal(); };
@@ -165,10 +166,10 @@ document.addEventListener('drop',async e=>{
   const paths=[...e.dataTransfer.files].map(f=>window.stage.filePath(f));if(paths.length)await command('import',{paths,index});
 });
 document.addEventListener('keydown',e=>{
-  if(document.querySelector('dialog[open]')||['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return;
-  // Clickers send page keys; in Pro mode a PDF has no window of its own to catch them.
+  // Clickers send page keys; they work even while the operator is typing a message.
   if(state.pro?.enabled&&state.live&&['PageDown','PageUp'].includes(e.key)){e.preventDefault();command(e.key==='PageDown'?'next':'previous');return;}
-  if(e.key==='ArrowRight'){e.preventDefault();command('next');}if(e.key==='ArrowLeft'){e.preventDefault();command('previous');}if(e.key==='Escape'){if(state.live)command('stop');else if(selected){selected=null;render(state);}}
+  if(document.querySelector('dialog[open]')||['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return;
+  if(e.key==='ArrowRight'){e.preventDefault();command('next');}if(e.key==='ArrowLeft'){e.preventDefault();command('previous');}if(e.key==='Escape'){if(state.live&&state.pro?.enabled)toast(t('Esc ne prekida šou u Pro modu. Koristi dugme Zatvori.'));else if(state.live)command('stop');else if(selected){selected=null;render(state);}}
 });
 const pdfPreviewAttempts = new Map();
 let pdfWorker;

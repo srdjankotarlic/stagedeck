@@ -58,8 +58,10 @@ const root = path.join(__dirname, '..'), out = path.join(root, '.test-output'), 
     // The operator overrides everything.
     await page.locator('#pro-lock').click(); await wait(s => s.pro.locked); await expect(tablet.locator('#next-slide')).toBeHidden();
     await page.evaluate(() => window.stage.command('next')); await wait(s => s.live.slide === 3); await page.locator('#pro-lock').click();
-    await page.locator('#pro-blackout').click(); await expect.poll(() => output.evaluate(() => document.body.dataset.screen)).toBe('standby'); await expect(tablet.locator('#stage')).toBeVisible();
-    await page.locator('#pro-blackout').click(); await expect.poll(() => picture('#full')(output)).not.toBe('');
+    await page.locator('#pro-blackout').click(); const fade = () => output.evaluate(() => Number(getComputedStyle(document.getElementById('fade')).opacity)); await expect.poll(fade).toBe(1); assert.equal(await tablet.evaluate(() => getComputedStyle(document.getElementById('fade')).opacity), '0', 'the speaker still sees the stage');
+    await page.locator('#pro-blackout').click(); await expect.poll(fade).toBe(0);
+    await page.locator('#event-name').click(); await page.keyboard.press('Escape'); await page.waitForTimeout(200); assert.ok((await state()).live, 'Esc cannot end a Pro show');
+    await page.locator('#pro-message-text').focus(); await page.keyboard.press('PageUp'); await wait(s => s.live.slide === 2); await page.keyboard.press('PageDown'); await wait(s => s.live.slide === 3);
     await page.locator('#pro-message-text').fill('Još 5 minuta'); await page.locator('#pro-message-text').press('Enter'); await expect(tablet.locator('#message')).toHaveText('Još 5 minuta'); await page.locator('#pro-message-clear').click(); await expect(tablet.locator('#message')).toBeHidden();
     // Another speaker asks while one is live; the operator switches.
     await tablet.locator('#people').tap(); await tablet.locator('.tile').nth(1).tap(); await tablet.locator('[data-start]').tap(); await wait(s => s.pro.request && s.live.id === pdfSlot.id);

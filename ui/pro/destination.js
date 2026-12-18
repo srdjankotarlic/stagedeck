@@ -9,20 +9,37 @@ const s = (key, values = {}) => (model?.strings[key] || key).replace(/\{(\w+)\}/
 const make = (tag, className, text) => { const node = document.createElement(tag); if (className) node.className = className; if (text !== undefined) node.textContent = text; return node; };
 const act = (type, extra = {}) => send({ type, ...extra });
 
-// ---- Pictures: only the newest one is decoded and drawn ----
+// ---- Pictures: one for every screen refresh ----
+// They arrive a little unevenly. Up to two wait for their turn, so video keeps
+// its rhythm; older ones are dropped, so slides are never late.
+const ready = {};
+function nextPicture(role) {
+  const line = ready[role]; line.timer = clearTimeout(line.timer);
+  if (line.frame) cancelAnimationFrame(line.frame); line.frame = 0;
+  const bitmap = line.shift(); if (!bitmap) return;
+  images[role]?.close(); images[role] = bitmap; draw();
+  if (line.length) schedule(role);
+}
+function schedule(role) {
+  const line = ready[role]; if (line.frame) return;
+  line.frame = requestAnimationFrame(() => { line.frame = 0; nextPicture(role); });
+  line.timer = setTimeout(() => nextPicture(role), 120); // a hidden window has no refresh
+}
 async function frame(role, data) {
-  if (decoding[role]) { queued[role] = data; return; }
+  if (decoding[role]) { (queued[role] ||= []).push(data); if (queued[role].length > 2) queued[role].shift(); return; }
   decoding[role] = true;
   try {
     const bitmap = await createImageBitmap(new Blob([data], { type: 'image/jpeg' }));
-    images[role]?.close(); images[role] = bitmap; draw();
+    const line = ready[role] ||= []; line.push(bitmap); if (line.length > 2) line.shift().close(); schedule(role);
   } catch { /* The next picture replaces a damaged one. */ }
   decoding[role] = false;
-  if (queued[role]) { const next = queued[role]; delete queued[role]; frame(role, next); }
+  if (queued[role]?.length) frame(role, queued[role].shift());
 }
 function paint(canvas, image) {
   if (!image) { canvas.width = 16; canvas.height = 9; return; }
   if (canvas.width !== image.width || canvas.height !== image.height) { canvas.width = image.width; canvas.height = image.height; }
+  // A pixel of rounding must not leave a black line beside the slide.
+  if (canvas.id === 'full') canvas.style.objectFit = Math.abs(image.width / image.height / (innerWidth / innerHeight) - 1) < .005 ? 'fill' : '';
   canvas.getContext('2d').drawImage(image, 0, 0);
 }
 function view() { return model.content === 'stage' ? model.stage.view : model.content; }
@@ -70,6 +87,8 @@ function render(next) {
   if (sheet?.type === 'choose' && (stage?.locked || !stage?.speakers.some(x => x.id === sheet.id && x.ready) || stage.speakerId === sheet.id || stage.loadingId === sheet.id)) sheet = null;
   if (sheet?.type === 'finish' && !stage?.canFinish) sheet = null;
   applyTheme();
+  document.body.classList.toggle('dark', !!model.dark); requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.add('started')));
+  if (stage && !stage.speakerId) { zoom = 1; $('notes').style.setProperty('--zoom', 1); }
   const screen = screenFor();
   document.body.dataset.screen = screen;
   $('stage').hidden = !['view', 'people'].includes(screen); $('output').hidden = screen !== 'output'; $('standby').hidden = screen !== 'standby';

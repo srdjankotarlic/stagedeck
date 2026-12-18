@@ -33,3 +33,4 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}button
 /* A mouse shows what it points at; touch screens have no hover. */
 @media(hover:hover){.tile:not(:disabled):hover{transform:translateY(-.5vmin) scale(1.015);box-shadow:0 0 0 max(3px,.45vmin) var(--accent),0 2vmin 6vmin #0006}.tile.live:hover{box-shadow:0 0 0 max(4px,.6vmin) #ef4058}.choice:hover{border-color:var(--accent)}#bar button:hover,.actions button:hover{filter:brightness(1.15)}}
 #view.pages #pictures{flex-direction:row;align-items:center}#view.pages .picture{flex:2;height:100%}#view.pages #next-picture{flex:1;justify-content:center;height:auto}@media(orientation:portrait){#view.pages #pictures{flex-direction:column}#view.pages #next-picture{display:flex;flex:1}}
+#fade{position:fixed;inset:0;z-index:4;background:#000;opacity:0;pointer-events:none}body.started #fade{transition:opacity .45s ease-in-out}body.dark #fade{opacity:1}

@@ -10,7 +10,7 @@ on run argv
         set s to size of w
         set n to count of buttons of w
         set windowRole to "editor"
-        if n is 0 then
+        if n is 0 or (windowTitle as text) contains "Slide Show" then
           set windowRole to "slides"
         else if (windowTitle as text) contains "Presenter View" or n ≥ 4 then
           set windowRole to "notes"

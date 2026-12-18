@@ -36,16 +36,42 @@ on run argv
         delay 0.1
       end repeat
       if settingsWindow is missing value then error "PowerPoint nije otvorio podešavanje projekcije. Ponovi GO." number -1700
-      click pop up button 1 of settingsWindow
-      delay 0.2
-      if monitorIndex is 1 then
-        click menu item "Primary Monitor" of menu 1 of pop up button 1 of settingsWindow
-      else
-        click menu item ("Monitor " & monitorIndex) of menu 1 of pop up button 1 of settingsWindow
-      end if
-      delay 0.25
-      click button "OK" of settingsWindow
-      delay 0.25
+      -- A click in another window while this runs closes the menu, so it is opened
+      -- again; and the dialog never stays behind, where it would block every start.
+      try
+        set chosen to false
+        repeat 8 times
+          set frontmost to true
+          if not (exists menu 1 of pop up button 1 of settingsWindow) then click pop up button 1 of settingsWindow
+          repeat 20 times
+            if exists menu 1 of pop up button 1 of settingsWindow then exit repeat
+            delay 0.05
+          end repeat
+          try
+            if monitorIndex is 1 then
+              click menu item "Primary Monitor" of menu 1 of pop up button 1 of settingsWindow
+            else
+              click menu item ("Monitor " & monitorIndex) of menu 1 of pop up button 1 of settingsWindow
+            end if
+            set chosen to true
+            exit repeat
+          on error number errorNumber
+            if errorNumber is not -1719 and errorNumber is not -1728 then error number errorNumber
+            delay 0.15
+          end try
+        end repeat
+        if not chosen then error "PowerPoint nije otvorio podešavanje projekcije. Ponovi GO." number -1700
+        delay 0.25
+        click button "OK" of settingsWindow
+        delay 0.25
+      on error errorText number errorNumber
+        try
+          key code 53
+          delay 0.1
+          if exists settingsWindow then click button "Cancel" of settingsWindow
+        end try
+        error errorText number errorNumber
+      end try
     end tell
   end tell
   if (count of argv) > 4 and (item 5 of argv) is "true" then
