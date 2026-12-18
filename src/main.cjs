@@ -18,6 +18,7 @@ const { rolePlan,validateRoles } = require('./role-plan.cjs');
 const { placeSource } = require('./source-placement.cjs');
 const { MirrorOutputs } = require('./mirror-outputs.cjs');
 const { OutputCovers, removeWindow } = require('./output-covers.cjs');
+const { ProMode } = require('./pro/engine.cjs');
 const { officeWindows, watchOffice, officeGone } = require('./office-windows.cjs');
 // How long a replaced output stays behind a newly shown one, so the new one is
 // surely on screen before the old one is removed.
@@ -34,10 +35,17 @@ const { languageOf, text, localMessage, localResult, outputLabels } = require('.
 const language = () => languageOf(library.language);
 const t = (key, values) => text(language(), key, values);
 const presentMessage = value => localMessage(language(), value);
-app.setName('StageDeck');
-app.setPath('userData', process.env.STAGEDECK_TEST_DATA || path.join(app.getPath('appData'), 'StageDeck'));
+// A preview build keeps its own library, ports and name, so it can run beside
+// the released StageDeck without touching it.
+const preview = require('../package.json').stagedeckPreview === true;
+const appName = preview ? 'StageDeck Pro Preview' : 'StageDeck';
+app.setName(appName);
+app.setPath('userData', process.env.STAGEDECK_TEST_DATA || path.join(app.getPath('appData'), appName));
 if (!app.requestSingleInstanceLock()) app.quit();
-let mainWindow, library, libraryFile, server, wss, watching = false, mirrors, covers;
+let mainWindow, library, libraryFile, server, wss, watching = false, mirrors, covers, pro;
+// Pro mode replaces where a show goes; everything else runs the same way.
+const proOn = () => !!pro?.enabled;
+const outputs = () => proOn() ? pro : mirrors;
 const pdfWindows = new Set();
 const pendingPdfFrames = new Map();
 const identificationWindows=new Set();
@@ -46,11 +54,11 @@ const identificationWindows=new Set();
 let queuedDirection=null,outputVisible=false;
 let live = null, busy = false, polling = false, loading = null, lastError = '', pptError = '', lastWatch = 0;
 const errors = new Map(), ppt = new PowerPoint(), devices = new Map();
-let keyImages = [];
+let keyImages = [], moveTimer;
 let managedPresentation = null, projectionPlan = null, screenChangePending=false;
 // PowerPoint's windows from before the current show began: the user's own documents.
 let officeBefore = new Set();
-const bridgePort = Number(process.env.STAGEDECK_TEST_PORT || 49361);
+const bridgePort = Number(process.env.STAGEDECK_TEST_PORT || (preview ? 49365 : 49361));
 // Optional timing log for transition measurements; off unless STAGEDECK_TRACE names a file.
 const trace = process.env.STAGEDECK_TRACE ? (name, detail = '') => { try { fs.appendFileSync(process.env.STAGEDECK_TRACE, `${Date.now()} ${name} ${detail}\n`); } catch {} } : () => {};
 const event = () => library.events.find(e => e.id === library.currentEvent) || library.events[0];
@@ -61,7 +69,7 @@ const findSlot = id => allSlots().find(s => s.id === id);
 function appControlId() {
   return mainWindow&&!mainWindow.isDestroyed()?screen.getDisplayMatching(mainWindow.getBounds()).id:screen.getPrimaryDisplay().id;
 }
-function outputPlan(){return rolePlan(screen.getAllDisplays(),appControlId(),projectionPlan?.assignments?{...library,displayRoles:projectionPlan.assignments,displayLabels:projectionPlan.labels}:library);}
+function outputPlan(){if(proOn())return {...pro.activePlan(),missing:[]};return rolePlan(screen.getAllDisplays(),appControlId(),projectionPlan?.assignments?{...library,displayRoles:projectionPlan.assignments,displayLabels:projectionPlan.labels}:library);}
 function displayPlan() {
   const plan=outputPlan(),displays=screen.getAllDisplays();
   const notes=displays.find(d=>d.id===projectionPlan?.notesId)||plan.notesRoot;
@@ -86,7 +94,7 @@ function routingOptions() {
   return {
     control, audience, audienceIndex: plan.audienceIndex, separate: plan.separate,
     showPresenter: roles.notes.length > 0, hideSlides: roles.slides.length === 0,
-    nativeOutput: process.platform === 'win32' && roles.slides.length === 1 && roles.notes.length <= 1
+    nativeOutput: !proOn() && process.platform === 'win32' && roles.slides.length === 1 && roles.notes.length <= 1
   };
 }
 const displayRecovery = () => path.join(app.getPath('userData'), 'displays-recovery.json');
@@ -97,6 +105,7 @@ async function macDisplays(operation, controlId) {
   return JSON.parse(stdout);
 }
 async function prepareProjection(){
+ if(proOn())await pro.prepare('pptx');
  const roles=outputPlan();
  if(roles.missing.length)throw Error('Dodeljeni ekran nije priključen. Proveri Ekrane pre pokretanja; prikaz neće biti preusmeren na drugi monitor.');
  if(!roles.hasOutput)throw Error('U Ekranima izaberi bar jedan Notes ili Slajdovi izlaz.');
@@ -140,6 +149,7 @@ function coverClosingOffice(watch,displays,file){
 async function restoreProjection(){
  if(process.platform==='darwin'&&fs.existsSync(displayRecovery()))await macDisplays('restore');
  projectionPlan=null;
+ if(proOn())await pro.release();
 }
 function state() {
   return {
@@ -155,9 +165,12 @@ function state() {
     bridge: { connected: devices.size > 0, port: bridgePort }
   };
 }
+// Device links and speaker data go only to StageDeck's own window.
+const operatorState = (snapshot = state()) => ({ ...snapshot, pro: pro?.state() || { enabled: false } });
 function publish() {
+  pro?.update();
   const snapshot = state();
-  if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('state', snapshot);
+  if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('state', operatorState(snapshot));
   if (wss) for (const client of wss.clients) if (client.readyState === WebSocket.OPEN) client.send(JSON.stringify({ type: 'state', state: snapshot }));
 }
 function fail(error, slot) {
@@ -167,11 +180,13 @@ function fail(error, slot) {
   return { ok: false, error: lastError };
 }
 function createMainWindow() {
-  mainWindow = new BrowserWindow({ width: 1430, height: 940, minWidth: 1060, minHeight: 760, title: 'StageDeck', backgroundColor: library.theme === 'dark' ? '#171b23' : '#f4f5f7', titleBarStyle: 'hiddenInset', trafficLightPosition: { x: 20, y: 19 }, show: false, icon: path.join(__dirname, '../assets/icon.png'), webPreferences: { preload: path.join(__dirname, 'preload.cjs'), contextIsolation: true, nodeIntegration: false, sandbox: true } });
-  mainWindow.on('move', () => publish());
+  mainWindow = new BrowserWindow({ width: 1430, height: 940, minWidth: 1060, minHeight: 760, title: appName, backgroundColor: library.theme === 'dark' ? '#171b23' : '#f4f5f7', titleBarStyle: 'hiddenInset', trafficLightPosition: { x: 20, y: 19 }, show: false, icon: path.join(__dirname, '../assets/icon.png'), webPreferences: { preload: path.join(__dirname, 'preload.cjs'), contextIsolation: true, nodeIntegration: false, sandbox: true } });
+  mainWindow.on('move', () => { publish(); if (proOn()) { clearTimeout(moveTimer); moveTimer = setTimeout(() => pro.sync(), 300); } });
   mainWindow.loadFile(path.join(__dirname, '../ui/index.html'));
   mainWindow.once('ready-to-show', () => mainWindow.show());
   mainWindow.on('close', e => { if (live && !app.isQuitting) { e.preventDefault(); mainWindow.hide(); } });
+  // Pro outputs must not keep running without the operator's window.
+  mainWindow.on('closed', () => { if (process.platform !== 'darwin' && proOn() && !app.isQuitting) app.quit(); });
   mainWindow.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   mainWindow.webContents.on('will-navigate', (e, url) => { if (!url.startsWith('file:')) e.preventDefault(); });
 }
@@ -223,6 +238,8 @@ function detachPdfOutputs() {
 }
 // Monitors that carry a live output, or PowerPoint's own windows, for this kind of show.
 function outputDisplays(kind) {
+  // Pro outputs stay open in front of PowerPoint, so no cover is needed.
+  if (proOn()) return [];
   const plan = outputPlan();
   return kind === 'pdf' ? plan.slides : [...plan.notes, ...plan.slides];
 }
@@ -245,6 +262,11 @@ async function openPdfOutput(display, slot) {
     win.setAlwaysOnTop(true, 'screen-saver');
   }
   win.stageDisplayId = display.id;
+  return loadPdfWindow(win, slot, path.join(__dirname, '../ui/pdf.html'));
+}
+// Pro mode draws a PDF once, out of sight, and sends the picture to every destination.
+function openProPdf(slot) { pro.beginPdf(); return loadPdfWindow(pro.hiddenWindow(), slot, path.join(__dirname, '../ui/pro/pdf-source.html')); }
+async function loadPdfWindow(win, slot, page) {
   pdfWindows.add(win);
   const sender = win.webContents;
   const ready = new Promise((resolve, reject) => {
@@ -259,7 +281,7 @@ async function openPdfOutput(display, slot) {
   });
   try {
     const [, firstPage] = await Promise.all([
-      win.loadFile(path.join(__dirname, '../ui/pdf.html'), {query: {id: slot.id, language: language(), ...(process.platform === 'win32' ? {platform: 'win32'} : {})}}),
+      win.loadFile(page, {query: {id: slot.id, language: language(), ...(process.platform === 'win32' ? {platform: 'win32'} : {})}}),
       ready
     ]);
     return firstPage;
@@ -276,11 +298,11 @@ async function stopLive({switching=false,nextKind=''}={}) {
   const current=live||(managedPresentation?{kind:'pptx',path:managedPresentation}:null);
   trace('stop:begin',current?.kind||'');
   if(current?.kind==='pdf'){
-    if(switching)covers.hold(detachPdfOutputs());else await closePdfOutputs();
+    if(switching&&!proOn())covers.hold(detachPdfOutputs());else await closePdfOutputs();
   }else if(current){
     const displays=outputDisplays('pptx');
     if(switching){
-      covers.hold(mirrors?.freeze()||[]);
+      covers.hold(outputs()?.freeze()||[]);
       // PowerPoint draws a native Windows output itself: keep a still of it.
       if(projectionPlan?.nativeOutputs?.length){
         const showing=displays.filter(d=>!covers.covered(d.id));
@@ -289,7 +311,7 @@ async function stopLive({switching=false,nextKind=''}={}) {
     }
     await covers.cover(displays);
     trace('stop:covered');
-    await mirrors?.stop();
+    await outputs()?.stop();
     const watch=watchOffice();
     // Office stays open only when the next deck opens in it right away.
     try{await ppt.execute('stop',current.path,'',{keepOffice:switching&&nextKind!=='pdf'});}catch(error){watch?.stop();throw error;}
@@ -299,7 +321,7 @@ async function stopLive({switching=false,nextKind=''}={}) {
   await closePdfOutputs();
   trace('stop:office-closed');
   managedPresentation=null;
-  await restoreProjection();
+  if(switching&&proOn())projectionPlan=null;else await restoreProjection();
   live=null;
   if(!switching)await covers?.end();
   trace('stop:done');
@@ -327,7 +349,7 @@ async function watchShow() {
       if (result.last) delay = WINDOWS_WATCH_LAST_MS;
     } catch { /* The status check reports PowerPoint errors. */ }
     finally { watchingShow = false; }
-    if (ended) { trace('show:ended-outside'); mirrors?.showEnded(); await pollPpt(); }
+    if (ended) { trace('show:ended-outside'); outputs()?.showEnded(); await pollPpt(); }
   }
   setTimeout(watchShow, delay).unref();
 }
@@ -365,7 +387,7 @@ async function pollPpt() {
       live = { id: slot.id, path: slot.path, kind: slot.kind, name: slot.name, slide: match.slide, total: match.total, state: match.state };
     } else {
       if(managedPresentation){
-        const displays=outputDisplays('pptx');await covers.cover(displays);await mirrors?.stop();
+        const displays=outputDisplays('pptx');await covers.cover(displays);await outputs()?.stop();
         const watch=watchOffice();
         try{await ppt.execute('close',managedPresentation);}catch(error){watch?.stop();throw error;}
         officeRevealed();
@@ -394,9 +416,10 @@ async function toggle(index) {
     await stopLive({switching:!!(live||managedPresentation),nextKind:slot.kind});
     previousClosed = true;
     if (slot.kind === 'pdf') {
+      if(proOn())await pro.prepare('pdf');
       const plan=outputPlan();
       if(plan.missing.length)throw Error('Dodeljeni ekran nije priključen. Proveri Ekrane.');
-      if(!plan.slides.length)throw Error('Za PDF izaberi bar jedan Slajdovi ekran.');
+      if(!plan.slides.length&&!proOn())throw Error('Za PDF izaberi bar jedan Slajdovi ekran.');
       projectionPlan={labels:Object.fromEntries(screen.getAllDisplays().map(d=>[d.id,d.label])),assignments:{...plan.assignments},appControlId:plan.control.id};
       // Windows: the worker that brings the PDF forward starts while it loads.
       if (process.platform === 'win32') ppt.warmup();
@@ -409,15 +432,15 @@ async function toggle(index) {
       const covering = process.platform === 'win32'
         ? covers.cover(plan.slides, {images: remembered.then(found => new Map([...covers.idle, ...found])), pictureOnly: true})
         : Promise.resolve();
-      const [[firstPage], pictures] = await Promise.all([Promise.all(plan.slides.map(display => openPdfOutput(display, slot))), remembered, covering]);
+      const [[firstPage], pictures] = await Promise.all([proOn()?openProPdf(slot).then(first=>[first]):Promise.all(plan.slides.map(display => openPdfOutput(display, slot))), remembered, covering]);
       for (const [id, image] of pictures) covers.idle.set(id, image);
       if (screenChangePending) throw Error('Ekran je odvojen tokom pokretanja. Proveri raspored pa ponovi.');
       live = {id: slot.id, path: slot.path, name: slot.name, kind: 'pdf', ...firstPage};
-      for (const win of pdfWindows) { win.show(); win.moveTop(); }
+      if (!proOn()) for (const win of pdfWindows) { win.show(); win.moveTop(); }
       // Windows opens a background app's windows behind the active window, as
       // with PowerPoint's: bring them forward and activate the first, so the
       // audience sees it and a clicker's keys reach it.
-      if (process.platform === 'win32' && pdfWindows.size) {
+      if (process.platform === 'win32' && pdfWindows.size && !proOn()) {
         const handles = [...pdfWindows].reverse().map(win => Number(win.getNativeWindowHandle().readBigUInt64LE()));
         try { trace('pdf:front', String((await ppt.execute('front', '', '', {handles})).active)); }
         catch (error) { trace('pdf:front-failed', error.message); }
@@ -443,7 +466,8 @@ async function toggle(index) {
           throw Error('PowerPoint nije potvrdio izlaz za slajdove.');
         }
       } else {
-        await mirrors.start(slot.path,{...outputPlan(),mirrorAll:true,language:language()},started.handles||{});
+        if(proOn())await pro.start(slot.path,started.handles||{});
+        else await mirrors.start(slot.path,{...outputPlan(),mirrorAll:true,language:language()},started.handles||{});
         // The new output is in front of every monitor: drop the frozen frames now.
         covers.release(SETTLE_MS);outputVisible=true;
         trace('ppt:mirrors-shown');
@@ -469,7 +493,7 @@ async function toggle(index) {
     // Show the desktop picture in front while a failed PowerPoint start is cleaned up.
     const displays = outputDisplays('pptx');
     if (powerpointStarted) await covers.cover(displays).catch(()=>{});
-    await mirrors?.stop();
+    await outputs()?.stop();
     await closePdfOutputs();
     live = null;
     if (powerpointStarted) {
@@ -495,7 +519,7 @@ async function navigate(direction) {
     if(live.kind==='pdf')for(const win of pdfWindows)win.webContents.send('pdf:command',direction);
     else await ppt.execute(direction, live.path);
     return { ok: true };
-  } finally { busy = false; }
+  } finally { busy = false; if (proOn() && live?.kind === 'pptx') setImmediate(pollPpt); }
 }
 function assertEditable() {
   if (busy) throw Error('Sačekaj završetak komande.');
@@ -581,20 +605,20 @@ async function command(name, payload = {}) {
         if (result.canceled) return { ok: true };
         if (event().slots.some((s,i) => i !== index && s && samePath(s.path, result.filePaths[0]))) throw Error('Ta prezentacija je već na drugom tasteru. Prevuci postojeći taster na željeno mesto.');
         event().slots[index] = null;
-        try { return await addFiles(result.filePaths, index); } catch (e) { event().slots[index] = old; persist(); throw e; }
+        try { const added = await addFiles(result.filePaths, index); if (event().slots[index]) { pro.relink(old.id, event().slots[index].id); persist(); } return added; } catch (e) { event().slots[index] = old; persist(); throw e; }
       }
       case 'reveal': { const slot = event().slots[payload.index]; if (slot) shell.showItemInFolder(slot.path); break; }
       case 'event-new': {
         if (live || busy) throw Error('Prvo zatvori aktivnu prezentaciju.');
-        const item = makeEvent(String(payload.name || t('Novi događaj')).trim().slice(0,100)); library.events.push(item); library.currentEvent = item.id; persist(); break;
+        const item = makeEvent(String(payload.name || t('Novi događaj')).trim().slice(0,100)); library.events.push(item); library.currentEvent = item.id; pro.eventChanged(); persist(); break;
       }
       case 'event-switch': {
         if (live || busy) throw Error('Prvo zatvori aktivnu prezentaciju.');
-        if (library.events.some(e => e.id === payload.id)) library.currentEvent = payload.id; persist(); break;
+        if (library.events.some(e => e.id === payload.id)) library.currentEvent = payload.id; pro.eventChanged(); persist(); break;
       }
       case 'event-delete': {
         if (live || busy) throw Error('Prvo zatvori aktivnu prezentaciju.');
-        deleteEvent(library, payload.id || library.currentEvent, t('Moj događaj')); persist(); break;
+        deleteEvent(library, payload.id || library.currentEvent, t('Moj događaj')); pro.eventChanged(); pro.cleanAssets(); persist(); break;
       }
       case 'event-rename': if (typeof payload.name === 'string' && payload.name.trim()) { event().name = payload.name.trim().slice(0,100); persist(); } break;
       case 'language':
@@ -618,7 +642,7 @@ async function command(name, payload = {}) {
         const pluginDirectory=process.platform==='win32'?path.join(app.getPath('appData'),'Elgato/StreamDeck/Plugins/com.stagedeck.presentations.sdPlugin'):path.join(app.getPath('appData'),'com.elgato.StreamDeck/Plugins/com.stagedeck.presentations.sdPlugin');
         let plugin={installed:false};
         try{const manifest=JSON.parse(fs.readFileSync(path.join(pluginDirectory,'manifest.json'),'utf8'));const entry=process.platform==='win32'?(manifest.CodePathWin||manifest.CodePath):(manifest.CodePathMac||manifest.CodePath);plugin={installed:true,version:manifest.Version,entry,entryExists:fs.existsSync(path.join(pluginDirectory,entry))};}catch{}
-        const report={version:app.getVersion(),platform:process.platform,os:os.release(),electron:process.versions.electron,error:lastError,powerPointError:pptError,powerPoint:ppt.diagnostics(),plugin,streamDeckConnected:devices.size>0,roles:outputPlan().assignments,displays:screen.getAllDisplays().map(d=>({id:d.id,label:d.label,bounds:d.bounds,scaleFactor:d.scaleFactor})),outputs:mirrors?.snapshot()||[], nativeOutputs:projectionPlan?.nativeOutputs||[]};
+        const report={version:app.getVersion(),platform:process.platform,os:os.release(),electron:process.versions.electron,error:lastError,powerPointError:pptError,powerPoint:ppt.diagnostics(),plugin,streamDeckConnected:devices.size>0,roles:outputPlan().assignments,displays:screen.getAllDisplays().map(d=>({id:d.id,label:d.label,bounds:d.bounds,scaleFactor:d.scaleFactor})),outputs:mirrors?.snapshot()||[], pro:proOn()?pro.settings.destinations.map(d=>({kind:d.kind,content:d.content,connected:pro.sinks.has(d.id)})):null, nativeOutputs:projectionPlan?.nativeOutputs||[]};
         if (name === 'verification-diagnostics') return {ok:true, report};
         clipboard.writeText(JSON.stringify(report,null,2));
         return {ok:true,message:'Detalji su kopirani.'};
@@ -636,7 +660,7 @@ async function command(name, payload = {}) {
         const message = await shell.openPath(fs.existsSync(profile) ? profile : packaged);
         if (message) throw Error(message); return { ok: true };
       }
-      default: throw Error('Nepoznata komanda.');
+      default: if (String(name).startsWith('pro-')) return await pro.command(name, payload); throw Error('Nepoznata komanda.');
     }
     publish(); return { ok: true };
   } catch (error) { return fail(error); }
@@ -660,7 +684,7 @@ async function installPlugin() {
   return { ok: true, message: 'Potvrdi instalaciju u Elgato aplikaciji, pa uvezi XL profil.' };
 }
 async function createDesktopShortcut() {
-  if (!app.isPackaged) return { ok: false, message: 'Prečica je dostupna u instaliranoj aplikaciji.' };
+  if (!app.isPackaged || preview) return { ok: false, message: 'Prečica je dostupna u instaliranoj aplikaciji.' };
   const desktop = app.getPath('desktop');
   if (process.platform === 'win32') {
     const ok = shell.writeShortcutLink(path.join(desktop, 'StageDeck.lnk'), 'create', { target: process.execPath, cwd: path.dirname(process.execPath), description: 'StageDeck', icon: path.join(resources(), 'app.asar.unpacked/assets/icon.ico'), iconIndex: 0 });
@@ -731,7 +755,7 @@ function refreshMenu() {
 app.whenReady().then(async () => {
   libraryFile = path.join(app.getPath('userData'), 'library.json');
   library = loadLibrary(libraryFile); library.theme ||= 'dark'; nativeTheme.themeSource = library.theme; persist();
-  ipcMain.handle('state', () => state());
+  ipcMain.handle('state', () => operatorState());
   ipcMain.handle('command', async (_, name, payload) => localResult(language(), await command(name,payload)));
   ipcMain.handle('pdf:read', async (_, id) => { const slot = findSlot(id); if (!slot || slot.kind !== 'pdf') throw Error(presentMessage('PDF nije pronađen.')); return fs.promises.readFile(slot.path); });
   ipcMain.handle('pdf:thumbnail', (_, id, modified, data, total) => {
@@ -766,27 +790,37 @@ app.whenReady().then(async () => {
   mirrors=new MirrorOutputs(async error=>{if(await captureEndedOutside(error))return;lastError=error.message;if(!busy){busy=true;try{await stopLive();}catch(e){lastError+=' '+e.message;}finally{busy=false;publish();}}else publish();});
   mirrors.trace=trace;
   ipcMain.on('output:stop',event=>{if(mirrors.outputs.has(event.sender.id))command('stop');});
+  pro=new ProMode({
+    userData: app.getPath('userData'), pdfWindows, library: () => library, event, persist, publish, command, warn: error => { lastError = error.message; publish(); },
+    slots: () => event().slots.map(s => s && { ...s, missing: !fs.existsSync(s.path) }), show: () => ({ live, loading, busy }), roles: () => rolePlan(screen.getAllDisplays(), appControlId(), library).assignments,
+    controlId: () => projectionPlan?.appControlId || appControlId(), language, translate: t, present: presentMessage, showControls: () => showControls(),
+    sendMain: (...message) => { if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send(...message); }, captureFailed: error => mirrors.onFailure(error),
+    // A waiting speaker must be noticed even when another app is in front.
+    attention: () => { if (process.platform === 'darwin') app.dock?.bounce('informational'); else mainWindow?.flashFrame(true); },
+    simulated: !app.isPackaged && process.env.STAGEDECK_FAKE_POWERPOINT === '1',
+    port: Number(process.env.STAGEDECK_TEST_PRO_PORT || (preview ? 49420 : 49400)), bind: process.env.STAGEDECK_TEST_PRO_PORT ? '127.0.0.1' : '0.0.0.0', address: process.env.STAGEDECK_TEST_PRO_PORT ? '127.0.0.1' : ''
+  });
   const showControls=()=>{if(mainWindow&&!mainWindow.isDestroyed()){if(live)mainWindow.setAlwaysOnTop(true,'screen-saver',1);mainWindow.show();mainWindow.focus();}};
   ipcMain.on('output:controls',event=>{if(mirrors.outputs.has(event.sender.id))showControls();});
   globalShortcut.register('CommandOrControl+Shift+Space',showControls);
-  createMainWindow(); await bridge();
+  createMainWindow(); await bridge(); pro.sync();
   // Prepare the Windows transport without opening PowerPoint or a document.
   ppt.warmup();
   if (process.platform === 'win32') {
     if (fs.existsSync(concealedOffice())) ppt.execute('reveal').then(result => { trace('office:revealed', String(result.revealed)); officeRevealed(); }, () => {});
     watchShow();
   }
-  if (app.isPackaged && process.platform==='darwin' && !library.desktopShortcutCreated) {
+  if (app.isPackaged && !preview && process.platform==='darwin' && !library.desktopShortcutCreated) {
     try { await createDesktopShortcut(); library.desktopShortcutCreated=true; persist(); } catch(error) { fail(error); }
   }
   setInterval(() => { pollPpt(); watchTick(); }, 1500).unref();
-  screen.on('display-added',publish);
-  screen.on('display-removed',()=>{if(busy)screenChangePending=true;if(live&&!busy){lastError='Ekran je odvojen. Prikaz je zaustavljen; proveri raspored pre ponovnog pokretanja.';command('stop');}else publish();});
-  screen.on('display-metrics-changed',publish);
+  screen.on('display-added',()=>{publish();pro.sync();});
+  screen.on('display-removed',(_,removed)=>{if(proOn()&&!pro.hosts(removed.id)){publish();pro.sync();return;}if(busy)screenChangePending=true;if(live&&!busy){lastError='Ekran je odvojen. Prikaz je zaustavljen; proveri raspored pre ponovnog pokretanja.';command('stop');}else publish();});
+  screen.on('display-metrics-changed',()=>{publish();pro.sync();});
 });
 app.on('second-instance', () => { mainWindow?.show(); mainWindow?.focus(); });
 app.on('activate', () => { if (!mainWindow || mainWindow.isDestroyed()) createMainWindow(); else mainWindow.show(); });
 app.on('before-quit', e => {
   if(!app.isQuitting&&(busy||live||fs.existsSync(displayRecovery()))){e.preventDefault();app.isQuitting=true;(async()=>{while(busy)await new Promise(resolve=>setTimeout(resolve,50));await stopLive();if(process.platform==='darwin'&&fs.existsSync(displayRecovery()))await macDisplays('restore');})().catch(()=>{}).finally(()=>app.quit());return;}
-  app.isQuitting = true; globalShortcut.unregisterAll();covers?.end();mirrors?.stop();closePdfOutputs();ppt.dispose(); wss?.close(); server?.close(); });
+  app.isQuitting = true; globalShortcut.unregisterAll();covers?.end();mirrors?.stop();pro?.close();closePdfOutputs();ppt.dispose(); wss?.close(); server?.close(); });
 app.on('window-all-closed', () => { if (process.platform !== 'darwin' && !live) app.quit(); });

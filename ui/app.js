@@ -1,5 +1,6 @@
 import { renderKeys,renderKey } from './keys.js';
 import { text, translateDocument } from './i18n.js';
+import { initPro, renderPro } from './pro/panel.js';
 let language;
 const t = (key, values) => text(language, key, values);
 let state, dragIndex = null, menuIndex = null, nameAction = null, lastMarkup = '', toastTimer, editing = null, keyEdit = null, previewGeneration = 0, monitorMarkup = '', selected = null, goPending = false;
@@ -46,6 +47,7 @@ function render(s) {
   $('deck-status').textContent = s.bridge.connected && hasHardware ? t('Stream Deck povezan') : t('Kontrola kroz aplikaciju');
   const summary=s.displays.map((d,i)=>{const role=s.routing.roles[d.id]||'none';return role==='none'?null:`${i+1}: ${t(role==='notes'?'Notes':'Slajdovi')}`;}).filter(Boolean).join(' · ');
   $('ppt-status').textContent=s.pptError?t('PowerPoint · proveri dozvole'):summary||t('Izaberi izlaze u Ekranima');
+  if(s.pro?.enabled&&!s.pptError)$('ppt-status').textContent=`Pro · ${t('Destinacije')}: ${s.pro.destinations.length}`;
   $('ppt-status').title = s.pptError || '';
   const cue=selected&&s.current.slots.find(slot=>slot?.id===selected.id);
   $('cue-panel').hidden=!cue;
@@ -64,6 +66,7 @@ function render(s) {
   $('identify-displays').disabled=!!s.live||s.busy;$('auto-displays').disabled=!!s.live||s.busy;
   $('screen-status').textContent=s.routing.missing.length?t('Dodeljeni ekran nije priključen. Prikaz neće biti preusmeren na drugi monitor.'):s.live?t('Zatvori prezentaciju pre promene rasporeda.'):summary||t('Izaberi bar jedan izlaz da pokreneš prezentaciju.');
   $('capture-hint').hidden=s.platform!=='darwin'||s.routing.captureAllowed;
+  renderPro(s);
   renderKeys(s);
   renderPdfThumbnails(s);
 }
@@ -79,8 +82,8 @@ document.querySelectorAll('.theme-switch [data-theme]').forEach(b=>b.onclick=()=
 $('install-plugin').onclick = async () => { const r=await command('install-plugin'); $('setup-result').textContent=r.message || r.error; };
 $('import-profile').onclick = () => command('import-profile');
 $('copy-diagnostics').onclick = async () => { const r=await command('copy-diagnostics'); $('setup-result').textContent=r.message||r.error; };
-$('screens').onclick=()=>$('screens-dialog').showModal();
-$('setup-screens').onclick=()=>{$('setup-dialog').close();$('screens-dialog').showModal();};
+$('screens').onclick=()=>state.pro?.enabled?initPro.open('destinations'):$('screens-dialog').showModal();
+$('setup-screens').onclick=()=>{$('setup-dialog').close();$('screens').onclick();};
 $('close-screens').onclick=()=>$('screens-dialog').close();
 $('identify-displays').onclick=()=>command('identify-displays');
 $('auto-displays').onclick=()=>command('display-roles-auto');
@@ -163,6 +166,8 @@ document.addEventListener('drop',async e=>{
 });
 document.addEventListener('keydown',e=>{
   if(document.querySelector('dialog[open]')||['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return;
+  // Clickers send page keys; in Pro mode a PDF has no window of its own to catch them.
+  if(state.pro?.enabled&&state.live&&['PageDown','PageUp'].includes(e.key)){e.preventDefault();command(e.key==='PageDown'?'next':'previous');return;}
   if(e.key==='ArrowRight'){e.preventDefault();command('next');}if(e.key==='ArrowLeft'){e.preventDefault();command('previous');}if(e.key==='Escape'){if(state.live)command('stop');else if(selected){selected=null;render(state);}}
 });
 const pdfPreviewAttempts = new Map();
@@ -184,4 +189,5 @@ async function renderPdfThumbnails(s){
     finally { await task?.destroy().catch(() => {}); }
   }
 }
+initPro({command,toast,translate:(key,values)=>t(key,values)});
 window.stage.onState(render);render(await window.stage.getState());

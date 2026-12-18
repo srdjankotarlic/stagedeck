@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><title>StageDeck Stage</title><link rel="icon" href="data:,"><link rel="stylesheet" href="destination.css"></head>
+<body data-screen="boot">
+  <div id="backdrop"></div>
+  <section id="pair" hidden><form id="pair-form"><h1>StageDeck</h1><p id="pair-text">Enter the code from the StageDeck operator.</p><input id="pair-code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20" placeholder="XXXX XXXX XXXX" aria-label="Code"><button class="primary">Connect</button></form></section>
+  <main id="stage" hidden>
+    <header id="head"><img id="logo" alt="" hidden><div id="titles"><h1 id="title"></h1><p id="subtitle"></p></div><span id="clock"></span></header>
+    <div id="message" role="status" hidden></div>
+    <div id="grid"></div>
+    <div id="view" hidden><div id="pictures"><div class="picture" id="main-picture"><canvas id="main"></canvas></div><div class="picture" id="next-picture" hidden><small id="next-label"></small><canvas id="next"></canvas></div></div><div id="notes" hidden></div></div>
+    <footer id="bar" hidden>
+      <div class="segment" id="switch"><button data-view="notes"></button><button data-view="slides"></button></div>
+      <div class="segment" id="text-size"><button data-size="-1">A</button><button data-size="1">A</button></div>
+      <div id="position"><strong id="counter"></strong><span id="elapsed"></span></div>
+      <button id="people"></button><button id="finish"></button>
+      <span id="led"></span><button id="previous"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button><button id="next-slide" class="primary"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
+    </footer>
+  </main>
+  <section id="output" hidden><canvas id="full"></canvas></section>
+  <section id="standby" hidden><img id="standby-logo" alt="" hidden></section>
+  <div id="sheet" hidden><div class="card" role="dialog" aria-modal="true"></div></div>
+  <div id="toast" role="status" hidden></div>
+  <div id="offline" hidden><i></i><span></span></div>
+  <nav id="controls" hidden><button>Controls</button></nav>
+  <script type="module" src="destination.js"></script>
+</body></html>

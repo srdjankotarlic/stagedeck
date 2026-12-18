@@ -15,6 +15,7 @@
     "build:win": "npm run assets && npm run plugin && electron-builder --win nsis --x64 --config.win.signAndEditExecutable=false --publish never",
     "native": "node scripts/build-native.cjs",
     "test:ui": "node scripts/smoke-ui.cjs",
+    "test:pro": "node scripts/smoke-pro.cjs",
     "test:office": "node scripts/check-media-and-recovery.cjs"
   },
   "build": {
