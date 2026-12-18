@@ -4,11 +4,24 @@
 const { _electron: electron, expect } = require('@playwright/test');
 const assert = require('node:assert/strict'), path = require('node:path'), fs = require('node:fs');
 const root = path.join(__dirname, '..'), out = path.join(root, '.test-output'), data = path.join(out, 'pro-ppt-data'), shots = path.join(out, 'pro-ppt'), real = process.env.STAGEDECK_REAL === '1';
+// macOS gives an app its own permissions only when the system starts it.
+async function openLikeFinder(bundle) {
+  const { execFileSync } = require('node:child_process'), { chromium } = require('@playwright/test'), port = 49391;
+  const env = { STAGEDECK_TEST_DATA: data, STAGEDECK_TEST_PORT: '49374', STAGEDECK_TEST_PRO_PORT: '49490', STAGEDECK_TRACE: path.join(shots, 'trace.txt') };
+  execFileSync('open', ['-n', ...Object.entries(env).flatMap(([k, v]) => ['--env', `${k}=${v}`]), bundle, '--args', `--remote-debugging-port=${port}`]);
+  let browser; await expect.poll(async () => { browser = await chromium.connectOverCDP(`http://127.0.0.1:${port}`).catch(() => null); return !!browser; }, { timeout: 20000 }).toBe(true);
+  const pages = () => browser.contexts().flatMap(c => c.pages()), executable = path.join(bundle, 'Contents/MacOS/StageDeck');
+  return {
+    windows: async () => pages(), evaluate: async () => {},
+    firstWindow: async () => { await expect.poll(() => pages().some(p => p.url().endsWith('/index.html'))).toBe(true); return pages().find(p => p.url().endsWith('/index.html')); },
+    close: async () => { const pid = execFileSync('lsof', ['-ti', `tcp:${port}`, '-sTCP:LISTEN']).toString().trim(); assert.ok(execFileSync('ps', ['-o', 'command=', '-p', pid]).toString().startsWith(executable)); process.kill(Number(pid), 'SIGTERM'); await expect.poll(() => { try { process.kill(Number(pid), 0); return true; } catch { return false; } }, { timeout: 15000 }).toBe(false); }
+  };
+}
 (async () => {
   for (const dir of [data, shots]) { fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true }); }
   const decks = path.join(out, 'pro-ppt-decks'); fs.mkdirSync(decks, { recursive: true });
   const files = (await require('./demo-files.cjs').generate(decks)).slice(0, 5);
-  const app = await electron.launch({ ...(process.env.STAGEDECK_TEST_EXE ? { executablePath: process.env.STAGEDECK_TEST_EXE } : { args: [root] }), env: { ...process.env, ...(real ? {} : { STAGEDECK_FAKE_POWERPOINT: '1' }), STAGEDECK_TEST_DATA: data, STAGEDECK_TEST_PORT: '49374', STAGEDECK_TEST_PRO_PORT: '49490', STAGEDECK_TRACE: path.join(shots, 'trace.txt') } });
+  const app = process.env.STAGEDECK_OPEN ? await openLikeFinder(process.env.STAGEDECK_OPEN) : await electron.launch({ ...(process.env.STAGEDECK_TEST_EXE ? { executablePath: process.env.STAGEDECK_TEST_EXE } : { args: [root] }), env: { ...process.env, ...(real ? {} : { STAGEDECK_FAKE_POWERPOINT: '1' }), STAGEDECK_TEST_DATA: data, STAGEDECK_TEST_PORT: '49374', STAGEDECK_TEST_PRO_PORT: '49490', STAGEDECK_TRACE: path.join(shots, 'trace.txt') } });
   try {
     const page = await app.firstWindow(); await page.waitForSelector('.slot');
     const state = () => page.evaluate(() => window.stage.getState()), cmd = async (name, payload) => { const r = await page.evaluate(([n, p]) => window.stage.command(n, p), [name, payload]); assert.equal(r.ok, true, name + ': ' + r.error); return r; };
