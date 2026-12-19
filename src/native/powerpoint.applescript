@@ -79,15 +79,17 @@ on run argv
     tell application "Microsoft PowerPoint"
       set presenterCount to count of presenter view windows
       set documentCount to count of presentations
+      set isFront to frontmost
     end tell
-    return output & "],\"presenterCount\":" & presenterCount & ",\"documentCount\":" & documentCount & "}"
+    return output & "],\"presenterCount\":" & presenterCount & ",\"documentCount\":" & documentCount & ",\"front\":" & (isFront as text) & "}"
   end if
 
   set targetPath to item 2 of argv
   if operation is "start" or operation is "prepare" then
     set targetFile to POSIX file targetPath
+    set inWindow to (count of argv) > 4 and (item 5 of argv) is "window"
     tell application "Microsoft PowerPoint"
-      activate
+      if not inWindow then activate
       if operation is "prepare" then
         set existingName to my presentationNameForPath(targetPath)
         if existingName is not missing value then
@@ -107,8 +109,12 @@ on run argv
       if targetPresentation is missing value then error "PowerPoint nije otvorio izabrani fajl."
       if operation is "prepare" then
         set wasSaved to saved of targetPresentation
-        set show type of slide show settings of targetPresentation to slide show type speaker
-        if (count of argv) < 4 or (item 4 of argv) is not "single" then
+        if inWindow then
+          set show type of slide show settings of targetPresentation to slide show type window
+        else
+          set show type of slide show settings of targetPresentation to slide show type speaker
+        end if
+        if not inWindow and ((count of argv) < 4 or (item 4 of argv) is not "single") then
           set show with presenter of slide show settings of targetPresentation to ((count of argv) < 3 or (item 3 of argv) is not "false")
         end if
         if wasSaved then set saved of targetPresentation to true
@@ -121,6 +127,22 @@ on run argv
   end if
 
   if application "Microsoft PowerPoint" is not running then return "{\"ok\":true}"
+  -- PowerPoint pauses its show, with every video and animation, whenever another
+  -- app is in front. It goes on only once PowerPoint is in front again.
+  if (count of argv) > 4 and (item 5 of argv) is "window" then
+    -- A show in a window is never paused; the app in front stays there.
+  else if operation is "resume" or operation is "next" or operation is "previous" then
+    tell application "Microsoft PowerPoint"
+      if not frontmost then
+        activate
+        repeat 20 times
+          if frontmost then exit repeat
+          delay 0.02
+        end repeat
+      end if
+    end tell
+    if operation is "resume" then return "{\"ok\":true}"
+  end if
   tell application "Microsoft PowerPoint"
     set targetName to my presentationNameForPath(targetPath)
     set targetPresentation to missing value

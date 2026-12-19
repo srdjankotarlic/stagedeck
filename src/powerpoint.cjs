@@ -18,7 +18,8 @@ class PowerPoint {
     const next = this.queue.then(async () => {
       if (operation === 'start' && process.platform === 'darwin') {
         const prepared = await this.run('prepare', file, output, options);
-        if (options.multipleDisplays !== false && options.control && options.audienceIndex) await this.run('configure', file, output, {...options, wasSaved:prepared.wasSaved});
+        if (options.window) options = { ...options, place: options.window };
+        else if (options.multipleDisplays !== false && options.control && options.audienceIndex) await this.run('configure', file, output, {...options, wasSaved:prepared.wasSaved});
       }
       const result = await this.run(operation, file, output, options);
       if (process.platform === 'win32' && operation === 'start') {
@@ -46,10 +47,11 @@ class PowerPoint {
   }
   runNative(operation, file, output, options) {
     if (process.platform === 'darwin') return new Promise((resolve, reject) => {
-      const args = [path.join(nativeDirectory, 'powerpoint.applescript'), operation, file, options.showPresenter === false ? 'false' : 'true', options.multipleDisplays === false ? 'single' : 'multiple'];
+      const args = [path.join(nativeDirectory, 'powerpoint.applescript'), operation, file, options.showPresenter === false ? 'false' : 'true', options.multipleDisplays === false ? 'single' : 'multiple', ...(options.window ? ['window'] : [])];
       if (operation === 'start') {
         const launchMode = options.multipleDisplays === false && options.showPresenter ? 'single-presenter' : 'default';
         args.splice(0, args.length, path.join(nativeDirectory, 'launch.applescript'), path.basename(file), options.showPresenter === false ? 'false' : 'true', launchMode);
+        if (options.place) args.splice(0, args.length, path.join(nativeDirectory, 'window-show.applescript'), path.basename(file), ...options.place.map(String));
       }
       if (operation === 'layout') args.splice(0, args.length, path.join(nativeDirectory, 'layout.applescript'), path.basename(file, path.extname(file)));
       if (operation === 'place-sources') args.splice(0,args.length,path.join(nativeDirectory,'place-sources.applescript'),path.basename(file,path.extname(file)),...options.positions.map(String));

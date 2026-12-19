@@ -44,12 +44,17 @@ jobs:
         run: |
           node scripts/create-fixtures.cjs
           node scripts/check-windows-transitions.cjs
+      - name: The same transitions in Pro mode (simulated PowerPoint)
+        timeout-minutes: 8
+        run: node scripts/check-windows-transitions.cjs --pro
       - name: Keep the Windows transition samples
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: windows-transitions
-          path: .test-output/transitions/
+          path: |
+            .test-output/transitions/
+            .test-output/transitions-pro/
           if-no-files-found: ignore
       - name: Real Win32 routing and Office retry filter
         timeout-minutes: 5
@@ -60,6 +65,9 @@ jobs:
         run: |
           node scripts/create-fixtures.cjs
           npm run test:ui
+      - name: Pro mode, speaker screen and network device on Windows
+        timeout-minutes: 8
+        run: npm run test:pro
       - run: npm run build:win
         timeout-minutes: 15
       - name: Install the Windows package and verify the installed application
@@ -100,6 +108,8 @@ jobs:
           if (-not $found) { throw 'Desktop shortcut was not created' }
           $env:STAGEDECK_TEST_EXE = $exe
           npm run test:ui
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          npm run test:pro
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Write-Host "Customer install of StageDeck $version verified at $exe"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -142,6 +152,7 @@ jobs:
         run: |
           node scripts/create-fixtures.cjs
           npm run test:ui
+          npm run test:pro
       - name: Build the universal app (ad-hoc signed test build)
         timeout-minutes: 20
         run: npx electron-builder --mac dir --universal --publish never

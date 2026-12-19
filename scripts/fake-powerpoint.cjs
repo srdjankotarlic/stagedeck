@@ -28,7 +28,8 @@ const CLOSE_ANIMATION = 200;
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 const hex = color => '#' + color.map(value => value.toString(16).padStart(2, '0')).join('');
 const slideColor = (file, slide) => (DECKS[path.basename(file).slice(0, 2)] || DECKS['01'])[slide - 1];
-const handleOf = window => window.getNativeWindowHandle().readBigUInt64LE().toString();
+// On a Mac the capture list names windows by their window number.
+const handleOf = window => process.platform === 'darwin' ? window.getMediaSourceId().split(':')[1] : window.getNativeWindowHandle().readBigUInt64LE().toString();
 // StageDeck routes PowerPoint in physical pixels on Windows.
 const dip = rect => {
   const bounds = { x: rect.x, y: rect.y, width: rect.width, height: rect.height };
@@ -75,6 +76,7 @@ class FakePowerPoint {
     const result = await (async () => {
       switch (operation) {
         case 'status': return this.status();
+        case 'layout': return { windows: [...this.decks.values()].flatMap(d => [['slides', d.show], ['notes', d.presenter]]).filter(([, w]) => w && !w.isDestroyed()).map(([role, w]) => ({ role, ...w.getBounds() })) };
         case 'thumbnail': return this.thumbnail(file, output);
         case 'start': return this.start(file, options);
         case 'next': case 'previous': return this.step(file, operation === 'next' ? 1 : -1);

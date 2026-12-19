@@ -1,4 +1,4 @@
-const video=document.querySelector('video'),canvas=document.querySelector('canvas'),native=new URLSearchParams(location.search).get('native')==='1';let stream,stopping=false,decoding=false,pending,ready=false,frozen=false;
+const video=document.querySelector('video'),canvas=document.querySelector('canvas'),native=new URLSearchParams(location.search).get('native')==='1';let stream,stopping=false,decoding=false,ready=false,frozen=false;
 // Windows: PowerPoint paints its show black for a moment when the show ends or
 // its window closes, and the capture can stop on that black frame. The last
 // frame that was not black is kept in the canvas under the video. A black frame
@@ -21,16 +21,27 @@ const hold=!native&&new URLSearchParams(location.search).get('platform')==='win3
 if(hold)window.output.onShowEnded(()=>hold.showEnded());
 if(native){
  canvas.hidden=false;
- async function draw(frame){
-  if(frozen)return;if(decoding){pending=frame;return;}decoding=true;
-  try{const image=new Image();image.src='data:image/jpeg;base64,'+frame.jpeg;await image.decode();if(canvas.width!==frame.width||canvas.height!==frame.height){canvas.width=frame.width;canvas.height=frame.height;}canvas.getContext('2d',{alpha:false}).drawImage(image,0,0,frame.width,frame.height);canvas.dataset.sequence=frame.sequence;
+ // One picture for every screen refresh: they arrive a little unevenly, so up to
+ // two wait for their turn and video keeps its rhythm.
+ const line=[],waiting=[];let turn=0,late=0;
+ function show(){
+  cancelAnimationFrame(turn);clearTimeout(late);turn=late=0;const next=line.shift();if(!next||frozen)return;const {frame,image}=next;
+  if(canvas.width!==frame.width||canvas.height!==frame.height){canvas.width=frame.width;canvas.height=frame.height;}
+  // A pixel of rounding must not leave a black line beside the slide.
+  canvas.style.objectFit=Math.abs(frame.width/frame.height/(innerWidth/innerHeight)-1)<.005?'fill':'';canvas.getContext('2d',{alpha:false}).drawImage(image,0,0,frame.width,frame.height);image.close();canvas.dataset.sequence=frame.sequence;
    if(!ready){ready=true;window.output.ready({width:frame.width,height:frame.height});}
-  }catch(error){window.output.failed(error.message);}finally{decoding=false;if(pending){const next=pending;pending=null;draw(next);}}
+  if(line.length)plan();
+ }
+ function plan(){if(turn)return;turn=requestAnimationFrame(show);late=setTimeout(show,120);}
+ async function draw(frame){
+  if(frozen)return;if(decoding){waiting.push(frame);if(waiting.length>2)waiting.shift();return;}decoding=true;
+  try{const image=await createImageBitmap(new Blob([frame.jpeg],{type:'image/jpeg'}));line.push({frame,image});if(line.length>2)line.shift().image.close();plan();
+  }catch(error){window.output.failed(error.message);}finally{decoding=false;if(waiting.length)draw(waiting.shift());}
  }
  window.output.onFrame(draw);
 }else{
  video.hidden=false;
- (async()=>{try{stream=await navigator.mediaDevices.getDisplayMedia({audio:false,video:{frameRate:{ideal:30,max:30}}});stream.getVideoTracks()[0].onended=()=>{if(stopping)return;hold?.end();window.output.failed('PowerPoint video veza je prekinuta.',hold?'ended':undefined);};video.srcObject=stream;await video.play();video.requestVideoFrameCallback(()=>window.output.ready({width:video.videoWidth,height:video.videoHeight}));hold?.start();}catch(error){window.output.failed(error.message);}})();
+ (async()=>{try{stream=await navigator.mediaDevices.getDisplayMedia({audio:false,video:{frameRate:{ideal:60,max:60}}});stream.getVideoTracks()[0].onended=()=>{if(stopping)return;hold?.end();window.output.failed('PowerPoint video veza je prekinuta.',hold?'ended':undefined);};video.srcObject=stream;await video.play();video.requestVideoFrameCallback(()=>window.output.ready({width:video.videoWidth,height:video.videoHeight}));hold?.start();}catch(error){window.output.failed(error.message);}})();
 }
 addEventListener('beforeunload',()=>{stopping=true;stream?.getTracks().forEach(t=>t.stop());});
 // The next presentation is starting: hold the last frame on screen and stop capturing.
@@ -39,7 +50,7 @@ addEventListener('beforeunload',()=>{stopping=true;stream?.getTracks().forEach(t
 // A frame held in front of PowerPoint's black stays as it is.
 // A hidden window gets no animation frames: the wait then ends after 250 ms.
 const frames=count=>new Promise(done=>{const tick=()=>--count?requestAnimationFrame(tick):done();requestAnimationFrame(tick);setTimeout(done,250);});
-window.output.onFreeze(async()=>{frozen=true;pending=null;stopping=true;
+window.output.onFreeze(async()=>{frozen=true;stopping=true;
  if(!native&&video.videoWidth){if(!hold?.held){canvas.width=video.videoWidth;canvas.height=video.videoHeight;canvas.getContext('2d',{alpha:false}).drawImage(video,0,0);}
   if(hold){video.pause();canvas.classList.add('over');canvas.hidden=false;await frames(3);}
   canvas.hidden=false;video.hidden=true;}

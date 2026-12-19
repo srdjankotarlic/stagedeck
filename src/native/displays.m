@@ -63,6 +63,34 @@ int main(int argc,const char *argv[]){@autoreleasepool{
     }}
     return 0;
   }
+  // The height of a window's title bar, which differs between macOS versions.
+  if([operation isEqualToString:@"title-bar"]){
+    NSRect frame=[NSWindow frameRectForContentRect:NSMakeRect(0,0,800,600) styleMask:NSWindowStyleMaskTitled|NSWindowStyleMaskClosable|NSWindowStyleMaskResizable];
+    printf("{\"ok\":true,\"height\":%g}\n",frame.size.height-600);return 0;
+  }
+  // Holds monitors (file: "id,id") at a refresh rate, with the same resolution,
+  // until stdin closes. The change belongs to this process only, so macOS puts
+  // the user's own setting back when StageDeck quits, even after a crash.
+  if([operation isEqualToString:@"hold-rate"]&&argc==4){
+    double wanted=atof(argv[3]);CGDisplayConfigRef config=NULL;NSMutableArray *missing=[NSMutableArray array];BOOL changed=NO;
+    if(CGBeginDisplayConfiguration(&config)!=kCGErrorSuccess)return 1;
+    for(NSString *text in [file componentsSeparatedByString:@","]){
+      CGDirectDisplayID display=(CGDirectDisplayID)strtoul(text.UTF8String,NULL,10);CGDisplayModeRef now=CGDisplayCopyDisplayMode(display);if(!now)continue;
+      if(fabs(CGDisplayModeGetRefreshRate(now)-wanted)<0.1){CGDisplayModeRelease(now);continue;}
+      NSArray *modes=CFBridgingRelease(CGDisplayCopyAllDisplayModes(display,(__bridge CFDictionaryRef)@{(__bridge NSString *)kCGDisplayShowDuplicateLowResolutionModes:@YES}));
+      CGDisplayModeRef best=NULL;double distance=0.6;
+      for(NSObject *item in modes){CGDisplayModeRef mode=(__bridge CGDisplayModeRef)item;
+        if(CGDisplayModeGetWidth(mode)!=CGDisplayModeGetWidth(now)||CGDisplayModeGetHeight(mode)!=CGDisplayModeGetHeight(now)||CGDisplayModeGetPixelWidth(mode)!=CGDisplayModeGetPixelWidth(now)||CGDisplayModeGetPixelHeight(mode)!=CGDisplayModeGetPixelHeight(now)||!CGDisplayModeIsUsableForDesktopGUI(mode))continue;
+        double d=fabs(CGDisplayModeGetRefreshRate(mode)-wanted);if(d<distance){distance=d;best=mode;}}
+      if(best&&CGConfigureDisplayWithDisplayMode(config,display,best,NULL)==kCGErrorSuccess)changed=YES;else if(!best)[missing addObject:@(display)];
+      CGDisplayModeRelease(now);
+    }
+    if(changed)ok=CGCompleteDisplayConfiguration(config,kCGConfigureForAppOnly)==kCGErrorSuccess;else CGCancelDisplayConfiguration(config);
+    NSData *result=[NSJSONSerialization dataWithJSONObject:@{@"ok":@(ok),@"missing":missing} options:0 error:NULL];
+    puts([[NSString alloc] initWithData:result encoding:NSUTF8StringEncoding].UTF8String);fflush(stdout);
+    char buffer[16];while(read(STDIN_FILENO,buffer,sizeof buffer)>0){}
+    return 0;
+  }
   if([operation isEqualToString:@"restore"]){
     if([fm fileExistsAtPath:file]){NSArray *frames=[NSJSONSerialization JSONObjectWithData:[NSData dataWithContentsOfFile:file] options:0 error:NULL];ok=[frames isKindOfClass:[NSArray class]]&&apply(frames,YES);if(ok)[fm removeItemAtPath:file error:NULL];}
   }else if([operation isEqualToString:@"prepare"]&&argc==4){

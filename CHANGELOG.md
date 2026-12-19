@@ -2,6 +2,22 @@
 
 Full notes, downloads and test runs for each version are on the [releases page](https://github.com/srdjankotarlic/stagedeck/releases).
 
+## 0.7.0 (2026-12-19)
+Pro mode is now part of StageDeck. It is off until you switch it on; events, names, key labels and display roles stay as they were.
+- New, Pro mode:
+  - Up to 10 destinations: connected monitors, tablets, phones and laptops on the same network (QR code, nothing to install) and a rehearsal window. Each shows Slides, Stage View, Presenter View, a logo or black, and can be changed while live.
+  - Stage View: 1 to 12 speakers with their own card, photo and presentation. A speaker picks themselves by touch or mouse, chooses notes or slide, and changes slides. Starting needs your approval, works on its own, or is only yours.
+  - The operator can black out the audience, lock the speaker's buttons and send a message to the stage.
+  - 50 or 60 Hz picture rate. On a Mac the output monitors are set to the same rate.
+- Mac:
+  - Video and animations keep playing while another app is in front, in Pro mode and, when no Presenter View display is assigned, in the ordinary mode.
+  - A clicker changes slides whatever app is in front (Settings → Clicker always works).
+  - Colors on the outputs match PowerPoint. Earlier versions showed them slightly changed.
+  - Quick presses are all carried out, and a press past the last slide stays on it.
+  - If the picture from PowerPoint breaks off, the outputs keep the last slide while it starts again. Screens no longer go to sleep during a show.
+- Previews no longer load whole files, so a late file does not disturb a running show.
+- Windows: ordinary mode is unchanged. Pro mode is tested with PDF, network devices and simulated PowerPoint windows, not yet with real PowerPoint: rehearse it on your show computer. See docs/VERIFICATION.md.
+
 ## 0.6.7 (2026-12-16)
 - Windows and Mac: shows can now be deleted. Click the trash icon next to the event name and confirm. Only StageDeck's layout is removed; the presentation files on disk stay where they are. A locked layout must be unlocked first, and a show can't be deleted while a presentation is live. Deleting the last event leaves one empty event, so StageDeck always has a layout to work with. Requested by a customer.
 

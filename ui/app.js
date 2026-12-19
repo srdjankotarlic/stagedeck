@@ -1,5 +1,6 @@
 import { renderKeys,renderKey } from './keys.js';
 import { text, translateDocument } from './i18n.js';
+import { initPro, renderPro } from './pro/panel.js';
 let language;
 const t = (key, values) => text(language, key, values);
 let state, dragIndex = null, menuIndex = null, nameAction = null, lastMarkup = '', toastTimer, editing = null, keyEdit = null, previewGeneration = 0, monitorMarkup = '', selected = null, goPending = false;
@@ -41,11 +42,13 @@ function render(s) {
   }).join('');
   if (editing && (editing.eventId !== s.current.id || !s.current.slots.some(slot => slot?.id === editing.id))) editing = null;
   if (!editing && markup !== lastMarkup) { $('grid').innerHTML = markup; lastMarkup = markup; }
+  $('clicker-row').hidden=s.platform!=='darwin';$('clicker').checked=s.clicker;
   const hasHardware = s.devices.some(d => d.devices?.length);
   $('deck-dot').classList.toggle('online',s.bridge.connected && hasHardware);
   $('deck-status').textContent = s.bridge.connected && hasHardware ? t('Stream Deck povezan') : t('Kontrola kroz aplikaciju');
   const summary=s.displays.map((d,i)=>{const role=s.routing.roles[d.id]||'none';return role==='none'?null:`${i+1}: ${t(role==='notes'?'Notes':'Slajdovi')}`;}).filter(Boolean).join(' · ');
   $('ppt-status').textContent=s.pptError?t('PowerPoint · proveri dozvole'):summary||t('Izaberi izlaze u Ekranima');
+  if(s.pro?.enabled&&!s.pptError)$('ppt-status').textContent=`Pro · ${t('Destinacije')}: ${s.pro.destinations.length}`;
   $('ppt-status').title = s.pptError || '';
   const cue=selected&&s.current.slots.find(slot=>slot?.id===selected.id);
   $('cue-panel').hidden=!cue;
@@ -57,6 +60,7 @@ function render(s) {
   if (s.live) { $('live-name').textContent = s.live.name; $('live-position').textContent = `${t('Slajd {number}',{number:s.live.slide||1})}${s.live.total ? ' / '+s.live.total : ''}`; }
   const error = s.lastError || s.pptError;
   $('error').hidden = !error; $('error').querySelector('span').textContent = error;
+  $('paused').hidden = !s.live?.behind;
   $('folder-status').hidden = !s.current.folder;
   if (s.current.folder) { $('folder-status').replaceChildren(); const text=document.createElement('span');text.textContent=`${t('Folder: {path}',{path:s.current.folder})}${s.current.locked?' · '+t('dodavanje pauzirano dok je raspored zaključan'):''}`; const button=document.createElement('button');button.textContent=t('Isključi');button.onclick=()=>command('unwatch');$('folder-status').append(text,button); }
   const monitors=s.displays.map((d,i)=>`<div class="monitor-row"><span class="monitor-number">${i+1}</span><div><strong>${escape(d.label)}</strong><small>${d.width} × ${d.height}${d.internal?' · Laptop':''}${d.id===s.routing.controlId?' · StageDeck':''}</small></div><select data-monitor="${d.id}" aria-label="${t('Uloga ekrana {number}',{number:i+1})}" ${s.live||s.busy?'disabled':''}><option value="none" ${s.routing.roles[d.id]==='none'?'selected':''}>${t('Samo kontrole')}</option><option value="notes" ${s.routing.roles[d.id]==='notes'?'selected':''}>${t('Notes')}</option><option value="slides" ${s.routing.roles[d.id]==='slides'?'selected':''}>${t('Slajdovi')}</option></select></div>`).join('');
@@ -64,6 +68,7 @@ function render(s) {
   $('identify-displays').disabled=!!s.live||s.busy;$('auto-displays').disabled=!!s.live||s.busy;
   $('screen-status').textContent=s.routing.missing.length?t('Dodeljeni ekran nije priključen. Prikaz neće biti preusmeren na drugi monitor.'):s.live?t('Zatvori prezentaciju pre promene rasporeda.'):summary||t('Izaberi bar jedan izlaz da pokreneš prezentaciju.');
   $('capture-hint').hidden=s.platform!=='darwin'||s.routing.captureAllowed;
+  renderPro(s);
   renderKeys(s);
   renderPdfThumbnails(s);
 }
@@ -77,10 +82,11 @@ $('setup-dialog').addEventListener('cancel',()=>command('setup-seen'));
 $('desktop-shortcut').onclick = async () => { const r=await command('desktop-shortcut'); $('setup-result').textContent=r.message || r.error; };
 document.querySelectorAll('.theme-switch [data-theme]').forEach(b=>b.onclick=()=>command('theme',{theme:b.dataset.theme}));
 $('install-plugin').onclick = async () => { const r=await command('install-plugin'); $('setup-result').textContent=r.message || r.error; };
+$('clicker').onchange = event => command('clicker', { on: event.target.checked });
 $('import-profile').onclick = () => command('import-profile');
 $('copy-diagnostics').onclick = async () => { const r=await command('copy-diagnostics'); $('setup-result').textContent=r.message||r.error; };
-$('screens').onclick=()=>$('screens-dialog').showModal();
-$('setup-screens').onclick=()=>{$('setup-dialog').close();$('screens-dialog').showModal();};
+$('screens').onclick=()=>state.pro?.enabled?initPro.open('destinations'):$('screens-dialog').showModal();
+$('setup-screens').onclick=()=>{$('setup-dialog').close();$('screens').onclick();};
 $('close-screens').onclick=()=>$('screens-dialog').close();
 $('identify-displays').onclick=()=>command('identify-displays');
 $('auto-displays').onclick=()=>command('display-roles-auto');
@@ -108,7 +114,7 @@ $('key-form').onsubmit=async event=>{event.preventDefault();const result=await c
 $('go').onclick=async()=>{if(!selected||$('go').disabled)return;goPending=true;$('go').disabled=true;try{await command('play',{...selected});}finally{goPending=false;render(await window.stage.getState());}};
 $('clear-cue').onclick=()=>{selected=null;render(state);};
 $('stop').onclick = () => command('stop'); $('next').onclick = () => command('next'); $('previous').onclick = () => command('previous');
-$('dismiss-error').onclick = () => command('dismiss-error');
+$('resume-show').onclick=()=>command('resume-show');$('dismiss-error').onclick = () => command('dismiss-error');
 $('new-event').onclick = () => openName(t('Novi događaj'),'',name => command('event-new',{name}));
 $('rename-event').onclick = () => openName(t('Naziv događaja'),state.current.name,name => command('event-rename',{name}));
 $('delete-event').onclick = () => { const s = state.current; $('delete-text').textContent = t('Obrisati „{name}“? Briše se raspored ({count}/32), fajlovi na disku ostaju netaknuti.', {name: s.name, count: s.slots.filter(Boolean).length}); $('delete-dialog').dataset.event = s.id; $('delete-dialog').showModal(); };
@@ -162,8 +168,10 @@ document.addEventListener('drop',async e=>{
   const paths=[...e.dataTransfer.files].map(f=>window.stage.filePath(f));if(paths.length)await command('import',{paths,index});
 });
 document.addEventListener('keydown',e=>{
+  // Clickers send page keys; they work even while the operator is typing a message.
+  if((state.pro?.enabled||state.platform==='darwin')&&state.live&&['PageDown','PageUp'].includes(e.key)){e.preventDefault();command(e.key==='PageDown'?'next':'previous');return;}
   if(document.querySelector('dialog[open]')||['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return;
-  if(e.key==='ArrowRight'){e.preventDefault();command('next');}if(e.key==='ArrowLeft'){e.preventDefault();command('previous');}if(e.key==='Escape'){if(state.live)command('stop');else if(selected){selected=null;render(state);}}
+  if(e.key==='ArrowRight'){e.preventDefault();command('next');}if(e.key==='ArrowLeft'){e.preventDefault();command('previous');}if(e.key==='Escape'){if(state.live&&state.pro?.enabled)toast(t('Esc ne prekida šou u Pro modu. Koristi dugme Zatvori.'));else if(state.live)command('stop');else if(selected){selected=null;render(state);}}
 });
 const pdfPreviewAttempts = new Map();
 let pdfWorker;
@@ -184,4 +192,5 @@ async function renderPdfThumbnails(s){
     finally { await task?.destroy().catch(() => {}); }
   }
 }
+initPro({command,toast,translate:(key,values)=>t(key,values)});
 window.stage.onState(render);render(await window.stage.getState());

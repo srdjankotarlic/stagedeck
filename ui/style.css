@@ -38,3 +38,5 @@ dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);bo
 .slot-info{flex:0 0 auto;min-height:82px}.slot-name{height:30px;min-height:30px;flex-shrink:0}.slot-preview{padding:14px 6px 6px}
 #language{padding:7px 10px;border:1px solid var(--line);border-radius:5px;background:var(--panel);color:var(--text)}
 .button.primary.danger{background:var(--red)}#delete-event:hover{background:color-mix(in srgb,var(--red) 14%,transparent)}#delete-event:hover .icon{opacity:.75}
+
+.setup-step[hidden]{display:none}#clicker{width:18px;height:18px;flex:none}

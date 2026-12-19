@@ -20,7 +20,7 @@
 <meta name="theme-color" content="#10141e">
 <link rel="icon" href="media/stagedeck-icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"StageDeck","applicationCategory":"MultimediaApplication","operatingSystem":"Windows 10, Windows 11, macOS 13+","description":"PowerPoint and PDF presentation software for churches, conferences and live events: fullscreen slides, PowerPoint Presenter View on a separate monitor, up to three displays and optional Stream Deck XL control.","offers":{"@type":"Offer","price":"3.00","priceCurrency":"USD","url":"https://srdjankotarlic.itch.io/stagedeck"},"downloadUrl":"https://srdjankotarlic.itch.io/stagedeck","softwareVersion":"0.6.7","license":"https://opensource.org/licenses/MIT","image":"https://srdjankotarlic.github.io/stagedeck/media/stagedeck-social-preview.png","author":{"@type":"Person","name":"Srdjan Kotarlic","url":"https://github.com/srdjankotarlic"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"StageDeck","applicationCategory":"MultimediaApplication","operatingSystem":"Windows 10, Windows 11, macOS 13+","description":"PowerPoint and PDF presentation software for churches, conferences and live events: fullscreen slides, PowerPoint Presenter View on a separate monitor, up to three displays and optional Stream Deck XL control.","offers":{"@type":"Offer","price":"3.00","priceCurrency":"USD","url":"https://srdjankotarlic.itch.io/stagedeck"},"downloadUrl":"https://srdjankotarlic.itch.io/stagedeck","softwareVersion":"0.7.0","license":"https://opensource.org/licenses/MIT","image":"https://srdjankotarlic.github.io/stagedeck/media/stagedeck-social-preview.png","author":{"@type":"Person","name":"Srdjan Kotarlic","url":"https://github.com/srdjankotarlic"}}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -28,6 +28,8 @@
   <a class="brand" href="./"><img src="media/stagedeck-icon.svg" width="31" height="31" alt="">StageDeck</a>
   <nav aria-label="Main navigation">
     <a href="#demo">Demo</a>
+    <a href="#pro">Pro mode</a>
+    <a href="guides/stagedeck-user-guide.html">User guide</a>
     <a href="#workflow">Workflow</a>
     <a href="#stream-deck">Stream Deck</a>
     <a href="#guides">Guides</a>
@@ -38,11 +40,12 @@
   <section class="hero wrap" aria-labelledby="intro">
     <div class="hero-copy">
       <h1 id="intro">PowerPoint and PDF player for churches and live events</h1>
-      <p class="lead">Open PDFs directly in StageDeck and play decks through desktop PowerPoint. Show slides fullscreen, put speaker notes on a separate monitor, and launch each file with a mouse or an Elgato Stream Deck XL.</p>
+      <p class="lead">Open PDFs directly in StageDeck and play decks through desktop PowerPoint. Show slides fullscreen, put speaker notes on a separate monitor, and launch each file with a mouse or an Elgato Stream Deck XL. New in 0.7.0: speakers pick themselves on a touch screen or tablet, and you run up to 10 destinations.</p>
       <p class="byline" style="margin:10px 0 0;font-size:15px;opacity:.85">By <a href="https://srdjankotarlic.github.io/" rel="author">Srdjan Kotarlic</a>, independent developer of live-production tools</p>
       <div class="actions">
         <a class="button solid" href="https://srdjankotarlic.itch.io/stagedeck">Buy StageDeck · $3 once</a>
-        <a class="button outline" href="https://github.com/sponsors/srdjankotarlic/sponsorships?tier_id=697321">Buy with GitHub Sponsors · $3</a>
+        <a class="button outline" href="https://kotagimna.gumroad.com/l/stagedeck">Gumroad · $3</a>
+        <a class="button outline" href="https://github.com/sponsors/srdjankotarlic/sponsorships?tier_id=697321">GitHub Sponsors · $3</a>
       </div>
       <p class="support">$3 once, no subscription · open source (MIT) · Windows 10/11 x64 · macOS 13+ Intel &amp; Apple Silicon · Elgato plugin included</p>
     </div>
@@ -56,6 +59,28 @@
     <h2 id="demo-heading">Load. Route. GO.</h2>
     <p class="section-lead">Recorded from the real app: drop in decks and PDFs, label Stream Deck keys, assign displays, select a cue, press GO and advance slides.</p>
     <video class="demo" src="media/stagedeck-demo.mp4" poster="media/stagedeck-hero.png" controls muted loop playsinline preload="metadata" width="1280" height="820"></video>
+  </section>
+  <section class="section band" id="pro" aria-labelledby="pro-heading">
+    <div class="wrap">
+    <p class="eyebrow">New in 0.7.0 · included in the $3</p>
+    <h2 id="pro-heading">Pro mode: speakers pick themselves. You keep control.</h2>
+    <p class="section-lead">Switch on Pro at the bottom left. Switch it off and StageDeck works the ordinary way again.</p>
+    <div class="cards">
+      <article><h3>Stage View</h3><p>Up to 12 speakers, each with a card, a photo and their presentation. They tap their name and ask to start. You approve.</p></article>
+      <article><h3>Up to 10 destinations</h3><p>Projector, LED wall, mixer, stage monitor, and tablets, phones or laptops on the same network by QR code. Change each one live.</p></article>
+      <article><h3>The main control is yours</h3><p>Black out the audience, lock the speaker's buttons, send “5 minutes left”. GO and Close always work.</p></article>
+      <article><h3>50 or 60 Hz</h3><p>Match the rest of the video system. On a Mac, StageDeck sets the output monitors too.</p></article>
+      <article><h3>Video without pauses</h3><p>On a Mac, video and animations keep playing while you work in another app, and so does the clicker.</p></article>
+      <article><h3>Your event's look</h3><p>Colors, font, logo and background for the speaker's screen.</p></article>
+    </div>
+    <div class="gallery">
+      <figure><a href="media/pro-stage-view-tablet.webp"><img loading="lazy" src="media/pro-stage-view-tablet.webp" alt="Stage View on a tablet with six speaker cards"></a><figcaption>The speaker taps their name.</figcaption></figure>
+      <figure><a href="media/pro-approve-request.webp"><img loading="lazy" src="media/pro-approve-request.webp" alt="Request to start with Decline and Start presentation buttons"></a><figcaption>You approve the start.</figcaption></figure>
+      <figure><a href="media/pro-live-control.webp"><img loading="lazy" src="media/pro-live-control.webp" alt="Two tablets and a lobby screen in the destinations view while live"></a><figcaption>Every destination, live, in one place.</figcaption></figure>
+      <figure><a href="media/pro-message-to-speaker.webp"><img loading="lazy" src="media/pro-message-to-speaker.webp" alt="Tablet with current slide, next slide and a 5 minutes left message"></a><figcaption>Your message, only on stage.</figcaption></figure>
+    </div>
+    <a class="text-link" href="guides/stagedeck-user-guide.html">Read the full user guide with pictures →</a>
+    </div>
   </section>
   <section class="section wrap" id="workflow" aria-labelledby="workflow-heading">
     <p class="eyebrow">At the control desk</p>
@@ -98,6 +123,7 @@
     <p class="eyebrow">Practical guides</p>
     <h2 id="guides-heading">Set up your next show.</h2>
     <div class="cards">
+      <article><h3><a href="guides/stagedeck-user-guide.html">StageDeck user guide</a></h3><p>Install, connect the equipment, Pro mode, video and the show-day checklist, step by step.</p></article>
       <article><h3><a href="guides/propresenter-alternative-powerpoint.html">A $3 ProPresenter alternative</a></h3><p>Already make slides in PowerPoint? An honest comparison, including what StageDeck does not do.</p></article>
       <article><h3><a href="guides/church-presentation-software-powerpoint.html">Church presentation software with PowerPoint</a></h3><p>Songs, sermon and announcements on the projector, notes for the pastor, one GO per deck.</p></article>
       <article><h3><a href="guides/powerpoint-presenter-view-second-monitor.html">Presenter View on a second monitor</a></h3><p>Speaker notes on the confidence monitor, clean slides on the projector, nothing in between.</p></article>
@@ -112,14 +138,15 @@
     <h2 id="faq-heading">Before you buy</h2>
     <details><summary>Is StageDeck an alternative to ProPresenter?</summary><p>For slides, yes. If your service or event is built in PowerPoint or PDF, StageDeck plays it with clean output and Presenter View for $3 once instead of a yearly subscription. It has no song library, Bible module or video layers. <a href="guides/propresenter-alternative-powerpoint.html">See the comparison</a>.</p></details>
     <details><summary>Is StageDeck free?</summary><p>No. The official Windows and Mac installers cost $3 once, with no subscription, account or watermark. The source code is open under the MIT license.</p></details>
+    <details><summary>Does Pro mode cost more?</summary><p>No. It is part of StageDeck, $3 once. Buyers of earlier versions download the update from their purchase link. On Windows, Pro mode is tested with PDF, network devices and simulated PowerPoint windows: rehearse it on your show computer first.</p></details>
     <details><summary>Do I need a Stream Deck?</summary><p>No. Select a presentation in StageDeck and click GO. The Stream Deck XL plugin is optional.</p></details>
     <details><summary>Do I need Microsoft PowerPoint?</summary><p>The desktop PowerPoint app is required for PowerPoint files and native Presenter View. StageDeck renders PDFs without Office.</p></details>
     <details><summary>Can I keep notes off the audience display?</summary><p>Yes. Set the presenter display to Presenter View and the audience display to Slides. A third display can stay controls only. The roles are assigned per display and persist between launches.</p></details>
-    <details><summary>Do my presentation files go online?</summary><p>No. StageDeck opens the files locally. Stream Deck communication and PowerPoint output stay on the computer.</p></details>
+    <details><summary>Do my presentation files go online?</summary><p>No. StageDeck opens the files locally. In Pro mode, devices you connect with a code get pictures of the slides over your own network.</p></details>
     <details><summary>What's in each download?</summary><p>Each ZIP contains the app installer, the Elgato plugin, and the 32-key XL profile. Follow the included Start Here guide for platform requirements and Mac permissions.</p></details>
     <div class="actions">
       <a class="button solid" href="https://srdjankotarlic.itch.io/stagedeck">Buy StageDeck · $3 once</a>
-      <a class="button outline" href="https://github.com/srdjankotarlic/stagedeck/blob/main/INSTALL.md">Read installation guide</a>
+      <a class="button outline" href="guides/stagedeck-user-guide.html">Read the user guide</a>
     </div>
   </section>
 </main>

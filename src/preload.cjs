@@ -8,5 +8,6 @@ contextBridge.exposeInMainWorld('stage', {
   pdfPosition: (page, total) => ipcRenderer.send('pdf:position', page, total),
   pdfFailed: message => ipcRenderer.send('pdf:failed', message),
   onState: callback => { const handler = (_, s) => callback(s); ipcRenderer.on('state', handler); return () => ipcRenderer.removeListener('state', handler); },
+  onProPreview: callback => ipcRenderer.on('pro:preview', (_, role, data) => callback(role, data)),
   onPdfCommand: callback => ipcRenderer.on('pdf:command', (_, msg) => callback(msg))
 });

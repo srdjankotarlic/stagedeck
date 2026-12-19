@@ -44,7 +44,9 @@ function removeWindow(window) {
 // blue, or dark gray in the dark theme) or its black background before its page
 // is drawn. It is shown almost transparent and made opaque once its page has
 // been composited (see PRESENT_FRAMES).
-async function presentWindow(window, trace = () => {}) {
+// beforeOpaque runs just before the window can be seen: a cover that has to stay
+// in front of it comes forward there.
+async function presentWindow(window, trace = () => {}, beforeOpaque = () => {}) {
   window.setOpacity(PRESENT_ALPHA);
   window.showInactive();
   window.moveTop();
@@ -61,6 +63,7 @@ async function presentWindow(window, trace = () => {}) {
     const image = await window.webContents.capturePage({ x: 0, y: 0, width: 4, height: 4 }).catch(() => null);
     composited = !!image && !image.isEmpty();
   }
+  beforeOpaque();
   if (!window.isDestroyed()) window.setOpacity(1);
   trace('window:presented', `${Date.now() - started} ms${drawn && composited ? '' : ' timeout'}`);
 }
@@ -137,6 +140,8 @@ class OutputCovers {
       await this.open(display, pictures, pictureOnly);
     }));
   }
+
+  raise(displayId) { const window = this.covers.get(displayId); if (window && !window.isDestroyed()) window.moveTop(); }
 
   async open(display, pictures, pictureOnly = false) {
     // On macOS a panel stays above other apps' full-screen Spaces without
