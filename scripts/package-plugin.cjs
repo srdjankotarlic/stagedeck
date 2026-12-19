@@ -25,8 +25,6 @@ if(process.platform==='win32'){
  fs.rmSync(path.join(staged,'windows'),{recursive:true,force:true});
 }
 delete settings.CodePathWin;
-// Stream Deck replaces an installed plugin only with a newer version.
-if(process.env.STAGEDECK_PREVIEW)settings.Version=settings.Version.replace(/\d+$/,'1');
 fs.writeFileSync(path.join(staged,'manifest.json'),JSON.stringify(settings,null,2));
 execFileSync(process.execPath,[path.join(root,'node_modules/@elgato/cli/bin/streamdeck.mjs'),'pack',staged,'--output',path.join(root,'dist'),'--force','--no-update-check','--no-file-list'],{stdio:'inherit'});
 console.log('Built standalone plugin and 32-key XL profile.');

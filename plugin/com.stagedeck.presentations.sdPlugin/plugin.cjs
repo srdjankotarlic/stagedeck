@@ -6,19 +6,14 @@ const sd=new WebSocket(`ws://127.0.0.1:${args['-port']}`);
 function send(event,context,payload){if(sd.readyState===WebSocket.OPEN)sd.send(JSON.stringify({event,context,payload}));}
 function paint(context){const item=contexts.get(context);if(!item)return;const image=images[item.slot];if(image){send('setImage',context,{image,target:0});send('setTitle',context,{title:'',target:0});}else{send('setImage',context,{image:'images/key.png',target:0});send('setTitle',context,{title:bridge?.readyState===WebSocket.OPEN?`${language==='sr'?'Taster':'Key'} ${item.slot+1}`:language==='sr'?'Otvori\nStageDeck':'Open\nStageDeck',target:0});}}
 function hello(){if(bridge?.readyState===WebSocket.OPEN)bridge.send(JSON.stringify({type:'hello',devices:(info.devices||[]).map(d=>({id:d.id,type:d.type,name:d.name}))}));}
-// The app that is open gets the keys. The preview comes first: it is opened on purpose.
-const support=process.platform==='darwin'?path.join(os.homedir(),'Library/Application Support'):process.env.APPDATA||path.join(os.homedir(),'AppData/Roaming');
-const places=process.env.STAGEDECK_TEST_DATA?process.env.STAGEDECK_TEST_DATA.split(path.delimiter):['StageDeck Pro Preview','StageDeck'].map(name=>path.join(support,name));
-let place=0;
-function another(opened){place=opened?0:(place+1)%places.length;retry=setTimeout(connect,place&&!opened?0:2000);}
 function connect(){
-  clearTimeout(retry);let opened=false;
-  const base=places[place];
-  try{const config=JSON.parse(fs.readFileSync(path.join(base,'bridge.json'),'utf8'));bridge=new WebSocket(`ws://127.0.0.1:${config.port}/deck?token=${encodeURIComponent(config.token)}`);}catch{another(false);return;}
-  bridge.on('open',()=>{opened=true;hello();});
+  clearTimeout(retry);
+  const base=process.env.STAGEDECK_TEST_DATA||(process.platform==='darwin'?path.join(os.homedir(),'Library/Application Support/StageDeck'):path.join(process.env.APPDATA||path.join(os.homedir(),'AppData/Roaming'),'StageDeck'));
+  try{const config=JSON.parse(fs.readFileSync(path.join(base,'bridge.json'),'utf8'));bridge=new WebSocket(`ws://127.0.0.1:${config.port}/deck?token=${encodeURIComponent(config.token)}`);}catch{retry=setTimeout(connect,2000);return;}
+  bridge.on('open',hello);
   bridge.on('message',raw=>{try{const message=JSON.parse(raw.toString());if(message.type==='keys'){images=message.images;for(const context of contexts.keys())paint(context);}if(message.type==='state'){const next=message.state?.language==='sr'?'sr':'en';if(language!==next){language=next;if(inspector)send('sendToPropertyInspector',inspector,{language});if(!images.length)for(const context of contexts.keys())paint(context);}}if(message.type==='result'&&!message.ok&&message.id)send('showAlert',message.id,{});}catch{}});
   bridge.on('error',()=>{});
-  bridge.on('close',()=>{images=[];for(const context of contexts.keys())paint(context);another(opened);});
+  bridge.on('close',()=>{images=[];for(const context of contexts.keys())paint(context);retry=setTimeout(connect,2000);});
 }
 sd.on('open',()=>{sd.send(JSON.stringify({event:args['-registerEvent'],uuid:args['-pluginUUID']}));connect();});
 sd.on('message',raw=>{

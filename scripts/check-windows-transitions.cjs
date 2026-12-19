@@ -3,7 +3,8 @@
 // scripts/windows-screen-sampler.ps1 samples the audience screen about 60
 // times a second. The screen must never turn black or show PowerPoint's
 // editor, and every step must end on its new output with no cover or frozen
-// frame left behind. Run scripts/create-fixtures.cjs first.
+// frame left behind. Run scripts/create-fixtures.cjs first. With --pro the same
+// steps run in Pro mode, with the screen as an audience destination.
 const { _electron: electron } = require('@playwright/test');
 const { PDFDocument, rgb } = require('pdf-lib');
 const { spawn } = require('node:child_process');
@@ -13,7 +14,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const root = path.resolve(__dirname, '..');
-const out = path.join(root, '.test-output/transitions');
+const pro = process.argv.includes('--pro');
+const out = path.join(root, pro ? '.test-output/transitions-pro' : '.test-output/transitions');
 const powershell = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe');
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 // Colors drawn by scripts/fake-powerpoint.cjs, the PDF made here, and a backdrop
@@ -93,7 +95,11 @@ async function until(check, timeout, message) {
     await until(async () => !(await state()).busy, 30000, 'Import did not finish.');
     const { displays, current } = await state();
     const roles = Object.fromEntries(displays.map(display => [display.id, display.primary ? 'slides' : 'none']));
-    assert.equal((await command('display-roles', { roles })).ok, true);
+    if (pro) {
+      assert.equal((await command('pro-enable', { enabled: true })).ok, true);
+      for (const destination of (await state()).pro.destinations) await command('pro-destination-remove', { id: destination.id });
+      assert.equal((await command('pro-destination-add', { kind: 'display', displayId: displays.find(display => display.primary).id, content: 'slides' })).ok, true);
+    } else assert.equal((await command('display-roles', { roles })).ok, true);
     const slot = name => current.slots.findIndex(s => s?.name === name);
     const [deck1, deck2, pages] = ['01 Otvaranje', '02 Gost predavač', '05 Light pages'].map(slot);
     assert.ok(deck1 >= 0 && deck2 >= 0 && pages >= 0, 'Imported decks were not found.');
@@ -130,7 +136,8 @@ async function until(check, timeout, message) {
       assert.equal(after.lastError, '', `${step.name}: ${after.lastError}`);
       assert.equal(after.live?.kind || null, step.live, `${step.name}: wrong live state.`);
       assert.ok(!open.includes('cover.html'), `${step.name}: a cover stayed on screen.`);
-      assert.equal(open.filter(name => name === 'pdf.html').length, step.live === 'pdf' ? 1 : 0, `${step.name}: wrong number of PDF outputs (${open.join(', ')}).`);
+      if (pro) assert.equal(open.filter(name => name === 'destination.html').length, step.live ? 1 : 0, `${step.name}: wrong number of Pro outputs (${open.join(', ')}).`);
+      else assert.equal(open.filter(name => name === 'pdf.html').length, step.live === 'pdf' ? 1 : 0, `${step.name}: wrong number of PDF outputs (${open.join(', ')}).`);
       assert.equal(open.filter(name => name === 'mirror.html').length, 0, `${step.name}: a mirror output stayed on screen.`);
     }
     await sleep(1000);
