@@ -42,6 +42,7 @@ function render(s) {
   }).join('');
   if (editing && (editing.eventId !== s.current.id || !s.current.slots.some(slot => slot?.id === editing.id))) editing = null;
   if (!editing && markup !== lastMarkup) { $('grid').innerHTML = markup; lastMarkup = markup; }
+  $('clicker-row').hidden=s.platform!=='darwin';$('clicker').checked=s.clicker;
   const hasHardware = s.devices.some(d => d.devices?.length);
   $('deck-dot').classList.toggle('online',s.bridge.connected && hasHardware);
   $('deck-status').textContent = s.bridge.connected && hasHardware ? t('Stream Deck povezan') : t('Kontrola kroz aplikaciju');
@@ -81,6 +82,7 @@ $('setup-dialog').addEventListener('cancel',()=>command('setup-seen'));
 $('desktop-shortcut').onclick = async () => { const r=await command('desktop-shortcut'); $('setup-result').textContent=r.message || r.error; };
 document.querySelectorAll('.theme-switch [data-theme]').forEach(b=>b.onclick=()=>command('theme',{theme:b.dataset.theme}));
 $('install-plugin').onclick = async () => { const r=await command('install-plugin'); $('setup-result').textContent=r.message || r.error; };
+$('clicker').onchange = event => command('clicker', { on: event.target.checked });
 $('import-profile').onclick = () => command('import-profile');
 $('copy-diagnostics').onclick = async () => { const r=await command('copy-diagnostics'); $('setup-result').textContent=r.message||r.error; };
 $('screens').onclick=()=>state.pro?.enabled?initPro.open('destinations'):$('screens-dialog').showModal();
@@ -167,7 +169,7 @@ document.addEventListener('drop',async e=>{
 });
 document.addEventListener('keydown',e=>{
   // Clickers send page keys; they work even while the operator is typing a message.
-  if(state.pro?.enabled&&state.live&&['PageDown','PageUp'].includes(e.key)){e.preventDefault();command(e.key==='PageDown'?'next':'previous');return;}
+  if((state.pro?.enabled||state.platform==='darwin')&&state.live&&['PageDown','PageUp'].includes(e.key)){e.preventDefault();command(e.key==='PageDown'?'next':'previous');return;}
   if(document.querySelector('dialog[open]')||['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return;
   if(e.key==='ArrowRight'){e.preventDefault();command('next');}if(e.key==='ArrowLeft'){e.preventDefault();command('previous');}if(e.key==='Escape'){if(state.live&&state.pro?.enabled)toast(t('Esc ne prekida šou u Pro modu. Koristi dugme Zatvori.'));else if(state.live)command('stop');else if(selected){selected=null;render(state);}}
 });

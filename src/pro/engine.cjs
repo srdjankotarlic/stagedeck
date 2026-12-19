@@ -13,6 +13,7 @@ const { qrSvg } = require('./qr.cjs');
 const { DestinationServer, lanAddresses } = require('./server.cjs');
 const { findWindowSource } = require('../window-source.cjs');
 const { removeWindow, presentWindow } = require('../output-covers.cjs');
+const { captureError } = require('../mirror-outputs.cjs');
 
 const MAC = process.platform === 'darwin';
 const FIRST_FRAME_MS = 15000, RESTARTS = 3, RESTART_WINDOW_MS = 20000, PREVIEW_MS = 500, MAX_IMAGE = 6 << 20, MAX_FONT = 5 << 20;
@@ -182,7 +183,7 @@ class ProMode {
       if (generation !== this.generation) return;
       try {
         const frame = JSON.parse(line);
-        if (frame.error) this.failed(Error(frame.error));
+        if (frame.error) this.failed(captureError(frame.error));
         else if (frame.jpeg) this.frame(frame.role, Buffer.from(frame.jpeg, 'base64'));
       } catch (error) { this.failed(error); }
     });

@@ -238,7 +238,9 @@
     "Nastavi": "Continue",
     "Presenter View na Macu traži isključen „Video bez pauze“ u Destinacijama, a na Windowsu dva izlazna monitora. Inače se prikazuje krupan tekst.": "On a Mac, Presenter View needs “Video without pauses” turned off in Destinations; on Windows it needs two output monitors. Otherwise large text is shown.",
     "Video bez pauze": "Video without pauses",
-    "Video i animacije rade i dok koristiš druge programe. Govornik tada vidi beleške krupnim slovima umesto Presenter View-a.": "Videos and animations keep playing while you use other apps. The speaker then sees large-text notes instead of Presenter View."
+    "Video i animacije rade i dok koristiš druge programe. Govornik tada vidi beleške krupnim slovima umesto Presenter View-a.": "Videos and animations keep playing while you use other apps. The speaker then sees large-text notes instead of Presenter View.",
+    "Klikér radi uvek": "Clicker always works",
+    "Page Up i Page Down menjaju slajdove i kad je drugi program napred.": "Page Up and Page Down change slides even when another app is in front."
   },
   "messages": {
     "Dodeljeni ekran nije priključen. Proveri Ekrane pre pokretanja; prikaz neće biti preusmeren na drugi monitor.": "An assigned display is disconnected. Check Displays before starting; output will not be sent to another screen.",
@@ -351,6 +353,7 @@
     "Fajl je oštećen ili nije prezentacija. Prikaz nije promenjen.": "The file is damaged or is not a presentation. Nothing on the screens changed.",
     "Prezentacija je zaštićena lozinkom. Sačuvaj kopiju bez lozinke. Prikaz nije promenjen.": "The presentation is password protected. Save a copy without a password. Nothing on the screens changed.",
     "Zatvori prezentaciju pre promene takta slike.": "Close the presentation before changing the picture rate.",
-    "Zatvori prezentaciju pre ove promene.": "Close the presentation before this change."
+    "Zatvori prezentaciju pre ove promene.": "Close the presentation before this change.",
+    "PowerPoint je zatvorio prikaz. Pokreni prezentaciju ponovo.": "PowerPoint closed the show. Start the presentation again."
   }
 }

@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, dialog, shell, screen, nativeImage, Menu, nativeTheme, systemPreferences, globalShortcut, clipboard, powerMonitor } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, shell, screen, nativeImage, Menu, nativeTheme, systemPreferences, globalShortcut, clipboard, powerMonitor, powerSaveBlocker } = require('electron');
 const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
@@ -8,7 +8,6 @@ const { execFile } = require('node:child_process');
 const { promisify } = require('node:util');
 const runFile = promisify(execFile);
 const { WebSocketServer, WebSocket } = require('ws');
-const AdmZip = require('adm-zip');
 const { makeEvent, deleteEvent, loadLibrary, saveLibrary, collectFiles, allocateFiles, samePath } = require('./library.cjs');
 // The Windows transition test runs StageDeck with simulated Office windows
 // (scripts/fake-powerpoint.cjs). A packaged app always drives real PowerPoint.
@@ -19,7 +18,7 @@ const { placeSource } = require('./source-placement.cjs');
 const { MirrorOutputs } = require('./mirror-outputs.cjs');
 const { OutputCovers, removeWindow } = require('./output-covers.cjs');
 const { ProMode } = require('./pro/engine.cjs');
-const { checkDeck, slideRatio } = require('./pro/deck-file.cjs');
+const { openDeck, checkDeck, slideRatio } = require('./pro/deck-file.cjs');
 const { officeWindows, watchOffice, officeGone } = require('./office-windows.cjs');
 // How long a replaced output stays behind a newly shown one, so the new one is
 // surely on screen before the old one is removed.
@@ -179,7 +178,7 @@ function state() {
   return {
     name: 'StageDeck', version: app.getVersion(), platform: process.platform, theme: library.theme || 'dark', language: language(),
     routing: { controlId: appControlId(), notesIds:outputPlan().notes.map(d=>d.id), slidesIds:outputPlan().slides.map(d=>d.id), audienceId:displayPlan().audience.id, separate:displayPlan().separate, roles:outputPlan().assignments, missing:outputPlan().missing, custom:!!library.displayRoles, mirrors:mirrors?.snapshot()||[], nativeOutputs:projectionPlan?.nativeOutputs||[], captureAllowed:process.platform!=='darwin'||systemPreferences.getMediaAccessStatus('screen')==='granted' },
-    firstRun: !library.setupSeen,
+    firstRun: !library.setupSeen, clicker: library.clicker !== false,
     events: library.events.map(e => ({ id: e.id, name: e.name })),
     current: { ...event(), slots: event().slots.map(s => s ? { ...s, missing: !fs.existsSync(s.path), error: presentMessage(errors.get(s.id) || '') } : null) },
     live, busy, loading, lastError: presentMessage(lastError), pptError: presentMessage(pptError),
@@ -191,7 +190,25 @@ function state() {
 }
 // Device links and speaker data go only to StageDeck's own window.
 const operatorState = (snapshot = state()) => ({ ...snapshot, pro: pro?.state() || { enabled: false } });
+// The system must not dim the screens during a show. Pro mode has its own guard.
+let awake;
+function keepAwake() {
+  const wanted = !!live && !proOn();
+  if (wanted && awake === undefined) awake = powerSaveBlocker.start('prevent-display-sleep');
+  if (!wanted && awake !== undefined) { powerSaveBlocker.stop(awake); awake = undefined; }
+}
+// Mac: a presentation remote sends Page Up and Page Down to the app in front,
+// which need not be StageDeck or PowerPoint. During a show they always turn slides.
+let clickerKeys = false;
+function listenToClicker() {
+  const wanted = process.platform === 'darwin' && !!live && library.clicker !== false && !app.isQuitting;
+  if (wanted === clickerKeys) return;
+  clickerKeys = wanted;
+  for (const [key, direction] of [['PageDown', 'next'], ['PageUp', 'previous']])
+    if (wanted) trace('clicker:' + key, String(globalShortcut.register(key, () => command(direction)))); else globalShortcut.unregister(key);
+}
 function publish() {
+  keepAwake(); listenToClicker();
   pro?.update();
   const snapshot = state();
   if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('state', operatorState(snapshot));
@@ -230,14 +247,13 @@ async function thumbnail(slot) {
   try {
     if (slot.kind === 'pdf') return;
     if (['pptx','pptm','ppsx'].includes(slot.kind)) {
-      const zip = new AdmZip(slot.path);
-      slot.slides = zip.getEntries().filter(e => /^ppt\/slides\/slide\d+\.xml$/.test(e.entryName)).length;
-      const entry = zip.getEntries().find(e => /^docProps\/thumbnail\.(jpeg|jpg|png|wmf)$/i.test(e.entryName));
-      if (entry && !/wmf$/i.test(entry.entryName)) {
-        const buffer = entry.getData();
-        const img = nativeImage.createFromBuffer(buffer);
-        if (!img.isEmpty()) slot.thumbnail = img.resize({ width: 480 }).toDataURL();
-      }
+      // Only the needed parts are read: this also runs while a show is on screen.
+      const deck = openDeck(slot.path);
+      try {
+        slot.slides = deck.names.filter(name => /^ppt\/slides\/slide\d+\.xml$/.test(name)).length;
+        const picture = deck.names.find(name => /^docProps\/thumbnail\.(jpeg|jpg|png)$/i.test(name)), img = picture && nativeImage.createFromBuffer(deck.data(picture));
+        if (img && !img.isEmpty()) slot.thumbnail = img.resize({ width: 480 }).toDataURL();
+      } finally { deck.close(); }
     }
     if (!slot.thumbnail && process.platform === 'darwin') {
       const image = await nativeImage.createThumbnailFromPath(slot.path, { width: 480, height: 270 });
@@ -435,7 +451,7 @@ async function pollPpt() {
       live = null;
     }
   } catch(error){pptError=error.message;}
-  finally { polling = false; publish(); }
+  finally { polling = false; publish(); followTransition(); }
 }
 async function toggle(index) {
   if(app.isQuitting)throw Error('StageDeck se zatvara.');
@@ -552,13 +568,16 @@ async function toggle(index) {
     if(screenChangePending){screenChangePending=false;setImmediate(()=>command('stop'));}}
 }
 let steps = [], stepping = false, proEnd = '';
-// Pro mode: quick presses are all carried out, in order, and a press past the
+// Pro mode and the Mac: quick presses are all carried out, in order, and a press past the
 // last slide stays on it instead of ending the show in front of the audience.
 // While a slide transition runs, PowerPoint for Mac reports slide 0. The slide
 // before it stays the current one until PowerPoint names the new one.
 let moving = false;
 const slideOf = (match, before) => { moving = !(match.slide > 0); return moving ? before || 1 : match.slide; };
-async function navigatePro(direction) {
+// The number and the notes follow as soon as the transition ends.
+let following;
+function followTransition() { clearTimeout(following); if (moving && live && managedPresentation) following = setTimeout(pollPpt, 350); }
+async function navigateQueued(direction) {
   if (!live || (busy && !stepping)) return { ok: true };
   if (steps.length < 30) steps.push(direction);
   if (stepping) return { ok: true };
@@ -571,20 +590,20 @@ async function navigatePro(direction) {
       if (moving) { const now = (await ppt.execute('status')).windows?.find(w => samePath(w.path, live.path)); if (now) live = { ...live, slide: slideOf(now, live.slide) }; }
       const last = process.platform === 'darwin' && step === 'next' && live.slide >= pro.lastSlide(total);
       if (step === 'previous' || !last) proEnd = ''; else if (proEnd === live.path) continue;
-      if (last) pro.hold();
+      const shown = outputs(); if (last) shown.hold();
       try {
         await ppt.execute(step, live.path, '', { window: windowShow });
         const match = (await ppt.execute('status')).windows?.find(w => samePath(w.path, live.path));
-        if (last && match && (/done/i.test(match.state) || match.slide > total)) { trace('pro:past-end', match.state); await ppt.execute('previous', live.path, '', { window: windowShow }); steps = steps.filter(s => s !== 'next'); proEnd = live.path; await pro.settle(); }
+        if (last && match && (/done/i.test(match.state) || match.slide > total)) { trace('pro:past-end', match.state); await ppt.execute('previous', live.path, '', { window: windowShow }); steps = steps.filter(s => s !== 'next'); proEnd = live.path; await shown.settle(); }
         else if (match) live = { ...live, slide: slideOf(match, live.slide), state: match.state };
-      } finally { if (last) pro.unhold(); }
+      } finally { if (last) shown.unhold(); }
       publish();
     }
     return { ok: true };
-  } finally { steps = []; stepping = false; busy = false; publish(); }
+  } finally { steps = []; stepping = false; busy = false; publish(); followTransition(); }
 }
 async function navigate(direction) {
-  if (proOn() && !(busy && loading)) return navigatePro(direction);
+  if ((proOn() || process.platform === 'darwin') && !(busy && loading)) return navigateQueued(direction);
   if (busy && loading && outputVisible) { queuedDirection = direction; return { ok: true }; }
   if (!live || busy) return { ok: true };
   busy = true;
@@ -706,6 +725,7 @@ async function command(name, payload = {}) {
         if (!['light','dark'].includes(payload.theme)) throw Error('Nepostojeća tema.');
         library.theme = payload.theme; nativeTheme.themeSource = payload.theme;
         mainWindow?.setBackgroundColor(payload.theme === 'dark' ? '#171b23' : '#f4f5f7'); persist(); break;
+      case 'clicker': library.clicker = payload.on === true; persist(); break;
       case 'setup-seen': library.setupSeen = true; persist(); break;
       case 'desktop-shortcut': return await createDesktopShortcut();
       case 'display': library.displayId = Number(payload.id); persist(); break;
@@ -900,7 +920,7 @@ app.on('activate', () => { if (!mainWindow || mainWindow.isDestroyed()) createMa
 let quitAllowed = false;
 app.on('before-quit', e => {
   // Cmd+Q during a Pro show asks first: it would take every screen down.
-  if (proOn() && live && !quitAllowed && !app.isQuitting) {
+  if (proOn() && (live || busy) && !quitAllowed && !app.isQuitting) {
     e.preventDefault(); mainWindow?.show();
     dialog.showMessageBox(mainWindow, { type: 'warning', message: t('Prezentacija je uživo. Zatvoriti StageDeck?'), detail: t('Svi ekrani će se ugasiti.'), buttons: [t('Nastavi šou'), t('Zatvori StageDeck')], defaultId: 0, cancelId: 0 }).then(({ response }) => { if (response === 1) { quitAllowed = true; app.quit(); } });
     return;

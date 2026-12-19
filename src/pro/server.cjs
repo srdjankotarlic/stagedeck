@@ -22,7 +22,7 @@ const HEADERS = {
   'Content-Security-Policy': "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self' ws:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
   'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'Cache-Control': 'no-store'
 };
-const TRIES = 10, BLOCK_MS = 60000, AUTH_MS = 10000, MAX_CLIENTS = 30, FRAME_MS = 50, MAX_BUFFER = 1 << 20;
+const TRIES = 10, BLOCK_MS = 60000, AUTH_MS = 10000, MAX_CLIENTS = 30, FRAME_MS = 33, MAX_BUFFER = 300 << 10;
 const ROLE_BYTES = { slides: 1, notes: 2, next: 3 };
 
 // Only an address typed as a number can be this computer on the local network;

@@ -16,13 +16,14 @@ function openDeck(file) {
       entries.set(list.toString('utf8', i + 46, i + 46 + name), { method: list.readUInt16LE(i + 10), size: list.readUInt32LE(i + 20), offset: list.readUInt32LE(i + 42) });
       i += 46 + name + list.readUInt16LE(i + 30) + list.readUInt16LE(i + 32);
     }
+    const data = name => {
+      const entry = entries.get(name); if (!entry || entry.size > 32 << 20) return null;
+      const head = at(entry.offset, 30), bytes = at(entry.offset + 30 + head.readUInt16LE(26) + head.readUInt16LE(28), entry.size);
+      return entry.method === 8 ? zlib.inflateRawSync(bytes) : bytes;
+    };
     return {
-      has: name => entries.has(name), close: () => fs.closeSync(handle),
-      read: name => {
-        const entry = entries.get(name); if (!entry || entry.size > 32 << 20) return '';
-        const head = at(entry.offset, 30), data = at(entry.offset + 30 + head.readUInt16LE(26) + head.readUInt16LE(28), entry.size);
-        return (entry.method === 8 ? zlib.inflateRawSync(data) : data).toString('utf8');
-      }
+      names: [...entries.keys()], data, read: name => data(name)?.toString('utf8') || '',
+      has: name => entries.has(name), close: () => fs.closeSync(handle)
     };
   } catch (error) { fs.closeSync(handle); throw error; }
 }

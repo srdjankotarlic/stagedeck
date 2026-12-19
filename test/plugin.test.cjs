@@ -23,3 +23,15 @@ for(const native of [false,true])test((native?'Windows native':'JavaScript')+' p
   sdClient.send(JSON.stringify({event:'didReceiveSettings',context:'last-key',payload:{settings:{slot:4}}}));
   await waitFor(()=>events.some(m=>m.event==='setImage'&&m.payload.image==='image-4'));
 });
+
+test('the plugin finds the app that is open when the other one left its file behind',async t=>{
+  const closed=fs.mkdtempSync(path.join(os.tmpdir(),'stagedeck-closed-')),open=fs.mkdtempSync(path.join(os.tmpdir(),'stagedeck-open-'));
+  const sd=new WebSocketServer({port:0}),bridge=new WebSocketServer({port:0}),unused=new WebSocketServer({port:0});
+  await Promise.all([sd,bridge,unused].map(server=>new Promise(r=>server.on('listening',r))));
+  fs.writeFileSync(path.join(closed,'bridge.json'),JSON.stringify({port:unused.address().port,token:'old'}));await new Promise(r=>unused.close(r));
+  fs.writeFileSync(path.join(open,'bridge.json'),JSON.stringify({port:bridge.address().port,token:'good'}));
+  let hello=0;bridge.on('connection',socket=>socket.on('message',raw=>{if(JSON.parse(raw).type==='hello')hello++;}));
+  const child=spawn(process.execPath,[path.join(__dirname,'../plugin/com.stagedeck.presentations.sdPlugin/plugin.cjs'),'-port',String(sd.address().port),'-pluginUUID','p','-registerEvent','registerPlugin','-info','{"devices":[]}'],{env:{...process.env,STAGEDECK_TEST_DATA:[closed,open].join(path.delimiter)},stdio:'ignore'});
+  t.after(()=>{child.kill();for(const c of [...sd.clients,...bridge.clients])c.terminate();sd.close();bridge.close();for(const d of [closed,open])fs.rmSync(d,{recursive:true,force:true});});
+  await waitFor(()=>hello===1);
+});

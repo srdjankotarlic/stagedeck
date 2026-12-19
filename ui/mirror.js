@@ -35,7 +35,7 @@ if(native){
  function plan(){if(turn)return;turn=requestAnimationFrame(show);late=setTimeout(show,120);}
  async function draw(frame){
   if(frozen)return;if(decoding){waiting.push(frame);if(waiting.length>2)waiting.shift();return;}decoding=true;
-  try{const bytes=Uint8Array.from(atob(frame.jpeg),c=>c.charCodeAt(0)),image=await createImageBitmap(new Blob([bytes],{type:'image/jpeg'}));line.push({frame,image});if(line.length>2)line.shift().image.close();plan();
+  try{const image=await createImageBitmap(new Blob([frame.jpeg],{type:'image/jpeg'}));line.push({frame,image});if(line.length>2)line.shift().image.close();plan();
   }catch(error){window.output.failed(error.message);}finally{decoding=false;if(waiting.length)draw(waiting.shift());}
  }
  window.output.onFrame(draw);

@@ -82,7 +82,10 @@ int main(int argc,const char *argv[]){@autoreleasepool{
   for(NSString *role in roles){SCWindow *source=nil;
    for(SCWindow *window in content.windows){if(![window.owningApplication.bundleIdentifier.lowercaseString isEqualToString:@"com.microsoft.powerpoint"])continue;
     NSString *title=[[window.title precomposedStringWithCanonicalMapping].lowercaseString stringByReplacingOccurrencesOfString:@" [compatibility mode]" withString:@""];
-    if(![title containsString:[NSString stringWithFormat:@"[%@]",name]])continue;
+    // With the file's extension when Finder shows extensions.
+    if(![title containsString:[NSString stringWithFormat:@"[%@]",name]]&&![title containsString:[NSString stringWithFormat:@"[%@.",name]])continue;
+    // A show in a window has one such window; its other words depend on PowerPoint's language.
+    if(argc>4&&[role isEqualToString:@"slides"]&&![title hasPrefix:name]){source=window;break;}
     if(([role isEqualToString:@"notes"]&&[title containsString:@"presenter view"])||([role isEqualToString:@"slides"]&&[title containsString:@"slide show"])){source=window;break;}}
    if(!source){sendJSON(@{@"error":[NSString stringWithFormat:@"PowerPoint %@ window not found",role]});exit(3);}
    SCContentFilter *filter=[[SCContentFilter alloc] initWithDesktopIndependentWindow:source];
