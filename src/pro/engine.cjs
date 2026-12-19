@@ -85,7 +85,9 @@ class ProMode {
     for (const [id, entry] of [...this.windows]) if (entry.display && entry.display.id === this.host.controlId()) { this.windows.delete(id); this.sinks.delete(id); entry.closing = true; removeWindow(entry.window); }
     this.clearFrames(); return this.sync();
   }
-  // The operator's own screen, when an output is about to open there.
+  // The operator's own screen, while it carries an output of this show.
+  ownScreen() { const plan = this.activePlan(); return plan.hosts.filter((d, i, all) => d.id === plan.control.id && all.indexOf(d) === i); }
+  // The same, when the output is about to open.
   openingOnControls() {
     const plan = this.plan(), open = [...this.windows.values()].some(w => w.display?.id === plan.control.id && !w.window.isDestroyed());
     return open ? [] : plan.hosts.filter((d, i, all) => d.id === plan.control.id && all.indexOf(d) === i);
@@ -319,7 +321,7 @@ class ProMode {
     window.webContents.on('render-process-gone', () => { if (!entry.closing && !this.closed && !window.isDestroyed()) window.webContents.reload(); });
     try { await window.loadFile(path.join(__dirname, '../../ui/pro/destination.html')); } catch (error) { if (!window.isDestroyed()) throw error; return; }
     if (window.isDestroyed()) return;
-    if (process.platform === 'win32' && display) await presentWindow(window); else { window.showInactive(); if (display) window.moveTop(); }
+    if (process.platform === 'win32' && display) await presentWindow(window, undefined, () => this.host.coverFirst(display.id)); else { window.showInactive(); if (display) { window.moveTop(); this.host.coverFirst(display.id); } }
     if (old) { old.closing = true; removeWindow(old.window); }
   }
   async syncServer(wanted) {

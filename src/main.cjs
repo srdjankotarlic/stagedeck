@@ -356,7 +356,8 @@ async function stopLive({switching=false,nextKind=''}={}) {
   if(current?.kind==='pdf'){
     if(switching&&!proOn())covers.hold(detachPdfOutputs());else await closePdfOutputs();
   }else if(current){
-    const displays=outputDisplays('pptx');
+    // A Pro output on the operator's own screen goes away after the show: PowerPoint must not be seen there while it closes.
+    const displays=proOn()&&!switching?pro.ownScreen():outputDisplays('pptx');
     if(switching){
       covers.hold(outputs()?.freeze()||[]);
       // PowerPoint draws a native Windows output itself: keep a still of it.
@@ -890,7 +891,7 @@ app.whenReady().then(async () => {
   mirrors.trace=trace;
   ipcMain.on('output:stop',event=>{if(mirrors.outputs.has(event.sender.id))command('stop');});
   pro=new ProMode({
-    userData: app.getPath('userData'), pdfWindows, library: () => library, event, persist, publish, command, warn: error => { lastError = error.message; publish(); },
+    userData: app.getPath('userData'), pdfWindows, library: () => library, event, persist, publish, command, warn: error => { lastError = error.message; publish(); }, coverFirst: id => covers.raise(id),
     slots: () => event().slots.map(s => s && { ...s, missing: !fs.existsSync(s.path) }), show: () => ({ live, loading, busy }), roles: () => rolePlan(screen.getAllDisplays(), appControlId(), library).assignments,
     controlId: () => projectionPlan?.appControlId || appControlId(), language, translate: t, present: presentMessage, showControls: () => showControls(),
     sendMain: (...message) => { if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send(...message); }, captureFailed: error => mirrors.onFailure(error),
