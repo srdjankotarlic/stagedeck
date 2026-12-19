@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StageDeck user guide: install, connect, Pro mode, speakers and tablets</title>
+<meta name="description" content="Step-by-step StageDeck guide with pictures: install on Windows and Mac, connect projector, mixer, tablet and Stream Deck, let speakers pick themselves, and run video at 50 or 60 Hz.">
+<link rel="canonical" href="https://srdjankotarlic.github.io/stagedeck/guides/stagedeck-user-guide.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="StageDeck user guide: install, connect, Pro mode, speakers and tablets">
+<meta property="og:description" content="Step-by-step StageDeck guide with pictures: install on Windows and Mac, connect projector, mixer, tablet and Stream Deck, let speakers pick themselves, and run video at 50 or 60 Hz.">
+<meta property="og:image" content="https://srdjankotarlic.github.io/stagedeck/media/stagedeck-social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#10141e">
+<link rel="icon" href="../media/stagedeck-icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="bar wrap">
+  <a class="brand" href="../"><img src="../media/stagedeck-icon.svg" width="31" height="31" alt="">StageDeck</a>
+  <nav aria-label="Main navigation"><a href="../#demo">Demo</a><a href="../#guides">Guides</a><a href="https://github.com/srdjankotarlic/stagedeck">GitHub ↗</a></nav>
+</header>
+<main class="wrap guide">
+<p class="eyebrow">StageDeck 0.7.0 · user guide</p>
+<h1>Install, connect and run your show</h1>
+<p class="lead">Everything from the first install to a show with twelve speakers, tablets and up to ten destinations. <a href="https://github.com/srdjankotarlic/stagedeck/blob/main/INSTALL-SR.md">Uputstvo na srpskom</a>.</p>
+<p><a href="#1-install">1. Install</a> · <a href="#2-connect-the-equipment">2. Connect the equipment</a> · <a href="#3-your-first-show">3. Your first show</a> · <a href="#4-pro-mode-speakers-tablets-and-up-to-10-destinations">4. Pro mode: speakers, tablets and up to 10 destinations</a> · <a href="#5-video-and-animations">5. Video and animations</a> · <a href="#6-before-the-audience-comes-in">6. Before the audience comes in</a> · <a href="#7-if-something-does-not-work">7. If something does not work</a></p>
+<p>Download the ZIP for your system from the store where you bought StageDeck ($3 once: <a href="https://srdjankotarlic.itch.io/stagedeck">itch.io</a>, <a href="https://kotagimna.gumroad.com/l/stagedeck">Gumroad</a> or <a href="https://github.com/sponsors/srdjankotarlic/sponsorships?tier_id=697321">GitHub Sponsors</a>). Both ZIPs include StageDeck, the Elgato plugin and the 32-key Stream Deck XL profile.</p>
+<h2 id="1-install">1. Install</h2>
+<h3 id="windows-10-11-x64">Windows 10/11, x64</h3>
+<ol><li>Right-click <strong>StageDeck-Windows.zip</strong> and choose <strong>Extract All</strong>.</li><li>Open the extracted folder and double-click <strong>Install-StageDeck.cmd</strong>. Approve the administrator prompt. It installs StageDeck and the Stream Deck plugin.</li><li>If SmartScreen warns about an unknown publisher, choose <strong>More info → Run anyway</strong>.</li><li>Start <strong>StageDeck</strong> from the desktop or the Start menu.</li></ol>
+<p>Manual install: run <code>StageDeck-Setup.exe</code>, then open the plugin in the <code>Elgato</code> folder if you use a Stream Deck. Unattended: <code>Install-StageDeck.cmd -NoPause</code> from an elevated prompt.</p>
+<h3 id="macos-13-or-later-intel-and-apple-silicon">macOS 13 or later, Intel and Apple Silicon</h3>
+<ol><li>Open <strong>StageDeck-Mac.zip</strong>, then <strong>StageDeck.dmg</strong>, and drag <strong>StageDeck</strong> into <strong>Applications</strong>. Replace the old version if you are updating.</li><li>Start StageDeck. This build is not notarized by Apple: if macOS blocks it, open <strong>System Settings → Privacy &amp; Security</strong> and click <strong>Open Anyway</strong>. Keep the other protections on.</li><li>For PowerPoint, allow <strong>Accessibility</strong>, <strong>Automation</strong> and <strong>Screen &amp; System Audio Recording</strong> when macOS asks, then start StageDeck again. PDFs need no permissions.</li></ol>
+<h3 id="powerpoint-and-stream-deck">PowerPoint and Stream Deck</h3>
+<ul><li>PowerPoint files need the desktop Microsoft PowerPoint app. PDFs play without Office.</li><li>Stream Deck is optional (Elgato app 6.6 or later). Open <strong>Settings → Install plugin</strong> and approve it in the Elgato app. If the StageDeck XL profile does not appear, click <strong>Import profile</strong>. Update the plugin when you update StageDeck.</li></ul>
+<p><strong>Updating from an older version:</strong> install over it. Your events, names, key labels and display roles stay. Pro mode is off until you switch it on, so StageDeck first looks as you left it.</p>
+<h2 id="2-connect-the-equipment">2. Connect the equipment</h2>
+<table><tr><th>What</th><th>Where</th></tr><tr><td>Your screen</td><td>The laptop or monitor with the StageDeck window. The audience never sees it.</td></tr><tr><td>Audience</td><td>HDMI or DisplayPort to the projector, LED processor or video mixer.</td></tr><tr><td>Speaker</td><td>A second video output, a touch screen, or a tablet or laptop on the same network (Pro).</td></tr><tr><td>Sound</td><td>Plays from PowerPoint to the sound output chosen in Windows or macOS. StageDeck does not change it.</td></tr><tr><td>Stream Deck, clicker</td><td>USB, into the same computer.</td></tr></table>
+<p>Set the displays to <strong>Extend</strong>, not duplicate or mirror.</p>
+<h2 id="3-your-first-show">3. Your first show</h2>
+<ol><li>Drag PowerPoint and PDF files onto the grid, or choose <strong>Link folder</strong>.</li><li>Open <strong>Displays</strong>, click <strong>Identify displays</strong> and give each screen a role: <strong>Slides</strong>, <strong>Presenter View</strong> or <strong>Controls only</strong> (up to three screens).</li><li>Click a presentation to select it, then press <strong>GO</strong>. Nothing goes live before GO.</li><li>Change slides with <strong>Previous</strong> / <strong>Next</strong>, the keyboard, a clicker or the Stream Deck. End with <strong>Close</strong>.</li></ol>
+<p>If every screen is in use, <strong>Ctrl+Shift+Space</strong> (Windows) or <strong>Cmd+Shift+Space</strong> (Mac) brings the controls forward.</p>
+<figure><a href="../media/cue-presentation-with-go.webp"><img loading="lazy" src="../media/cue-presentation-with-go.webp" alt="A selected presentation with the GO button"></a><figcaption>Select a presentation, then GO.</figcaption></figure>
+<figure><a href="../media/powerpoint-presenter-view-display-routing.webp"><img loading="lazy" src="../media/powerpoint-presenter-view-display-routing.webp" alt="Display settings with roles per monitor"></a><figcaption>Displays: one role for each screen.</figcaption></figure>
+<h2 id="4-pro-mode-speakers-tablets-and-up-to-10-destinations">4. Pro mode: speakers, tablets and up to 10 destinations</h2>
+<p>Pro mode is included. Switch on <strong>Pro</strong> at the bottom left while nothing is live. Switch it off and StageDeck works in the ordinary way again.</p>
+<h3 id="destinations">Destinations</h3>
+<p>Open <strong>Destinations</strong> and add every place that shows something: a connected monitor, a tablet, phone or laptop on the network, or a rehearsal window on your own screen. Up to 10 in total. Give each one a content, and change it at any time, even live:</p>
+<table><tr><th>Content</th><th>Use it for</th></tr><tr><td><strong>Slides</strong></td><td>The audience</td></tr><tr><td><strong>Stage View</strong></td><td>The speaker: picks their name, sees notes and the next slide, changes slides</td></tr><tr><td><strong>Presenter View</strong></td><td>A speaker monitor with notes and slides, without the list of speakers</td></tr><tr><td><strong>Logo</strong> / <strong>Black</strong> / <strong>Off</strong></td><td>A screen that waits</td></tr></table>
+<p>PowerPoint needs at least one connected output monitor. PDFs can also play only to network devices.</p>
+<figure><a href="../media/pro-destinations.webp"><img loading="lazy" src="../media/pro-destinations.webp" alt="Pro mode with four destinations and their contents"></a><figcaption>Each destination has its own content. Switch on Pro at the bottom left.</figcaption></figure>
+<h3 id="a-tablet-phone-or-laptop">A tablet, phone or laptop</h3>
+<ol><li>Add <strong>Tablet, phone or laptop</strong>.</li><li>Scan the QR code with the device, or open the address and type the code. No app to install.</li><li>The device must be on the same network. Use your own router, not guest Wi-Fi. If Windows Firewall asks, allow StageDeck on private networks.</li><li><strong>New code</strong> disconnects the old device at once.</li></ol>
+<figure style="max-width:280px"><a href="../media/pro-stage-view-phone.webp"><img loading="lazy" src="../media/pro-stage-view-phone.webp" alt="Stage View on a phone"></a><figcaption>Stage View also fits a phone.</figcaption></figure>
+<h3 id="stage-view-the-speaker-picks-themselves">Stage View: the speaker picks themselves</h3>
+<ol><li>Open <strong>Stage View</strong> and add 1 to 12 speakers. Choose a presentation for each. A photo is optional.</li><li>Choose colors, font, logo and background so the screen matches the event.</li><li>Choose who starts a presentation:<ul><li><strong>With my approval</strong> (default): the speaker taps their name, you get a request and approve it.</li><li><strong>On their own</strong>: it starts at once, but never replaces a presentation that is live.</li><li><strong>Only I start it</strong>: the speaker only watches.</li></ul></li><li>The speaker chooses <strong>Notes</strong> or <strong>Slide</strong>, then changes slides with touch, mouse or a clicker.</li></ol>
+<figure><a href="../media/pro-stage-view-editor.webp"><img loading="lazy" src="../media/pro-stage-view-editor.webp" alt="Stage View editor with speakers, presentations and colors"></a><figcaption>You: speakers, presentations and look.</figcaption></figure>
+<figure><a href="../media/pro-stage-view-tablet.webp"><img loading="lazy" src="../media/pro-stage-view-tablet.webp" alt="Six speaker cards on a tablet"></a><figcaption>The speaker: tap your name.</figcaption></figure>
+<figure><a href="../media/pro-speaker-ready.webp"><img loading="lazy" src="../media/pro-speaker-ready.webp" alt="Speaker card with a choice of notes or slide and Ask to start"></a><figcaption>Choose notes or slide, then ask to start.</figcaption></figure>
+<figure><a href="../media/pro-approve-request.webp"><img loading="lazy" src="../media/pro-approve-request.webp" alt="Request to start in the StageDeck window"></a><figcaption>You approve or decline.</figcaption></figure>
+<figure><a href="../media/pro-speaker-live.webp"><img loading="lazy" src="../media/pro-speaker-live.webp" alt="Current and next slide with navigation on the tablet"></a><figcaption>Live: current slide, next slide, navigation.</figcaption></figure>
+<h3 id="you-stay-in-control">You stay in control</h3>
+<ul><li><strong>Black out audience</strong> hides the slides from the audience; the speaker still sees them.</li><li><strong>Lock Stage</strong> turns off every button on the speaker's screens.</li><li><strong>Message to the stage</strong> shows a note such as "5 minutes left" to the speaker only.</li><li><strong>GO</strong>, <strong>Next</strong>, <strong>Previous</strong> and <strong>Close</strong> always work. Esc does not end a show in Pro mode.</li></ul>
+<figure><a href="../media/pro-live-control.webp"><img loading="lazy" src="../media/pro-live-control.webp" alt="Live show with three network destinations"></a><figcaption>The operator sees and switches everything.</figcaption></figure>
+<figure><a href="../media/pro-message-to-speaker.webp"><img loading="lazy" src="../media/pro-message-to-speaker.webp" alt="A 5 minutes left message above the slide on the tablet"></a><figcaption>“5 minutes left” on the speaker’s screen only.</figcaption></figure>
+<h2 id="5-video-and-animations">5. Video and animations</h2>
+<ul><li><strong>Picture rate</strong> (Pro, in Destinations): choose 50 Hz for 25/50 fps video and 60 Hz for 30/60 fps. Match your video mixer. On a Mac, StageDeck also sets the output monitors to that rate.</li><li><strong>Video without pauses</strong> (Mac, Pro, on by default): video and animations keep playing while you use other apps. The speaker sees large-text notes. The slide is enlarged by about 6% on a 1080p output.</li><li>For PowerPoint's own Presenter View on a Mac, or the sharpest small text, switch <strong>Video without pauses</strong> off. PowerPoint then pauses video when another app comes to the front.</li><li>For the steadiest picture prepare clips in <strong>25 or 30 fps</strong>. 50 and 60 fps clips play, but PowerPoint may skip some frames.</li><li><strong>Clicker always works</strong> (Mac, in Settings, on by default): Page Up and Page Down change slides even when another app is in front. During a show do not use these keys for anything else, or switch it off.</li></ul>
+<h2 id="6-before-the-audience-comes-in">6. Before the audience comes in</h2>
+<ul><li>Open every presentation once on the show computer. Play every video with sound.</li><li>Check each screen with <strong>Identify displays</strong>.</li><li>Try the clicker, the Stream Deck and the tablet.</li><li>Connect the charger and switch off notifications and sleep.</li><li>Lock the layout with the lock icon.</li></ul>
+<p>Do not unplug an output during a show: if the monitor disappears, StageDeck stops the output instead of moving it to another screen. Reconnect it and press <strong>GO</strong>.</p>
+<h2 id="7-if-something-does-not-work">7. If something does not work</h2>
+<table><tr><th>Problem</th><th>What to do</th></tr><tr><td>GO reports that PowerPoint is not ready</td><td>Close any open dialog in PowerPoint and press GO again.</td></tr><tr><td>Mac: no PowerPoint picture</td><td>Check the three permissions above, then restart StageDeck.</td></tr><tr><td>The tablet does not connect</td><td>Same network? Allowed in the firewall? Try <strong>New code</strong>.</td></tr><tr><td>Stream Deck keys say "Open StageDeck"</td><td>Start StageDeck and update the plugin in <strong>Settings</strong>.</td></tr><tr><td>Anything else</td><td><strong>Settings → Copy details</strong>, then open an <a href="https://github.com/srdjankotarlic/stagedeck/issues">issue</a>. Review the text before posting it.</td></tr></table>
+<p><strong>Settings → Language</strong> switches between English and Serbian. <strong>Light</strong> and <strong>Dark</strong> are at the bottom left.</p>
+<div class="actions">
+  <a class="button solid" href="https://srdjankotarlic.itch.io/stagedeck">Buy StageDeck · $3 once</a>
+  <a class="button outline" href="https://github.com/sponsors/srdjankotarlic/sponsorships?tier_id=697321">Buy with GitHub Sponsors · $3</a>
+</div>
+<p>StageDeck costs $3 once for Windows 10/11 and macOS 13+: <a href="https://srdjankotarlic.itch.io/stagedeck">itch.io</a> or <a href="https://github.com/sponsors/srdjankotarlic/sponsorships?tier_id=697321">GitHub Sponsors</a>. The source code is open (MIT). <a href="https://github.com/srdjankotarlic/stagedeck/blob/main/FAQ.md">FAQ</a> · <a href="https://github.com/srdjankotarlic/stagedeck/blob/main/QUICKSTART.md">5-minute quickstart</a></p>
+<p><strong>More guides:</strong> <a href="switch-between-powerpoint-presentations.html">switch between presentations without showing the desktop</a> · <a href="presenter-view-on-wrong-screen.html">Presenter View on the wrong screen</a> · <a href="conference-presentation-playback.html">conference presentation playback</a></p>
+</main>
+<footer class="foot"><div class="wrap foot-inner"><span>StageDeck · MIT licensed</span><span>Independent project. Not affiliated with Elgato or Microsoft.</span><a href="https://github.com/srdjankotarlic/stagedeck/issues">Issues ↗</a></div></footer>
+</body>
+</html>
