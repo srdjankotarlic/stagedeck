@@ -35,6 +35,10 @@ Open **Displays** and click **Identify displays**. Every screen shows its number
 
 **Settings → Install plugin**, approve it in the Elgato app, then select the **StageDeck XL** profile. Key 1 = slot 1. Press once to go live, and again to close.
 
+## Optional: Pro mode
+
+Switch on **Pro** at the bottom left for speakers who pick themselves, tablets by QR code and up to 10 destinations. [Guide with pictures](https://srdjankotarlic.github.io/stagedeck/guides/stagedeck-user-guide.html).
+
 ## Show-day checklist
 
 - [ ] Every deck opened once on the show computer, with fonts and videos checked

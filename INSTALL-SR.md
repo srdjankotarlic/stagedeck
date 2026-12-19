@@ -1,62 +1,109 @@
-StageDeck Windows 0.5.6 / Mac 0.5.1 — ekrani, samostalan rad i nazivi
+# StageDeck: instalacija i rad
 
-EKRANI
-Klikni „Ekrani“ u gornjem delu aplikacije.
-Svaki priključeni monitor ima broj, naziv i rezoluciju. „Identifikuj ekrane“ prikazuje iste brojeve na fizičkim ekranima.
-Za svaki od najviše tri ekrana izaberi:
-- Samo kontrole: bez projekcije sa StageDecka.
-- Notes: živi prikaz izvornog PowerPoint Presenter Viewa sa beleškama.
-- Slajdovi: živi prikaz PowerPoint slajdova za publiku.
-Ista uloga može biti na jednom, dva ili sva tri ekrana. Na primer laptop → Samo kontrole, ekran 2 → Notes, ekran 3 → Slajdovi.
-Raspored se pamti. Tokom aktivne prezentacije je zaključan; prvo zatvori prikaz da ga izmeniš.
-Ako nijedan izlaz nije izabran, prezentacija se ne pokreće. Ako dodeljeni ekran nije povezan, aplikacija ne preusmerava sadržaj na drugi ekran.
-Prikazi pokrivaju izabrani monitor i čuvaju proporcije sadržaja; različiti odnosi stranica daju crne trake umesto isecanja.
-PDF podržava više istovremenih Slajdovi izlaza. Ekrani dodeljeni Notes ulozi ostaju bez PDF projekcije; ne moraš da menjaš raspored kad pređeš sa PowerPointa na PDF. Potreban je bar jedan Slajdovi ekran.
+Uputstvo sa slikama (engleski): https://srdjankotarlic.github.io/stagedeck/guides/stagedeck-user-guide.html
 
-BEZ STREAM DECKA
-Stream Deck nije potreban. Ubaci fajl i klikni njegovu sliku da je izabereš. Prezentacija kreće tek kada pritisneš GO. Klik ili dvoklik na karticu ne pokreće i ne zaustavlja prikaz.
-Za završetak koristi Zatvori. Dugmad levo/desno menjaju slajdove. Stream Deck taster zadržava pokretanje i potpuno zatvaranje jednim pritiskom.
-Ako su svi monitori zauzeti izlazima, pomeri miš na izlazu da se pojave „Kontrole“ i „Zatvori“.
-Prečica Cmd+Shift+Space (Mac) ili Ctrl+Shift+Space (Windows) vraća glavni prozor sa kontrolama. Escape zaustavlja prikaz.
-Notes izlazi su kopije izvornog PowerPoint prozora; za upravljanje koristi StageDeck ili postojeći prezenter/clicker.
+Preuzmi ZIP za svoj sistem tamo gde si kupio StageDeck. Oba paketa sadrže aplikaciju, Elgato dodatak i Stream Deck XL profil sa 32 tastera.
 
-DVA NAZIVA
-Pri ubacivanju prezentacija automatski dobija naziv fajla, bez nastavka .pptx/.pdf.
-Klik na naziv ispod slike menja ime u aplikaciji: Enter čuva, Escape odustaje.
-Klik na mali red sa ikonicom tastature otvara „Natpis na tasteru“. Dostupno je i desnim klikom.
-Tu možeš upisati N23, GOVORNIK 1 ili nekoliko redova. Izaberi Samo tekst za krupan natpis preko celog tastera ili Slika + tekst za pregled prezentacije. Slova imaju Auto i veličine do 64 px; duži natpis se smanjuje da stane. Pregled pokazuje stvarni izgled pre čuvanja.
-Puni naziv prezentacije u aplikaciji ostaje sačuvan. Natpis se odmah prikazuje i na kartici i na Stream Decku, ako je povezan.
-„Vrati naziv“ uklanja poseban natpis i ponovo koristi naziv iz aplikacije.
-Originalni fajl se ne preimenuje. Zaključan raspored moraš otključati za izmene.
+## 1. Instalacija
 
-MAC INSTALACIJA I DOZVOLE
-Otvori StageDeck.dmg i prevuci StageDeck u Applications.
-Paket podržava Intel i Apple Silicon uz macOS 13 ili noviji; razvojni alati nisu potrebni.
-Ikonica se pravi i na radnoj površini. Svetla/tamna tema biraju se dole levo.
-Za kontrolu PowerPointa potrebni su Automation i Accessibility. Za raspoređivanje živih PowerPoint prikaza potrebna je dozvola za StageDeck u System Settings → Privacy & Security → Screen & System Audio Recording (na starijim sistemima Screen Recording).
-Kopiraju se isključivo prozori izabranog PowerPoint dokumenta. Slike ostaju lokalno; nema slanja na server ili drugi računar. Zvuk reprodukuje sam PowerPoint, jednom.
-Mac izdanje koristi stalan lokalni sertifikat za potpisivanje. Buduće verzije koriste isti identitet, da svaka izmena ne bi poništavala dozvole. Sertifikat nije sistemski instaliran kao pouzdan koren i izdanje nema Apple Developer ID/notarizaciju. Prva instalacija i dalje zahteva standardna macOS odobrenja.
+### Windows 10/11, x64
 
-WINDOWS
-Pokreni Install-StageDeck.cmd (ili StageDeck-Setup.exe za ručnu instalaciju). Instalacija pravi desktop i Start meni prečice.
-Potreban je Windows 10/11 x64 i desktop Microsoft PowerPoint. Windows PowerShell se koristi za COM integraciju.
-Windows 0.5.2 čeka spremnost Presenter View prozora do 15 sekundi, proverava položaje izvornih prozora i ponavlja Office pozive kada je PowerPoint zauzet. Negativni 32-bitni HWND identifikatori pravilno se povezuju sa Windows izlazom. Ako se greška ponovi, Podešavanja → Kopiraj detalje kopira fazu greške, Office odgovor i stanje dodatka; token veze se ne kopira.
-Windows 0.5.6 podržava i Office COM objekte koji nemaju HWND svojstvo: stvarni prozori se povezuju sa izabranim dokumentom i geometrijom slideshowa. Na Windows 11 23H2 računaru sa dva 1920×1080 monitora potvrđeni su PowerPoint 2010 x64, slajdovi, izvorni Presenter View sa beleškama, navigacija i potpuno zatvaranje. Ovo ne potvrđuje druge Office verzije, druga skaliranja ili firmin laptop; pre događaja proveri isti paket na tom računaru.
-Za stvarnu proveru otvori resources\validation\Proveri Windows.cmd u instalacionom folderu StageDecka. Test koristi zasebnu biblioteku i test prezentaciju: proverava izbor + GO, krupan natpis, stvarni PowerPoint, promenu slike na izlazima, zatvaranje i Stream Deck protokol. Privremeno zauzima ekrane; ne pokreći ga tokom događaja. Izveštaj StageDeck-provera-*.json ostaje na Desktopu. Ova provera sama ne potvrđuje sve verzije Windowsa i rasporede monitora.
-Izdanje nema komercijalni Windows potpis.
+1. Desni klik na **StageDeck-Windows.zip**, pa **Extract All**.
+2. U raspakovanom folderu dvaput klikni **Install-StageDeck.cmd** i potvrdi administratorski upit. Instaliraju se i aplikacija i Stream Deck dodatak.
+3. Ako SmartScreen upozori na nepoznatog izdavača, izaberi **More info → Run anyway**.
+4. Pokreni **StageDeck** sa radne površine.
 
-OPCIONI STREAM DECK
-Instaliraj zvaničnu Elgato Stream Deck aplikaciju 6.6 ili noviju.
-U StageDeck podešavanjima izaberi Instaliraj dodatak, pa potvrdi instalaciju u Elgato aplikaciji. Zatim uvezi StageDeck XL profil.
-Windows 0.5.6 dodatak je samostalan Windows program i ne traži Node.js ni preuzimanje Node runtimea iz Elgata. Posle ažuriranja StageDecka instaliraj i NOVI dodatak iz novog Elgato foldera / Podešavanja, potvrdi Update u Stream Decku i izaberi StageDeck XL profil. Profil sadrži svih 32 tastera i automatski se nudi pri instalaciji dodatka. Veza, prijem 32 slike, fizički pritisci i odgovori beleže se u APPDATA\StageDeck\streamdeck-plugin.log; tokeni i sadržaj prezentacija se ne zapisuju.
-Dodatak i profil su u oba paketa. Postojeći profili se ne brišu.
-Aplikacija i dodatak rade lokalno, bez naloga i interneta.
+### macOS 13 ili noviji, Intel i Apple Silicon
 
-PODACI I PROVERA
-Postojeće prezentacije, nazivi i raspored ostaju u StageDeck folderu u Application Support (Mac) ili APPDATA (Windows).
-LIVE potvrđuje aktivnu PowerPoint prezentaciju i spremne izlaze u aplikaciji; ne proverava izlaz eksternog video miksera.
-Na ovom Macu provereno je svih 27 izbora za tri priključena monitora: 26 aktivnih rasporeda i odbijanje rasporeda bez izlaza. Proverene su promene stvarnih kadrova na izlazima i potpuno zatvaranje. Izveštaj je u role-matrix-report.json.
+1. Otvori **StageDeck-Mac.zip**, pa **StageDeck.dmg**, i prevuci **StageDeck** u **Applications**. Pri ažuriranju zameni staru verziju.
+2. Izdanje nije notarizovano kod Apple-a. Ako ga macOS blokira: **System Settings → Privacy & Security → Open Anyway**.
+3. Za PowerPoint dozvoli **Accessibility**, **Automation** i **Screen & System Audio Recording**, pa ponovo pokreni StageDeck. PDF ne traži dozvole.
 
-JEZIK
-Engleski je podrazumevan. U Settings → Language izaberi Srpski. Izbor se pamti i ne menja tvoje nazive, prezentacije ili raspored.
-Tamna tema je podrazumevana na novoj instalaciji. Svetlu možeš da izabereš dole levo.
+### PowerPoint i Stream Deck
+
+- Za PowerPoint fajlove treba desktop Microsoft PowerPoint. PDF radi bez Office-a.
+- Stream Deck nije obavezan (Elgato aplikacija 6.6 ili novija). **Podešavanja → Instaliraj dodatak**, potvrdi u Elgato aplikaciji, pa **Uvezi profil** ako se profil ne pojavi sam.
+
+**Ažuriranje:** instaliraj preko stare verzije. Događaji, nazivi, natpisi i raspored ostaju. Pro je isključen dok ga ne uključiš.
+
+## 2. Poveži opremu
+
+| Šta | Gde |
+| --- | --- |
+| Tvoj ekran | Laptop ili monitor sa prozorom StageDeck-a. Publika ga ne vidi. |
+| Publika | HDMI ili DisplayPort u projektor, LED procesor ili video mikser. |
+| Govornik | Drugi video izlaz, touch ekran, ili tablet/laptop na istoj mreži (Pro). |
+| Zvuk | Ide iz PowerPointa na izlaz izabran u Windows-u ili macOS-u. |
+| Stream Deck, kliker | USB u isti računar. |
+
+Monitori moraju biti **prošireni** (Extend), ne preslikani.
+
+## 3. Prvi šou
+
+1. Prevuci PowerPoint i PDF fajlove u mrežu, ili izaberi **Poveži folder**.
+2. U **Ekrani** klikni **Identifikuj ekrane** i svakom dodeli ulogu: **Slajdovi**, **Notes** ili **Samo kontrole** (do tri ekrana).
+3. Klikni prezentaciju, pa **GO**. Pre GO ništa ne ide uživo.
+4. Slajdove menjaj dugmadima, tastaturom, klikerom ili Stream Deckom. Završi sa **Zatvori**.
+
+Ako su svi ekrani zauzeti: **Ctrl+Shift+Space** (Windows) ili **Cmd+Shift+Space** (Mac) vraća kontrole.
+
+## 4. Pro: govornici, tableti i do 10 destinacija
+
+Pro je uključen u cenu. Uključi **Pro** levo dole dok ništa nije uživo.
+
+### Destinacije
+
+Dodaj svako mesto koje nešto prikazuje (ukupno do 10): monitor, tablet, telefon ili laptop na mreži, ili prozor za probu. Sadržaj možeš da menjaš i uživo:
+
+- **Slajdovi**: publika
+- **Stage View**: govornik bira svoje ime, vidi beleške i sledeći slajd i menja slajdove
+- **Presenter View**: beleške i slajdovi, bez izbora govornika
+- **Logo / Crno / Isključeno**: ekran koji čeka
+
+PowerPointu treba bar jedan priključen izlazni monitor.
+
+### Tablet, telefon ili laptop
+
+1. Dodaj **Tablet, telefon ili laptop** i skeniraj QR kod. Ništa se ne instalira.
+2. Uređaj mora biti na istoj mreži. Koristi svoj ruter, ne gostujući Wi-Fi. Ako Windows Firewall pita, dozvoli StageDeck na privatnoj mreži.
+3. **Novi kod** odmah prekida vezu starog uređaja.
+
+### Stage View
+
+1. Dodaj od 1 do 12 govornika i svakom izaberi prezentaciju. Slika nije obavezna.
+2. Podesi boje, font, logo i pozadinu.
+3. Pokretanje prezentacije:
+   - **Uz moje odobrenje** (podrazumevano): govornik dodirne ime, ti potvrdiš.
+   - **Samostalno**: otvara se odmah, ali nikad ne prekida prezentaciju koja je uživo.
+   - **Samo ja puštam**: govornik samo gleda.
+
+### Glavna kontrola ostaje kod tebe
+
+- **Zatamni publiku**: publika ne vidi ništa, govornik vidi slajd.
+- **Zaključaj Stage**: gasi svu dugmad na ekranima govornika.
+- **Poruka za Stage**: na primer „Još 5 minuta“, samo za govornika.
+- **GO**, slajdovi i **Zatvori** uvek rade. Esc u Pro modu ne prekida šou.
+
+## 5. Video i animacije
+
+- **Takt slike** (Pro): 50 Hz za video od 25/50 fps, 60 Hz za 30/60 fps. Uskladi sa mikserom. Na Macu StageDeck postavlja i sam monitor na taj takt.
+- **Video bez pauze** (Mac, Pro, uključeno): video i animacije rade i dok koristiš druge programe. Govornik vidi krupne beleške. Slajd se na 1080p uvećava oko 6%.
+- Za pravi PowerPoint Presenter View na Macu isključi **Video bez pauze**.
+- Za najmirniju sliku pripremi klipove u **25 ili 30 fps**. Kod 50 i 60 fps PowerPoint može da preskoči neku sliku.
+- **Klikér radi uvek** (Mac, Podešavanja): Page Up/Page Down menjaju slajdove i kad je drugi program napred. Tokom šoua te tastere ne koristi za nešto drugo.
+
+## 6. Pre publike
+
+- [ ] Otvori svaku prezentaciju na računaru za šou i pusti svaki video sa zvukom.
+- [ ] Proveri ekrane, kliker, Stream Deck i tablet.
+- [ ] Priključi punjač, isključi obaveštenja i spavanje.
+- [ ] Zaključaj raspored.
+
+Ne diraj video kabl tokom šoua: ako monitor nestane, prikaz se zaustavlja. Vrati ga i pritisni **GO**.
+
+## 7. Ako nešto ne radi
+
+- GO javlja da PowerPoint nije spreman: zatvori dijaloge u PowerPointu i ponovi GO.
+- Mac nema sliku: proveri tri dozvole i ponovo pokreni StageDeck.
+- Tablet se ne povezuje: ista mreža, firewall, pa **Novi kod**.
+- Za ostalo: **Podešavanja → Kopiraj detalje** i pošalji opis greške.

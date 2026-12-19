@@ -1,44 +1,122 @@
-# Install StageDeck
+# StageDeck: install and use
 
-Buy StageDeck ($3 once) on [itch.io](https://srdjankotarlic.itch.io/stagedeck) or [GitHub Sponsors](https://github.com/sponsors/srdjankotarlic/sponsorships?tier_id=697321),
-then download and extract the ZIP for your system.
-Both ZIPs include StageDeck, the Elgato plugin, and the 32-key Stream Deck XL profile.
+Illustrated version of this guide: https://srdjankotarlic.github.io/stagedeck/guides/stagedeck-user-guide.html
+Uputstvo na srpskom: [INSTALL-SR.md](INSTALL-SR.md)
 
-- **Windows 10/11, x64:** Extract the ZIP first, then run `Install-StageDeck.cmd` to install StageDeck and
-  the Windows plugin together. For manual installation, run `StageDeck-Setup.exe`,
-  then open the plugin from the `Elgato` folder if you use a Stream Deck.
-  Launch StageDeck from the desktop or Start menu.
-  For an unattended install, run `Install-StageDeck.cmd -NoPause` from an elevated prompt.
-- **macOS 13+, Intel and Apple Silicon:** Open `StageDeck.dmg` and drag
-  StageDeck into Applications. For PowerPoint, grant StageDeck the macOS
-  Accessibility, Automation and Screen & System Audio Recording permissions
-  when prompted. This build is not notarized by Apple. Use macOS's per-app
-  approval if necessary; keep system protections enabled.
-- **PowerPoint:** Install the desktop Microsoft PowerPoint app. PDF playback
-  does not need Office. Test the exact computer, display arrangement, and
-  presentation files before a live event.
-- **Optional Stream Deck:** Install Elgato Stream Deck 6.6 or later. In StageDeck,
-  open **Settings → Install plugin**, approve the install or update in Elgato,
-  then use **Import profile** if the StageDeck XL profile is not offered automatically.
-  When upgrading StageDeck, install the bundled plugin update too.
-  The Windows plugin does not require a separate Node.js installation.
+Download the ZIP for your system from the store where you bought StageDeck ($3 once: [itch.io](https://srdjankotarlic.itch.io/stagedeck), [Gumroad](https://kotagimna.gumroad.com/l/stagedeck) or [GitHub Sponsors](https://github.com/sponsors/srdjankotarlic/sponsorships?tier_id=697321)). Both ZIPs include StageDeck, the Elgato plugin and the 32-key Stream Deck XL profile.
 
-## First presentation
+## 1. Install
 
-1. Drag PowerPoint or PDF files onto the grid. You can also link a folder.
-2. Open **Displays**. Use **Identify displays** and select **Controls only**,
-   **Presenter View**, or **Slides** for each connected screen (up to three).
-   PDFs use Slides outputs.
-3. Select a presentation, then press **GO**. Use **Close** to end it.
-   With a mapped Stream Deck key, press once to start and again to close.
-4. Click a presentation name to rename it inside StageDeck. Click the keyboard
-   icon to edit its separate Stream Deck label, font size and preview layout.
-5. **Settings → Language** switches between English and Serbian (Latin script).
-   English is the default. The language preference is saved locally.
-6. Dark is the default theme on a new installation. Choose **Light** at the
-   bottom of the sidebar if you prefer it.
+### Windows 10/11, x64
 
-If every display is in use, press **Ctrl+Shift+Space** (Windows) or
-**Cmd+Shift+Space** (Mac) to bring the StageDeck controls forward.
-Use **Settings → Copy details** when reporting an error. Review diagnostics
-before sharing them publicly. For the Serbian guide, see [INSTALL-SR.md](INSTALL-SR.md).
+1. Right-click **StageDeck-Windows.zip** and choose **Extract All**.
+2. Open the extracted folder and double-click **Install-StageDeck.cmd**. Approve the administrator prompt. It installs StageDeck and the Stream Deck plugin.
+3. If SmartScreen warns about an unknown publisher, choose **More info → Run anyway**.
+4. Start **StageDeck** from the desktop or the Start menu.
+
+Manual install: run `StageDeck-Setup.exe`, then open the plugin in the `Elgato` folder if you use a Stream Deck. Unattended: `Install-StageDeck.cmd -NoPause` from an elevated prompt.
+
+### macOS 13 or later, Intel and Apple Silicon
+
+1. Open **StageDeck-Mac.zip**, then **StageDeck.dmg**, and drag **StageDeck** into **Applications**. Replace the old version if you are updating.
+2. Start StageDeck. This build is not notarized by Apple: if macOS blocks it, open **System Settings → Privacy & Security** and click **Open Anyway**. Keep the other protections on.
+3. For PowerPoint, allow **Accessibility**, **Automation** and **Screen & System Audio Recording** when macOS asks, then start StageDeck again. PDFs need no permissions.
+
+### PowerPoint and Stream Deck
+
+- PowerPoint files need the desktop Microsoft PowerPoint app. PDFs play without Office.
+- Stream Deck is optional (Elgato app 6.6 or later). Open **Settings → Install plugin** and approve it in the Elgato app. If the StageDeck XL profile does not appear, click **Import profile**. Update the plugin when you update StageDeck.
+
+**Updating from an older version:** install over it. Your events, names, key labels and display roles stay. Pro mode is off until you switch it on, so StageDeck first looks as you left it.
+
+## 2. Connect the equipment
+
+| What | Where |
+| --- | --- |
+| Your screen | The laptop or monitor with the StageDeck window. The audience never sees it. |
+| Audience | HDMI or DisplayPort to the projector, LED processor or video mixer. |
+| Speaker | A second video output, a touch screen, or a tablet or laptop on the same network (Pro). |
+| Sound | Plays from PowerPoint to the sound output chosen in Windows or macOS. StageDeck does not change it. |
+| Stream Deck, clicker | USB, into the same computer. |
+
+Set the displays to **Extend**, not duplicate or mirror.
+
+## 3. Your first show
+
+1. Drag PowerPoint and PDF files onto the grid, or choose **Link folder**.
+2. Open **Displays**, click **Identify displays** and give each screen a role: **Slides**, **Presenter View** or **Controls only** (up to three screens).
+3. Click a presentation to select it, then press **GO**. Nothing goes live before GO.
+4. Change slides with **Previous** / **Next**, the keyboard, a clicker or the Stream Deck. End with **Close**.
+
+If every screen is in use, **Ctrl+Shift+Space** (Windows) or **Cmd+Shift+Space** (Mac) brings the controls forward.
+
+## 4. Pro mode: speakers, tablets and up to 10 destinations
+
+Pro mode is included. Switch on **Pro** at the bottom left while nothing is live. Switch it off and StageDeck works in the ordinary way again.
+
+### Destinations
+
+Open **Destinations** and add every place that shows something: a connected monitor, a tablet, phone or laptop on the network, or a rehearsal window on your own screen. Up to 10 in total. Give each one a content, and change it at any time, even live:
+
+| Content | Use it for |
+| --- | --- |
+| **Slides** | The audience |
+| **Stage View** | The speaker: picks their name, sees notes and the next slide, changes slides |
+| **Presenter View** | A speaker monitor with notes and slides, without the list of speakers |
+| **Logo** / **Black** / **Off** | A screen that waits |
+
+PowerPoint needs at least one connected output monitor. PDFs can also play only to network devices.
+
+### A tablet, phone or laptop
+
+1. Add **Tablet, phone or laptop**.
+2. Scan the QR code with the device, or open the address and type the code. No app to install.
+3. The device must be on the same network. Use your own router, not guest Wi-Fi. If Windows Firewall asks, allow StageDeck on private networks.
+4. **New code** disconnects the old device at once.
+
+### Stage View: the speaker picks themselves
+
+1. Open **Stage View** and add 1 to 12 speakers. Choose a presentation for each. A photo is optional.
+2. Choose colors, font, logo and background so the screen matches the event.
+3. Choose who starts a presentation:
+   - **With my approval** (default): the speaker taps their name, you get a request and approve it.
+   - **On their own**: it starts at once, but never replaces a presentation that is live.
+   - **Only I start it**: the speaker only watches.
+4. The speaker chooses **Notes** or **Slide**, then changes slides with touch, mouse or a clicker.
+
+### You stay in control
+
+- **Black out audience** hides the slides from the audience; the speaker still sees them.
+- **Lock Stage** turns off every button on the speaker's screens.
+- **Message to the stage** shows a note such as "5 minutes left" to the speaker only.
+- **GO**, **Next**, **Previous** and **Close** always work. Esc does not end a show in Pro mode.
+
+## 5. Video and animations
+
+- **Picture rate** (Pro, in Destinations): choose 50 Hz for 25/50 fps video and 60 Hz for 30/60 fps. Match your video mixer. On a Mac, StageDeck also sets the output monitors to that rate.
+- **Video without pauses** (Mac, Pro, on by default): video and animations keep playing while you use other apps. The speaker sees large-text notes. The slide is enlarged by about 6% on a 1080p output.
+- For PowerPoint's own Presenter View on a Mac, or the sharpest small text, switch **Video without pauses** off. PowerPoint then pauses video when another app comes to the front.
+- For the steadiest picture prepare clips in **25 or 30 fps**. 50 and 60 fps clips play, but PowerPoint may skip some frames.
+- **Clicker always works** (Mac, in Settings, on by default): Page Up and Page Down change slides even when another app is in front. During a show do not use these keys for anything else, or switch it off.
+
+## 6. Before the audience comes in
+
+- [ ] Open every presentation once on the show computer. Play every video with sound.
+- [ ] Check each screen with **Identify displays**.
+- [ ] Try the clicker, the Stream Deck and the tablet.
+- [ ] Connect the charger and switch off notifications and sleep.
+- [ ] Lock the layout with the lock icon.
+
+Do not unplug an output during a show: if the monitor disappears, StageDeck stops the output instead of moving it to another screen. Reconnect it and press **GO**.
+
+## 7. If something does not work
+
+| Problem | What to do |
+| --- | --- |
+| GO reports that PowerPoint is not ready | Close any open dialog in PowerPoint and press GO again. |
+| Mac: no PowerPoint picture | Check the three permissions above, then restart StageDeck. |
+| The tablet does not connect | Same network? Allowed in the firewall? Try **New code**. |
+| Stream Deck keys say "Open StageDeck" | Start StageDeck and update the plugin in **Settings**. |
+| Anything else | **Settings → Copy details**, then open an [issue](https://github.com/srdjankotarlic/stagedeck/issues). Review the text before posting it. |
+
+**Settings → Language** switches between English and Serbian. **Light** and **Dark** are at the bottom left.

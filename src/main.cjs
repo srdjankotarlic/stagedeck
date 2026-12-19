@@ -121,8 +121,12 @@ async function windowPlacement(file) {
   windowShow = [ratio, titleBar]; trace('ppt:window', JSON.stringify(place));
   return [place.x, place.y, place.width, place.height, host.bounds.x + 20, host.bounds.y + 60];
 }
+// With one screen, a Pro output opens on the operator's own screen. It opens
+// behind a picture of that screen, so nothing turns black before the first slide.
+async function coverOwnScreen(){const own=proOn()?pro.openingOnControls():[];if(own.length)await covers.cover(own,{remember:true,pictureOnly:true});}
 async function prepareProjection(file){
  windowShow=null;
+ await coverOwnScreen();
  if(proOn())await pro.prepare('pptx');
  const roles=outputPlan();
  if(roles.missing.length)throw Error('Dodeljeni ekran nije priključen. Proveri Ekrane pre pokretanja; prikaz neće biti preusmeren na drugi monitor.');
@@ -471,6 +475,7 @@ async function toggle(index) {
     await stopLive({switching:!!(live||managedPresentation),nextKind:slot.kind});
     previousClosed = true;
     if (slot.kind === 'pdf') {
+      await coverOwnScreen();
       if(proOn())await pro.prepare('pdf');
       const plan=outputPlan();
       if(plan.missing.length)throw Error('Dodeljeni ekran nije priključen. Proveri Ekrane.');

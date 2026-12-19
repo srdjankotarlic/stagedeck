@@ -10,9 +10,27 @@ Built for and used in real live-event production: conferences, churches, schools
 
 [![CI: Windows and macOS](https://github.com/srdjankotarlic/stagedeck/actions/workflows/verify.yml/badge.svg)](https://github.com/srdjankotarlic/stagedeck/actions/workflows/verify.yml) [![Latest release](https://img.shields.io/github/v/release/srdjankotarlic/stagedeck?label=release&color=2ea44f)](https://github.com/srdjankotarlic/stagedeck/releases/latest) [![Downloads](https://img.shields.io/github/downloads/srdjankotarlic/stagedeck/total?color=4a7bd8)](https://github.com/srdjankotarlic/stagedeck/releases) ![Windows 10/11 x64](https://img.shields.io/badge/Windows-10%2F11%20x64-0078d4) ![macOS 13+ Intel & Apple Silicon](https://img.shields.io/badge/macOS-13%2B%20Intel%20%26%20Apple%20Silicon-555) [![MIT license](https://img.shields.io/badge/license-MIT-2ea043)](LICENSE)
 
-**[Buy StageDeck on itch.io · $3](https://srdjankotarlic.itch.io/stagedeck)** | [GitHub Sponsors · $3 once](https://github.com/sponsors/srdjankotarlic/sponsorships?tier_id=697321) | [5-minute quickstart](QUICKSTART.md) | [FAQ](FAQ.md) | [Website](https://srdjankotarlic.github.io/stagedeck/) | [Watch the demo](docs/media/stagedeck-demo.mp4)
+**[Buy StageDeck on itch.io · $3](https://srdjankotarlic.itch.io/stagedeck)** | [Gumroad · $3](https://kotagimna.gumroad.com/l/stagedeck) | [GitHub Sponsors · $3 once](https://github.com/sponsors/srdjankotarlic/sponsorships?tier_id=697321) | [5-minute quickstart](QUICKSTART.md) | [FAQ](FAQ.md) | [Website](https://srdjankotarlic.github.io/stagedeck/) | [Watch the demo](docs/media/stagedeck-demo.mp4)
 
 [![StageDeck: the operator desk with six cues, a fullscreen audience slide and PowerPoint Presenter View on the speaker's screen](docs/media/stagedeck-hero.png)](docs/media/stagedeck-demo.mp4)
+
+## New in 0.7.0: Pro mode
+
+The main upgrade, included in the same $3. Switch on **Pro** at the bottom left.
+
+- **The speaker picks themselves.** Stage View shows up to 12 speakers. A speaker taps their name on a touch screen or tablet and asks to start. You approve.
+- **Up to 10 destinations.** Connected monitors, and tablets, phones or laptops on the same network by QR code. Each one shows Slides, Stage View, Presenter View, a logo or black, and you can change it live.
+- **You keep the main control.** Black out the audience, lock the speaker's buttons, send "5 minutes left" to the stage.
+- **50 or 60 Hz** to match the rest of the video system.
+- **Mac: video without pauses.** Video and animations keep playing while you work in another app, and the clicker keeps working.
+
+| The speaker's tablet | You approve the start |
+| --- | --- |
+| ![Stage View on a tablet with six speaker cards](docs/media/pro-stage-view-tablet.webp) | ![StageDeck with a speaker's request to start and the approve button](docs/media/pro-approve-request.webp) |
+| **All destinations, live** | **The speaker's view with your message** |
+| ![Destinations with two tablets and a lobby screen, each with its own content](docs/media/pro-live-control.webp) | ![The speaker's tablet with current slide, next slide and a 5 minutes left message](docs/media/pro-message-to-speaker.webp) |
+
+**[Full user guide with pictures](https://srdjankotarlic.github.io/stagedeck/guides/stagedeck-user-guide.html)** · [Uputstvo na srpskom](INSTALL-SR.md)
 
 ## See it in 18 seconds
 
@@ -25,7 +43,7 @@ Recorded from the real app with generated sample files. [Open the MP4 version](d
 Most shows still run from a laptop and a list of files. The operator double-clicks the next deck, PowerPoint opens on the wrong screen, the audience sees the desktop for a moment, and the speaker's notes appear on the projector. StageDeck replaces that with a cue desk:
 
 - **Nothing goes live by accident.** A click only selects a cue. The audience sees it only after you press **GO**. A repeated GO is harmless, and stale commands are rejected.
-- **Every screen has a job.** Assign **Slides**, **Presenter View** or **Controls only** to up to three displays. StageDeck keeps each output on its screen. If a display disconnects, the output stops instead of moving to another screen.
+- **Every screen has a job.** Assign **Slides**, **Presenter View** or **Controls only** to up to three displays, or use Pro mode for up to ten destinations. StageDeck keeps each output on its screen. If a display disconnects, the output stops instead of moving to another screen.
 - **The whole show in one grid.** You get 32 slots for PowerPoint and PDF, with previews and your own names. Create and delete separate events per show, link a folder to pick up late files, and lock the layout before doors open.
 - **Real PowerPoint, not a screenshot.** Animations, embedded video, transitions and the native Presenter View work, because desktop PowerPoint plays the deck.
 - **PDFs without Office.** Agendas, sponsor slides and exported decks play fullscreen on one or more audience displays.
@@ -47,7 +65,7 @@ Most shows still run from a laptop and a list of files. The operator double-clic
 
 ## Buy, download and install
 
-The official Windows and Mac installers cost **$3 once**. Buy on [itch.io](https://srdjankotarlic.itch.io/stagedeck) (no GitHub account needed), or with a personal GitHub account through [GitHub Sponsors](https://github.com/sponsors/srdjankotarlic/sponsorships?tier_id=697321): after payment you get a read-only invitation to the private download repository, usually within minutes. The source code stays open under the MIT license.
+The official Windows and Mac installers cost **$3 once**. Buy on [itch.io](https://srdjankotarlic.itch.io/stagedeck) or [Gumroad](https://kotagimna.gumroad.com/l/stagedeck) (no GitHub account needed), or with a personal GitHub account through [GitHub Sponsors](https://github.com/sponsors/srdjankotarlic/sponsorships?tier_id=697321): after payment you get a read-only invitation to the private download repository, usually within minutes. The source code stays open under the MIT license.
 
 | Platform | Download | Includes |
 | --- | --- | --- |
@@ -106,7 +124,7 @@ You don't need a Stream Deck: the whole show runs from the StageDeck window.
 | **Previous** / **Next** / **Close** in the desk | Running the deck from the operator position |
 | Presentation clicker or keyboard on the output | The speaker advancing their own slides |
 | Stream Deck XL key | One press to start, one press to close |
-| **Escape** | Close the live presentation immediately |
+| **Escape** | Close the live presentation immediately (not in Pro mode) |
 | **Ctrl/Cmd+Shift+Space** | Bring the desk forward while all screens are in use |
 
 ## Requirements
@@ -117,7 +135,7 @@ You don't need a Stream Deck: the whole show runs from the StageDeck window.
 | **PDF** | Plays in StageDeck, no Office needed | Plays in StageDeck, no Office needed |
 | **PowerPoint** (`.ppt`, `.pptx`, `.pptm`, `.pps`, `.ppsx`) | Desktop Microsoft PowerPoint (hardware-tested with PowerPoint 2010 x64) | Desktop Microsoft PowerPoint for Mac |
 | **Stream Deck** | Optional, Elgato app 6.6+ | Optional, Elgato app 6.6+ |
-| **Displays** | 1–3 | 1–3 |
+| **Displays** | 1–3, or up to 10 destinations in Pro mode | 1–3, or up to 10 destinations in Pro mode |
 
 Rehearse every event deck on the show computer before the event. The Windows app includes **`Proveri Windows.cmd`** (in `resources\validation` in StageDeck's install folder), which tests the installed app with real PowerPoint on your displays and saves a report. See [what is tested and how](docs/VERIFICATION.md).
 
@@ -135,7 +153,7 @@ StageDeck opens in English and uses dark mode on a new installation. Switch to S
 | --- | --- |
 | Fastest setup | [QUICKSTART.md](QUICKSTART.md) |
 | Common questions | [FAQ.md](FAQ.md) |
-| Full installation and macOS permissions | [INSTALL.md](INSTALL.md) · [Uputstvo na srpskom](INSTALL-SR.md) |
+| Full guide: install, connect, Pro mode, video | [With pictures](https://srdjankotarlic.github.io/stagedeck/guides/stagedeck-user-guide.html) · [INSTALL.md](INSTALL.md) · [Uputstvo na srpskom](INSTALL-SR.md) |
 | Report a problem | [SUPPORT.md](SUPPORT.md) |
 | What is tested | [docs/VERIFICATION.md](docs/VERIFICATION.md) |
 | Release history | [CHANGELOG.md](CHANGELOG.md) |

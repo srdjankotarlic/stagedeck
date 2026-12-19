@@ -79,7 +79,17 @@ class ProMode {
   }
   // The show is over: destinations go straight to their idle view, without an
   // empty slide while the app finishes closing.
-  release() { this.ended = true; this.showing = false; this.showPlan = null; this.clearFrames(); return this.sync(); }
+  release() {
+    this.ended = true; this.showing = false; this.showPlan = null;
+    // An output on the operator's own screen goes away with its last picture.
+    for (const [id, entry] of [...this.windows]) if (entry.display && entry.display.id === this.host.controlId()) { this.windows.delete(id); this.sinks.delete(id); entry.closing = true; removeWindow(entry.window); }
+    this.clearFrames(); return this.sync();
+  }
+  // The operator's own screen, when an output is about to open there.
+  openingOnControls() {
+    const plan = this.plan(), open = [...this.windows.values()].some(w => w.display?.id === plan.control.id && !w.window.isDestroyed());
+    return open ? [] : plan.hosts.filter((d, i, all) => d.id === plan.control.id && all.indexOf(d) === i);
+  }
 
   // ---- Picture rate -----------------------------------------------------
   // Video is smooth when the picture rate matches the monitor: 50 or 60 a second.
@@ -285,7 +295,7 @@ class ProMode {
       show: false, backgroundColor: '#000000', autoHideMenuBar: true, title: `StageDeck · ${destination.name}`,
       webPreferences: { preload: path.join(__dirname, 'destination-preload.cjs'), contextIsolation: true, nodeIntegration: false, sandbox: true, backgroundThrottling: false }
     });
-    const entry = { window, key };
+    const entry = { window, key, display };
     this.windows.set(id, entry); this.sinks.delete(id);
     if (display) {
       if (MAC) { window.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true, skipTransformProcessType: true }); window.setSimpleFullScreen(true); } else window.setFullScreen(true);

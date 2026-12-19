@@ -2,6 +2,26 @@
 
 Stability takes priority over startup speed. Existing PowerPoint readiness, output placement, capture and complete-close checks remain in place.
 
+## StageDeck 0.7.0: Pro mode
+
+**Mac, real PowerPoint 16, macOS 27, two 1080p monitors** (`scripts/check-pro-show.cjs`). The script runs a whole show from the packaged app and follows every picture on the audience output: colors, edges, fast clicks, presses past the end, blackout, video, switches, PDF, broken files, hidden slides, and forced crashes of PowerPoint, the capture and an output page.
+
+| Measured | Result |
+| --- | --- |
+| Color difference to the source | at most 1 of 255 |
+| Slide change after a press | about 0.35 s |
+| Start of a presentation | about 2.2–2.8 s |
+| 30 fps clip | 28–30 pictures a second |
+| 50 fps clip | 43–49 |
+| 60 fps clip | 48–57 |
+| The same over the network to a browser on the same computer | about 25 |
+
+In the last full run 29 of 32 checks passed. Two of the others passed after a fix. The remaining one is the 50 fps clip on a 50 Hz output, which plays at about 46 pictures a second; PowerPoint alone also loses frames at 50 and 60 fps on this computer.
+
+**Windows** (GitHub Actions, Windows Server): the ordinary transitions and the same transitions in Pro mode with simulated PowerPoint windows, the speaker screen over the network, and both again in the installed app.
+
+**Not verified in Pro mode:** real PowerPoint on Windows, three or more monitors, a tablet over a real Wi-Fi network, a touch monitor, a physical clicker, and losing the video signal during a show. Rehearse your setup before an event.
+
 ## StageDeck 0.6.4: a show ended or overrun in PowerPoint
 
 The 0.6.3 measurements covered StageDeck's own commands. This round also ends and overruns shows from inside PowerPoint, as a presenter can: a clicker press past the last slide, Esc, and PowerPoint's close button.
