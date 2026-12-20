@@ -12,6 +12,8 @@ Built for and used in real live-event production: conferences, churches, schools
 
 **[Get the StageDeck installers on itch.io](https://srdjankotarlic.itch.io/stagedeck?utm_source=github&utm_medium=referral&utm_campaign=stagedeck&utm_content=readme)** · One-time purchase, regular price $3 · [Watch the demo](docs/media/stagedeck-demo.mp4) · [5-minute quickstart](QUICKSTART.md) · [FAQ](FAQ.md) · [Website](https://srdjankotarlic.github.io/stagedeck/)
 
+**Does Zoom change slides with the projector?** [Download two free PDF test cards](https://srdjankotarlic.github.io/stagedeck/handover/) and check the speaker change on both feeds before doors open. No StageDeck installation required.
+
 **Before the room fills up**, check which screen shows your notes with the [PowerPoint display guide](https://srdjankotarlic.github.io/stagedeck/guides/presenter-view-on-wrong-screen.html). For several speakers, print a [free run of show](https://srdjankotarlic.github.io/stagedeck/run-of-show/) with filenames and handoff cues.
 
 [![StageDeck: the operator desk with six cues, a fullscreen audience slide and PowerPoint Presenter View on the speaker's screen](docs/media/stagedeck-hero.png)](docs/media/stagedeck-demo.mp4)
