@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free Run of Show Template &amp; AV Cue Sheet Builder | StageDeck</title>
+<meta name="description" content="Put speakers, presentation files and handoff cues on one printable run of show. Recalculate start times when a talk moves. Export CSV or print to PDF. No login.">
+<link rel="canonical" href="https://srdjankotarlic.github.io/stagedeck/run-of-show/">
+<meta property="og:title" content="Run of show · Free AV cue sheet builder">
+<meta property="og:description" content="Move a talk and its AV notes together. Print the new running order or save a CSV.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://srdjankotarlic.github.io/stagedeck/run-of-show/">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="../media/stagedeck-icon.svg">
+<link rel="stylesheet" href="sheet.css">
+<script src="sheet.js" defer></script>
+</head>
+<body>
+<header><a href="../"><img alt="" width="27" height="27" src="../media/stagedeck-icon.svg">StageDeck</a><span>Free crew template</span></header>
+<main>
+<div class="top">
+<div><h1>Run of show</h1><p>Move a speaker. Their file and cue move with them. Times update automatically.</p></div>
+<div class="buttons"><button id="save">Export CSV</button><button class="primary" id="print">Print / PDF</button></div>
+</div>
+<noscript>Enable JavaScript to edit the cue sheet in your browser.</noscript>
+<section aria-label="Running order">
+<div class="strip">
+<label>Event &amp; room<input id="event" maxlength="100" value="Design Day · Main stage" placeholder="Event name" autocomplete="off"></label>
+<label>Start<input type="time" value="09:00" id="start" required></label>
+<div>Finish<output id="finish"></output></div>
+<div>Duration<output id="total"></output></div>
+</div>
+<div id="bar" aria-hidden="true"></div>
+<div class="row labels" aria-hidden="true"><span>Start</span><span>Min</span><span>Speaker / segment</span><span>File / screen</span><span>Operator cue</span><span>Order</span></div>
+<div id="rows"></div>
+<div class="bottom">
+<button id="add">＋ Add cue</button><button id="clear">Start blank</button><button id="undo" disabled>Undo</button>
+<span id="hint" role="status">Edit the example or start blank.</span>
+</div>
+</section>
+<p class="note">No sign-up or uploads. This tab keeps your edits until you reload or close it. Save a CSV before you leave.</p>
+<div class="tip"><b>At rehearsal</b><p>Ask the speaker to read the first slide title aloud. Compare it with the file on the show laptop. If there are two versions, put the exact approved filename on this sheet.</p></div>
+</main>
+<footer><p>Made by Srdjan Kotarlic. I also make StageDeck for switching PowerPoint and PDF decks on a second screen. The cue sheet works on its own.</p><a href="../#demo">Watch the 18-second StageDeck demo ↗</a></footer>
+<template id="entry">
+<div class="row cue">
+<span class="time"></span>
+<label><span>Minutes</span><input type="number" data-key="min" min="1" max="1440" step="1" required></label>
+<label><span>Speaker / segment</span><input data-key="name" maxlength="100" placeholder="Speaker or segment"></label>
+<label><span>File / screen</span><input data-key="file" maxlength="160" placeholder="Filename or source"></label>
+<label><span>Operator cue</span><input data-key="cue" maxlength="240" placeholder="What happens next?"></label>
+<div class="sort"><button data-do="up" title="Move earlier">↑</button><button data-do="down" title="Move later">↓</button><button data-do="remove" title="Remove cue">×</button></div>
+</div>
+</template>
+<div id="paper"></div>
+</body>
+</html>
