@@ -10,7 +10,9 @@ Built for and used in real live-event production: conferences, churches, schools
 
 [![CI: Windows and macOS](https://github.com/srdjankotarlic/stagedeck/actions/workflows/verify.yml/badge.svg)](https://github.com/srdjankotarlic/stagedeck/actions/workflows/verify.yml) [![Latest release](https://img.shields.io/github/v/release/srdjankotarlic/stagedeck?label=release&color=2ea44f)](https://github.com/srdjankotarlic/stagedeck/releases/latest) [![Downloads](https://img.shields.io/github/downloads/srdjankotarlic/stagedeck/total?color=4a7bd8)](https://github.com/srdjankotarlic/stagedeck/releases) ![Windows 10/11 x64](https://img.shields.io/badge/Windows-10%2F11%20x64-0078d4) ![macOS 13+ Intel & Apple Silicon](https://img.shields.io/badge/macOS-13%2B%20Intel%20%26%20Apple%20Silicon-555) [![MIT license](https://img.shields.io/badge/license-MIT-2ea043)](LICENSE)
 
-**[Buy StageDeck on itch.io · $3](https://srdjankotarlic.itch.io/stagedeck)** | [Gumroad · $3](https://kotagimna.gumroad.com/l/stagedeck) | [GitHub Sponsors · $3 once](https://github.com/sponsors/srdjankotarlic/sponsorships?tier_id=697321) | [5-minute quickstart](QUICKSTART.md) | [FAQ](FAQ.md) | [Website](https://srdjankotarlic.github.io/stagedeck/) | [Watch the demo](docs/media/stagedeck-demo.mp4)
+**[Get the StageDeck installers on itch.io](https://srdjankotarlic.itch.io/stagedeck?utm_source=github&utm_medium=referral&utm_campaign=stagedeck&utm_content=readme)** · One-time purchase, regular price $3 · [Watch the demo](docs/media/stagedeck-demo.mp4) · [5-minute quickstart](QUICKSTART.md) · [FAQ](FAQ.md) · [Website](https://srdjankotarlic.github.io/stagedeck/)
+
+**Before the room fills up**, check which screen shows your notes with the [PowerPoint display guide](https://srdjankotarlic.github.io/stagedeck/guides/presenter-view-on-wrong-screen.html). For several speakers, print a [free run of show](https://srdjankotarlic.github.io/stagedeck/run-of-show/) with filenames and handoff cues.
 
 [![StageDeck: the operator desk with six cues, a fullscreen audience slide and PowerPoint Presenter View on the speaker's screen](docs/media/stagedeck-hero.png)](docs/media/stagedeck-demo.mp4)
 
@@ -65,7 +67,9 @@ Most shows still run from a laptop and a list of files. The operator double-clic
 
 ## Buy, download and install
 
-The official Windows and Mac installers cost **$3 once**. Buy on [itch.io](https://srdjankotarlic.itch.io/stagedeck) or [Gumroad](https://kotagimna.gumroad.com/l/stagedeck) (no GitHub account needed), or with a personal GitHub account through [GitHub Sponsors](https://github.com/sponsors/srdjankotarlic/sponsorships?tier_id=697321): after payment you get a read-only invitation to the private download repository, usually within minutes. The source code stays open under the MIT license.
+The [itch.io installers](https://srdjankotarlic.itch.io/stagedeck?utm_source=github&utm_medium=referral&utm_campaign=stagedeck&utm_content=install) include the Windows and Mac packages. Keep the link in your receipt for reinstalls. The source code stays open under the MIT license.
+
+Already bought StageDeck? Use the original download link in your itch.io or Gumroad receipt. If you bought through GitHub Sponsors, accept the private download invitation with the account you used to buy it.
 
 | Platform | Download | Includes |
 | --- | --- | --- |
