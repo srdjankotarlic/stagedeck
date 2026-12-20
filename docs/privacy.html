@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="How StageDeck for Windows handles presentation files, speaker information, displays and optional network connections.">
+<title>StageDeck for Windows | Privacy notice</title>
+<style>
+:root{color-scheme:light dark;--paper:#fcfcfa;--ink:#121f33;--muted:#48566a;--link:#174e9b;--line:#cbd2dd;--soft:#eef3f9;--accent:#f4c534}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:1.05rem/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{width:min(47rem,100%);padding:clamp(1.25rem,5vw,2.5rem);margin:0 auto 3rem}
+header{border-top:4px solid var(--accent);padding-top:1.4rem}
+header p,footer{font-size:.93rem;color:var(--muted)}
+strong{font-weight:670}
+h1,h2{line-height:1.18;text-wrap:balance;letter-spacing:-.025em}
+h1{margin:.25rem 0;font-size:clamp(2.1rem,7vw,3.15rem)}
+h2{margin:2.2rem 0 .7rem;font-size:1.4rem}
+p{margin:.75rem 0}
+a{color:var(--link);text-decoration-thickness:.08em;text-underline-offset:.15em;overflow-wrap:anywhere}
+a:focus-visible{outline:3px solid var(--link);outline-offset:3px}
+aside{background:var(--soft);padding:.75rem 1.1rem;margin-top:1.6rem;border-radius:.65rem}
+li+li{margin-top:.4rem}
+code{font-size:.9em;overflow-wrap:anywhere}
+footer{margin-top:2rem;padding-top:1.3rem;border-top:1px solid var(--line)}
+@media(prefers-color-scheme:dark){:root{--paper:#101725;--ink:#f2f5fa;--muted:#bdc8d9;--link:#a9ccff;--line:#3d4b60;--soft:#1b293f}}
+@media print{:root{--paper:white;--ink:black;--muted:#222;--link:#222;--soft:#fff}main{width:100%;padding:0}body{font-size:10.5pt}h2{break-after:avoid}aside,li,footer{break-inside:avoid}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<strong>StageDeck for Windows</strong>
+<h1>Privacy notice</h1>
+<p>Version 0.7.0 &nbsp;·&nbsp; Srdjan Kotarlic &nbsp;·&nbsp; <time datetime="2026-12-20">20 December 2026</time></p>
+</header>
+
+<p>StageDeck can play presentations without a StageDeck account. It keeps your event library on your computer. You choose which presentations to open and which screens and network devices receive the show.</p>
+
+<aside aria-label="Before the event">
+<p><strong>Before sharing a presentation</strong></p>
+<p>Check each screen with a test slide. Presenter View may include private notes. Keep QR codes and destination links private and use network displays only on a trusted local network. Their traffic is unencrypted.</p>
+</aside>
+
+<section>
+<h2>Files and event data</h2>
+<p>StageDeck reads presentations you add and monitors folders you link for changes. It saves the event library in <code>library.json</code> under your Windows user profile. This can include event and file names, file paths, timestamps, slide counts, preview images, display assignments and settings. StageDeck may also keep recovery copies of library data.</p>
+<p>In Pro mode, you can enter speaker names and roles and add photos, logos, backgrounds and fonts. StageDeck saves this information and the configuration for each destination locally. Imported media can remain in the <code>pro-assets</code> folder separately from the original files.</p>
+</section>
+
+<section>
+<h2>Playing and sharing slides</h2>
+<p>StageDeck opens PDF files locally. For PowerPoint presentations it communicates with Microsoft PowerPoint on your PC. It can read slide content and speaker notes and capture presentation windows to route them to the screens you configure. PowerPoint and any file synchronization services you use have their own privacy settings.</p>
+<p>For a network destination, StageDeck runs a local HTTP and WebSocket service. It uses network addresses and a destination code to connect a device and manage its session. Depending on its assigned role, the device can receive slide images, notes, speaker details and photos, stage messages and controls such as requesting a start. Other devices on the same network may be able to access shared media.</p>
+<p>Keep control links and screens away from the public. To revoke an existing destination code, generate a new code or remove the network destination. Quit StageDeck to end its connections. A connected device can retain browser data or copies of material already displayed.</p>
+</section>
+
+<section>
+<h2>Local controls and diagnostics</h2>
+<p>The local control bridge lets compatible software on this computer, such as a Stream Deck integration, receive the event layout, presentation names, file paths, thumbnails, screen details and playback status. It can also accept control commands. Connection information is saved in the local user profile. Use only software you trust on the show computer.</p>
+<p>Choosing <strong>Copy details</strong> in Settings puts technical information on your clipboard. This may include operating system details, the display layout and error messages with file paths. Review it before sharing it with anyone.</p>
+</section>
+
+<section>
+<h2>Reviewing and removing data</h2>
+<p>You can review and change entries in StageDeck. Unlink any watched folders before removing presentations that would otherwise be added again. Removing a presentation from the grid does not erase the source file.</p>
+<p>Stored data relies on the access controls of your Windows account. To clear all local event data, back up anything you need, quit StageDeck and remove its library, recovery copies and imported assets from the app data folder. Manage original presentations, shared copies and external backups separately.</p>
+</section>
+<section>
+<h2>Support and privacy questions</h2>
+<p>You can contact Srdjan Kotarlic, the publisher, through the <a href="https://github.com/srdjankotarlic/stagedeck/issues">StageDeck support forum</a>. Posts and attachments are public. Ask how to contact the publisher privately before sharing any personal or confidential information. Never post access links, QR codes or unredacted logs.</p>
+<p>GitHub handles support posts and requests for pages hosted on GitHub Pages under the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub Privacy Statement</a>. Microsoft handles Store purchases, downloads and Windows services under the <a href="https://privacy.microsoft.com/en-us/privacystatement">Microsoft Privacy Statement</a>.</p>
+</section>
+<footer>StageDeck for Windows &nbsp;·&nbsp; Srdjan Kotarlic</footer>
+</main>
+</body>
+</html>
