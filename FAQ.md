@@ -1,7 +1,10 @@
 # StageDeck FAQ
 
 ### How much does StageDeck cost?
-The regular price is $9.95 once for both Windows and Mac. [Check the current price on itch.io](https://srdjankotarlic.itch.io/stagedeck). There is no subscription, trial, watermark or telemetry. The source code is open under the MIT license.
+[StageDeck Free](https://srdjankotarlic.itch.io/stagedeck) runs up to **3 presentations per event**. Each file counts once, regardless of the number of slides. [StageDeck Pro](https://srdjankotarlic.itch.io/stagedeck/purchase) costs **$19.95 once** for Windows and Mac and runs up to **32 presentations per event**. Both include Stage View and Stream Deck XL support. The full source stays open under the MIT license.
+
+### How do I get Pro or restore my purchase?
+Install the full StageDeck ZIP from your purchase page. No key or second payment is needed. Earlier buyers keep Pro through the original itch.io or Gumroad receipt or the private download invitation for GitHub Sponsors. Free and Pro can coexist. They keep separate settings and libraries, so add the original presentation files to StageDeck when moving up from Free.
 
 ### Do I need Microsoft PowerPoint?
 Only for PowerPoint files. PDFs play inside StageDeck without Office. To play a deck without PowerPoint, export it to PDF. You lose animations, video and Presenter View notes.
@@ -13,7 +16,7 @@ PDFs have no PowerPoint speaker notes. StageDeck plays PDFs on every screen with
 In the ordinary mode up to three. Each can be **Slides**, **Presenter View** or **Controls only**, and you can repeat a role, for example slides on two projectors. In Pro mode you get up to 10 destinations: connected monitors plus tablets, phones and laptops on the same network. How many monitors you can connect depends on your computer.
 
 ### What is Pro mode, and does it cost more?
-Pro mode is included in the one-time purchase. Switch on **Pro** at the bottom left. You get up to 10 destinations, Stage View where speakers pick themselves, and controls to black out the audience, lock the stage and message the speaker. Switch it off and StageDeck works as before. See the [user guide](https://srdjankotarlic.github.io/stagedeck/guides/stagedeck-user-guide.html).
+Both editions include this display mode. The switch does not change your edition. Switch on **Outputs** in Free or **Pro** in the full app at the bottom left. You get up to 10 destinations, Stage View where speakers pick themselves, and controls to black out the audience, lock the stage and message the speaker. Switch it off and StageDeck works as before. See the [user guide](https://srdjankotarlic.github.io/stagedeck/guides/stagedeck-user-guide.html).
 
 ### Does the speaker's tablet need an app or the internet?
 No. It opens a page from your computer in its browser after you scan the QR code. It only has to be on the same network. The page works with a code that you can replace at any time.
@@ -34,7 +37,7 @@ The included profile is designed for the 32-key XL. The plugin's **Presentation*
 Yes. Desktop PowerPoint plays the deck, so animations, transitions and embedded video behave as they do in PowerPoint.
 
 ### Windows says "Windows protected your PC". Is it safe?
-SmartScreen shows this warning for apps without a paid code-signing certificate. Check the file against `SHA256SUMS.txt` from the release, then click **More info → Run anyway**. Every Windows release is built and tested in public by the [GitHub Actions workflow](https://github.com/srdjankotarlic/stagedeck/actions/workflows/verify.yml).
+SmartScreen shows this warning for apps without a paid code-signing certificate. Check the file against `SHA256SUMS.txt` from the release, then click **More info → Run anyway**. The Windows checks for the full edition are available in the [GitHub Actions workflow](https://github.com/srdjankotarlic/stagedeck/actions/workflows/verify.yml).
 
 ### macOS says StageDeck can't be opened.
 The Mac build is signed but not notarized by Apple. Open **System Settings → Privacy & Security** and click **Open Anyway** for StageDeck. Keep the other system protections on.

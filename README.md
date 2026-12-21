@@ -1,16 +1,18 @@
 # StageDeck — PDF & PowerPoint viewer for live events
 
-**Run every PowerPoint deck and PDF of your show from one desk. Press GO to send clean fullscreen slides to the audience. The speaker keeps PowerPoint's own Presenter View, with notes and the next slide, on a separate screen.** Regular price $9.95 once for Windows and macOS, open source (MIT), with optional one-key control from an Elgato Stream Deck XL.
+**Run every PowerPoint deck and PDF of your show from one desk. Press GO to send clean fullscreen slides to the audience. The speaker keeps PowerPoint's own Presenter View, with notes and the next slide, on a separate screen.** Optional Stream Deck XL control. Windows and macOS. Open source (MIT).
 
-By **[Srdjan Kotarlic](https://github.com/srdjankotarlic)**, independent developer of live-production tools.
+By **[Srdjan Kotarlic](https://github.com/srdjankotarlic)**, live event director and software developer.
 
-Built for and used in real live-event production: conferences, churches, schools, corporate events and award nights. No account, no cloud, no watermark.
+**[Download StageDeck Free](https://srdjankotarlic.itch.io/stagedeck?utm_source=github&utm_medium=referral&utm_campaign=stagedeck&utm_content=readme_free)** for up to **3 presentations per event**. A 50-slide deck counts as one. Mix PowerPoint files and PDFs, check the speaker’s display and rehearse the handover.
 
-**Church or event team that already builds slides in PowerPoint?** StageDeck is a $9.95, no-subscription alternative to worship and presentation software for playing those slides: [StageDeck vs ProPresenter](https://srdjankotarlic.github.io/stagedeck/guides/propresenter-alternative-powerpoint.html) · [Church presentation setup](https://srdjankotarlic.github.io/stagedeck/guides/church-presentation-software-powerpoint.html)
+**[Get StageDeck Pro · $19.95 once](https://srdjankotarlic.itch.io/stagedeck/purchase?utm_source=github&utm_medium=referral&utm_campaign=stagedeck&utm_content=readme_pro)** for up to **32 presentations per event**. One purchase covers Windows and Mac. No subscription, account or watermark.
+
+**Church or event team that already builds slides in PowerPoint?** See what you can run with your existing slides. [StageDeck vs ProPresenter](https://srdjankotarlic.github.io/stagedeck/guides/propresenter-alternative-powerpoint.html) · [Church presentation setup](https://srdjankotarlic.github.io/stagedeck/guides/church-presentation-software-powerpoint.html)
 
 [![CI: Windows and macOS](https://github.com/srdjankotarlic/stagedeck/actions/workflows/verify.yml/badge.svg)](https://github.com/srdjankotarlic/stagedeck/actions/workflows/verify.yml) [![Latest release](https://img.shields.io/github/v/release/srdjankotarlic/stagedeck?label=release&color=2ea44f)](https://github.com/srdjankotarlic/stagedeck/releases/latest) [![Downloads](https://img.shields.io/github/downloads/srdjankotarlic/stagedeck/total?color=4a7bd8)](https://github.com/srdjankotarlic/stagedeck/releases) ![Windows 10/11 x64](https://img.shields.io/badge/Windows-10%2F11%20x64-0078d4) ![macOS 13+ Intel & Apple Silicon](https://img.shields.io/badge/macOS-13%2B%20Intel%20%26%20Apple%20Silicon-555) [![MIT license](https://img.shields.io/badge/license-MIT-2ea043)](LICENSE)
 
-**[Get the StageDeck installers on itch.io](https://srdjankotarlic.itch.io/stagedeck?utm_source=github&utm_medium=referral&utm_campaign=stagedeck&utm_content=readme)** · Regular price $9.95 once. See itch.io for the current price. · [Watch the demo](docs/media/stagedeck-demo.mp4) · [5-minute quickstart](QUICKSTART.md) · [FAQ](FAQ.md) · [Website](https://srdjankotarlic.github.io/stagedeck/)
+[Watch the demo](docs/media/stagedeck-demo.mp4) · [5-minute quickstart](QUICKSTART.md) · [FAQ](FAQ.md) · [Website](https://srdjankotarlic.github.io/stagedeck/)
 
 **Does Zoom change slides with the projector?** [Download two free PDF test cards](https://srdjankotarlic.github.io/stagedeck/handover/) and check the speaker change on both feeds before doors open. No StageDeck installation required.
 
@@ -20,7 +22,7 @@ Built for and used in real live-event production: conferences, churches, schools
 
 ## New in 0.7.0: Pro mode
 
-Pro mode is included in the one-time purchase. Switch on **Pro** at the bottom left.
+Both editions include the controls for screens and speakers. Look for **Outputs** in Free or **Pro** in the full app. The paid edition raises the number of presentations per event from 3 to 32.
 
 - **The speaker picks themselves.** Stage View shows up to 12 speakers. A speaker taps their name on a touch screen or tablet and asks to start. You approve.
 - **Up to 10 destinations.** Connected monitors, and tablets, phones or laptops on the same network by QR code. Each one shows Slides, Stage View, Presenter View, a logo or black, and you can change it live.
@@ -67,11 +69,17 @@ Most shows still run from a laptop and a list of files. The operator double-clic
 | **PowerPoint · what the speaker sees** | **Display routing · what the operator sets** |
 | ![Native PowerPoint Presenter View with current and next slides plus private speaker notes](docs/media/native-powerpoint-presenter-view.webp) | ![StageDeck display settings assigning Presenter View and Slides to separate monitors](docs/media/powerpoint-presenter-view-display-routing.webp) |
 
-## Buy, download and install
+## Download and install
 
-The [itch.io installers](https://srdjankotarlic.itch.io/stagedeck?utm_source=github&utm_medium=referral&utm_campaign=stagedeck&utm_content=install) include the Windows and Mac packages. Keep the link in your receipt for reinstalls. The source code stays open under the MIT license.
+### Free · up to 3 presentations per event
 
-Already bought StageDeck? Use the original download link in your itch.io or Gumroad receipt. If you bought through GitHub Sponsors, accept the private download invitation with the account you used to buy it.
+On [itch.io](https://srdjankotarlic.itch.io/stagedeck?utm_source=github&utm_medium=referral&utm_campaign=stagedeck&utm_content=install), look for **StageDeck Free** under **Download demo**. Free has no time limit. Run the Windows x64 .exe or open the universal Mac .dmg and drag **StageDeck Free** to Applications. In Settings, choose the Free plugin and profile if you use a Stream Deck XL.
+
+### Pro · up to 32 presentations per event
+
+After [buying Pro on itch.io](https://srdjankotarlic.itch.io/stagedeck/purchase), download the full **StageDeck** ZIP for your computer from the purchase page. The full installer gives you Pro without a serial number or a sign-in. Free and Pro have separate libraries. Close Free, open StageDeck and add your original files again.
+
+**Already bought StageDeck? You have Pro.** Use the original download link in your itch.io or Gumroad receipt. If you bought through GitHub Sponsors, accept the private download invitation with the account you used to buy it.
 
 | Platform | Download | Includes |
 | --- | --- | --- |
@@ -181,9 +189,13 @@ Questions and ideas go to [GitHub Discussions](https://github.com/srdjankotarlic
 - Bitfocus Companion and OSC control
 - More real-show validation on mixed-DPI Windows setups
 
+## Build the Free edition
+
+After installing dependencies, run `npm run build:free:mac` on macOS or `npm run build:free:win` for Windows. Standard builds retain the full feature set.
+
 ## Support the project
 
-The StageDeck source code is open under the [MIT license](LICENSE). Buying the official installers on [itch.io](https://srdjankotarlic.itch.io/stagedeck) supports testing and fixes. If it saves your show, give the repository a ⭐ [star](https://github.com/srdjankotarlic/stagedeck), send a real-world test report, or share it with another AV operator. That's how the project grows.
+The StageDeck source code is open under the [MIT license](LICENSE). Buying the Pro installers on [itch.io](https://srdjankotarlic.itch.io/stagedeck) supports testing and fixes. If it saves your show, give the repository a ⭐ [star](https://github.com/srdjankotarlic/stagedeck), send a real-world test report, or share it with another AV operator. That's how the project grows.
 
 ### More tools for live production from the same author
 

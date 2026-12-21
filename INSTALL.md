@@ -3,9 +3,15 @@
 Illustrated version of this guide: https://srdjankotarlic.github.io/stagedeck/guides/stagedeck-user-guide.html
 Uputstvo na srpskom: [INSTALL-SR.md](INSTALL-SR.md)
 
-[Get StageDeck on itch.io](https://srdjankotarlic.itch.io/stagedeck) for a regular price of $9.95 once. If you have already purchased it, use your original download link. Download the ZIP for your system. Both ZIPs include StageDeck, the Elgato plugin and the 32-key Stream Deck XL profile.
+[Download StageDeck Free on itch.io](https://srdjankotarlic.itch.io/stagedeck) for up to **3 presentations per event**, or [get Pro](https://srdjankotarlic.itch.io/stagedeck/purchase) for **$19.95 once** for up to **32**. Both editions support Windows and Mac. A deck counts as one presentation regardless of the number of slides.
 
-## 1. Install
+**Free** · Choose **Download demo** on itch.io. Run the Windows .exe or open the Mac .dmg and drag **StageDeck Free** to Applications. If you use Stream Deck XL, use the Free plugin and profile in Settings.
+
+**Pro** · Download the full ZIP from your purchase page. Earlier buyers keep Pro through their original link, including purchases on Gumroad or through GitHub Sponsors. No serial number is required. Free and Pro keep separate libraries. Close Free, open StageDeck and re-add the original files when upgrading.
+
+## 1. Install Pro from the ZIP
+
+Free users can continue to section 2 after checking the PowerPoint and Stream Deck requirements below.
 
 ### Windows 10/11, x64
 
@@ -52,7 +58,7 @@ If every screen is in use, **Ctrl+Shift+Space** (Windows) or **Cmd+Shift+Space**
 
 ## 4. Pro mode: speakers, tablets and up to 10 destinations
 
-Pro mode is included. Switch on **Pro** at the bottom left while nothing is live. Switch it off and StageDeck works in the ordinary way again.
+At the bottom left, switch on **Outputs** in Free or **Pro** in the full app while nothing is live. Switch it off and StageDeck works in the ordinary way again.
 
 ### Destinations
 

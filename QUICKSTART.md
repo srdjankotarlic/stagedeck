@@ -4,10 +4,14 @@ You need a laptop and a second screen (projector, TV or LED processor). A third 
 
 ## 1. Install (1 minute)
 
-[Get StageDeck on itch.io](https://srdjankotarlic.itch.io/stagedeck) and download the ZIP for your system. The regular price is $9.95 once. See itch.io for the current price.
+[Download StageDeck Free on itch.io](https://srdjankotarlic.itch.io/stagedeck) for up to **3 presentations per event**, or [get Pro](https://srdjankotarlic.itch.io/stagedeck/purchase) for **$19.95 once** for up to **32**. Both editions support Windows and Mac. A deck counts as one presentation regardless of the number of slides.
 
-- **Windows:** extract **StageDeck-Windows.zip**, then double-click `Install-StageDeck.cmd`.
-- **Mac:** open **StageDeck-Mac.zip**, open `StageDeck.dmg`, then drag StageDeck to Applications.
+**Free** · Choose **Download demo** on itch.io. Run the Windows .exe or open the Mac .dmg and drag **StageDeck Free** to Applications. If you use Stream Deck XL, use the Free plugin and profile in Settings.
+
+**Pro** · Download the full ZIP from your purchase page. Earlier buyers keep Pro through their original link, including purchases on Gumroad or through GitHub Sponsors. No serial number is required. Free and Pro keep separate libraries. Close Free, open StageDeck and re-add the original files when upgrading.
+
+- **Pro for Windows** — extract **StageDeck-Windows.zip**, then double-click `Install-StageDeck.cmd`.
+- **Pro for Mac** — open **StageDeck-Mac.zip**, open `StageDeck.dmg`, then drag StageDeck to Applications.
 
 ## 2. Load the show (1 minute)
 
@@ -37,7 +41,7 @@ Open **Displays** and click **Identify displays**. Every screen shows its number
 
 ## Optional: Pro mode
 
-Switch on **Pro** at the bottom left for speakers who pick themselves, tablets by QR code and up to 10 destinations. [Guide with pictures](https://srdjankotarlic.github.io/stagedeck/guides/stagedeck-user-guide.html).
+Switch on **Outputs** in Free or **Pro** in the full app at the bottom left for speakers who pick themselves, tablets by QR code and up to 10 destinations. [Guide with pictures](https://srdjankotarlic.github.io/stagedeck/guides/stagedeck-user-guide.html).
 
 ## Show-day checklist
 

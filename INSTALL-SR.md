@@ -2,9 +2,13 @@
 
 Uputstvo sa slikama (engleski): https://srdjankotarlic.github.io/stagedeck/guides/stagedeck-user-guide.html
 
-Preuzmi ZIP za svoj sistem tamo gde si kupio StageDeck. Oba paketa sadrže aplikaciju, Elgato dodatak i Stream Deck XL profil sa 32 tastera.
+[StageDeck Free na itch.io](https://srdjankotarlic.itch.io/stagedeck) omogućava do tri prezentacije po događaju. Jedan fajl je jedna prezentacija, bez obzira na broj slajdova. U odeljku **Download demo** preuzmi .exe za Windows ili .dmg za Mac. Na Macu prevuci StageDeck Free u Applications. U podešavanjima možeš instalirati poseban dodatak i profil za Stream Deck XL. Pređi na odeljak 2 kada završiš instalaciju.
 
-## 1. Instalacija
+[StageDeck Pro](https://srdjankotarlic.itch.io/stagedeck/purchase) košta 19,95 USD jednokratno za oba sistema i prima do 32 prezentacije po događaju. Ako si već kupio StageDeck, zadržavaš Pro preko prvobitnog linka za preuzimanje. Instaliraj punu verziju iz ZIP paketa. Nema dodatne naplate ni serijskog broja. Izdanja imaju odvojene biblioteke. Pri prelasku sa Free ponovo dodaj svoje fajlove u StageDeck.
+
+Koristi **Outputs** u besplatnom izdanju ili **Pro** u punom izdanju za podešavanje dodatnih ekrana i govornika. Taj prekidač ne menja broj dozvoljenih prezentacija.
+
+## 1. Instalacija Pro izdanja
 
 ### Windows 10/11, x64
 
@@ -49,7 +53,7 @@ Ako su svi ekrani zauzeti: **Ctrl+Shift+Space** (Windows) ili **Cmd+Shift+Space*
 
 ## 4. Pro: govornici, tableti i do 10 destinacija
 
-Pro je uključen u cenu. Uključi **Pro** levo dole dok ništa nije uživo.
+Uključi **Outputs** ili **Pro** levo dole dok ništa nije uživo.
 
 ### Destinacije
 
