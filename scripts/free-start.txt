@@ -1,0 +1,17 @@
+StageDeck Free
+By Srdjan Kotarlic · Live Event Director
+
+Load up to three presentations per event. Each file can contain multiple
+slides. You can move cues to any of the 32 keys. Use multiple events for
+separate sessions. Removing a presentation leaves the original file alone.
+
+Use PowerPoint for PowerPoint files. PDFs play without Office. In Settings,
+install the optional StageDeck Free Stream Deck plugin and Free XL profile
+if you use Elgato hardware. Rehearse the show on the actual equipment first.
+
+For up to 32 presentations per event, install the full StageDeck app.
+https://srdjankotarlic.itch.io/stagedeck/purchase
+
+Already purchased? Use the full installer from your receipt or the original
+private download invitation. No second payment is needed. The two apps
+keep separate event lists. Close Free, open StageDeck and add your files.

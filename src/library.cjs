@@ -44,11 +44,17 @@ function collectFiles(inputs) {
   }
   return [...new Set(result)];
 }
-function allocateFiles(event, files, preferredIndex) {
+// A cue can sit on any physical key. Capacity is a count, not a key range.
+function countPresentations(event) {
+  return event.slots.filter(Boolean).length;
+}
+function allocateFiles(event, files, preferredIndex, limit = 32) {
   if (event.locked) throw Error('Raspored je zaključan. Otključaj ga pre dodavanja prezentacija.');
   const added = []; let skipped = 0;
+  const remaining = limit - countPresentations(event);
   for (const file of files) {
     if (event.slots.some(s => s && samePath(s.path, file))) continue;
+    if (added.length >= remaining) { skipped++; continue; }
     let index = added.length === 0 && Number.isInteger(preferredIndex) && !event.slots[preferredIndex] ? preferredIndex : event.slots.indexOf(null);
     if (index < 0 || index > 31) { skipped++; continue; }
     const stat = fs.statSync(file);
@@ -79,4 +85,4 @@ function deleteEvent(library, id, emptyName) {
   return library.events.find(e => e.id === library.currentEvent);
 }
 
-module.exports = { makeEvent, deleteEvent, loadLibrary, saveLibrary, collectFiles, allocateFiles, SUPPORTED, samePath };
+module.exports = { makeEvent, deleteEvent, loadLibrary, saveLibrary, collectFiles, allocateFiles, countPresentations, SUPPORTED, samePath };

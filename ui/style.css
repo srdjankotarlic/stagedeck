@@ -40,3 +40,19 @@ dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);bo
 .button.primary.danger{background:var(--red)}#delete-event:hover{background:color-mix(in srgb,var(--red) 14%,transparent)}#delete-event:hover .icon{opacity:.75}
 
 .setup-step[hidden]{display:none}#clicker{width:18px;height:18px;flex:none}
+
+/* Edition details stay on the operator's screen, never on stage. */
+#edition{padding:12px;width:100%;background:var(--soft);border:1px solid var(--line);border-radius:8px;text-align:left;margin:0 0 12px}
+#edition:hover:not(:disabled){background:var(--hover)}
+#edition small,#edition span{display:block;font-size:11px;line-height:1.4}
+#edition small{color:var(--muted);margin:4px 0 7px}
+#edition span,.edition-kicker{color:var(--selected-text);font-weight:600}
+#edition span:after{content:"  →"}
+#upgrade-dialog{width:476px;max-height:90vh;overflow:auto}
+#upgrade-dialog h2{margin:5px 0 10px}
+#upgrade-dialog p{color:var(--muted);font-size:13px;line-height:1.55;margin:5px 0 0}
+.edition-author{font-size:12px;line-height:1.5;margin:16px 0;color:var(--muted)}
+.edition-offer{padding:16px 18px;border-radius:10px;background:var(--soft);border:1px solid var(--line);margin:16px 0}
+.edition-offer>div{display:flex;justify-content:space-between;font-size:16px;margin-bottom:9px}
+.edition-offer b{font-weight:600;color:var(--selected-text)}
+.slot.empty.available{cursor:default}

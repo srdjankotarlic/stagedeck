@@ -9,7 +9,9 @@ const icon = name => `<img class="icon" src="../assets/icons/${name}.svg" alt=""
 const escape = value => String(value ?? '').replace(/[&<>"']/g,c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 async function command(name, payload) {
   const result = await window.stage.command(name,payload);
-  if (result?.skipped) toast(t('{count} dodato. Još {skipped} fajlova nema slobodan taster.', result));
+  if (state?.free && result?.full) toast(t('Do 3 prezentacije. Za novi fajl zameni ili ukloni jednu iz rasporeda.'));
+  else if (state?.free && result?.skipped) toast(t('Free prima 3 prezentacije po događaju. Dodato {count}, preskočeno {skipped}.', result));
+  else if (result?.skipped) toast(t('{count} dodato. Još {skipped} fajlova nema slobodan taster.', result));
   return result;
 }
 function toast(text) { $('toast').textContent = text; $('toast').hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').hidden = true, 4500); }
@@ -20,6 +22,12 @@ function render(s) {
     language = s.language;
     translateDocument(language);
     $('language').value = language;
+    $('edition').hidden = !s.free;
+    if (s.free) {
+      document.title = s.name;
+      document.querySelector('.pro-switch strong').textContent = t('Izlazi');
+      $('pro-toggle').setAttribute('aria-label', t('Izlazi'));
+    }
     $('setup-result').textContent = '';
   }
   document.documentElement.dataset.theme = s.theme;
@@ -29,12 +37,17 @@ function render(s) {
   document.body.classList.toggle('has-cue',!!selected);
   $('event-name').textContent = s.current.name;
   $('events').innerHTML = s.events.map(e => `<button class="event ${e.id === s.current.id ? 'active' : ''}" data-event="${e.id}" title="${escape(e.name)}">${icon('folder')}<span>${escape(e.name)}</span></button>`).join('');
-  $('count').textContent = `${s.current.slots.filter(Boolean).length} / 32`;
+  const used = s.current.slots.filter(Boolean).length;
+  const full = s.free && used >= s.presentationLimit;
+  $('count').textContent = `${used} / ${s.presentationLimit}`;
+  $('edition').disabled = !!(s.busy || s.live);
+  if ($('edition').disabled && $('upgrade-dialog').open) $('upgrade-dialog').close();
   $('lock').innerHTML = icon(s.current.locked ? 'lock' : 'lock-open') + ' ' + t(s.current.locked ? 'Zaključano' : 'Otključano');
   $('lock').classList.toggle('locked',s.current.locked); $('lock').setAttribute('aria-pressed',s.current.locked);
   $('add-files').disabled = s.current.locked; $('watch-folder').disabled = s.current.locked;
   const markup = s.current.slots.map((slot,index) => {
     const number = String(index+1).padStart(2,'0');
+    if (!slot && full) return `<button class="slot empty available" data-index="${index}" aria-label="${t('Taster {number} je slobodan za premeštanje. Ograničenje je 3 prezentacije.',{number:index+1})}"><span class="slot-number">${number}</span><span class="empty-label">${t('Premesti ovde')}</span></button>`;
     if (!slot) return `<button class="slot empty" data-index="${index}" aria-label="${t('Taster {number}: dodaj prezentaciju',{number:index+1})}"><span class="slot-number">${number}</span><img class="empty-plus" src="../assets/icons/plus.svg" alt=""><span class="empty-label">${t('Dodaj prezentaciju')}</span></button>`;
     const active = s.live?.id === slot.id, loading = s.loading === slot.id;
     const error = slot.error || slot.missing;
@@ -72,6 +85,13 @@ function render(s) {
   renderKeys(s);
   renderPdfThumbnails(s);
 }
+$('edition').onclick = () => { if (state.free && !state.busy && !state.live) $('upgrade-dialog').showModal(); };
+$('close-upgrade').onclick = () => $('upgrade-dialog').close();
+$('buy-pro').onclick = async () => {
+  if (state.live || state.busy) return;
+  $('upgrade-dialog').close();
+  await command('buy-pro');
+};
 $('add-files').onclick = () => command('pick-files');
 $('watch-folder').onclick = () => command('watch-folder');
 $('lock').onclick = () => command('lock');
@@ -117,7 +137,7 @@ $('stop').onclick = () => command('stop'); $('next').onclick = () => command('ne
 $('resume-show').onclick=()=>command('resume-show');$('dismiss-error').onclick = () => command('dismiss-error');
 $('new-event').onclick = () => openName(t('Novi događaj'),'',name => command('event-new',{name}));
 $('rename-event').onclick = () => openName(t('Naziv događaja'),state.current.name,name => command('event-rename',{name}));
-$('delete-event').onclick = () => { const s = state.current; $('delete-text').textContent = t('Obrisati „{name}“? Briše se raspored ({count}/32), fajlovi na disku ostaju netaknuti.', {name: s.name, count: s.slots.filter(Boolean).length}); $('delete-dialog').dataset.event = s.id; $('delete-dialog').showModal(); };
+$('delete-event').onclick = () => { const s = state.current; $('delete-text').textContent = t('Obrisati „{name}“? Briše se raspored ({count}/{max}), fajlovi na disku ostaju netaknuti.', {name: s.name, count: s.slots.filter(Boolean).length, max: state.presentationLimit}); $('delete-dialog').dataset.event = s.id; $('delete-dialog').showModal(); };
 $('cancel-delete').onclick = () => $('delete-dialog').close();
 $('confirm-delete').onclick = async () => { const id = $('delete-dialog').dataset.event; $('delete-dialog').close(); await command('event-delete',{id}); };
 $('name-form').onsubmit = async e => { e.preventDefault(); await nameAction?.($('name-input').value); $('name-dialog').close(); };

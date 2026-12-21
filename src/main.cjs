@@ -8,7 +8,7 @@ const { execFile } = require('node:child_process');
 const { promisify } = require('node:util');
 const runFile = promisify(execFile);
 const { WebSocketServer, WebSocket } = require('ws');
-const { makeEvent, deleteEvent, loadLibrary, saveLibrary, collectFiles, allocateFiles, samePath } = require('./library.cjs');
+const { makeEvent, deleteEvent, loadLibrary, saveLibrary, collectFiles, allocateFiles, countPresentations, samePath } = require('./library.cjs');
 // The Windows transition test runs StageDeck with simulated Office windows
 // (scripts/fake-powerpoint.cjs). A packaged app always drives real PowerPoint.
 const { PowerPoint } = !app.isPackaged && process.env.STAGEDECK_FAKE_POWERPOINT === '1' ? require('../scripts/fake-powerpoint.cjs') : require('./powerpoint.cjs');
@@ -35,10 +35,11 @@ const { languageOf, text, localMessage, localResult, outputLabels } = require('.
 const language = () => languageOf(library.language);
 const t = (key, values) => text(language(), key, values);
 const presentMessage = value => localMessage(language(), value);
-// A preview build keeps its own library, ports and name, so it can run beside
-// the released StageDeck without touching it.
-const preview = require('../package.json').stagedeckPreview === true;
-const appName = preview ? 'StageDeck Pro Preview' : 'StageDeck';
+const metadata = require('../package.json');
+const preview = metadata.stagedeckPreview === true;
+const free = metadata.stagedeckFree === true || (!app.isPackaged && process.argv.includes('--free'));
+const edition = require('./edition.cjs').edition(free, preview);
+const appName = edition.name;
 app.setName(appName);
 app.setPath('userData', process.env.STAGEDECK_TEST_DATA || path.join(app.getPath('appData'), appName));
 if (!app.requestSingleInstanceLock()) app.quit();
@@ -58,7 +59,7 @@ let keyImages = [], moveTimer, proRaised = false;
 let managedPresentation = null, projectionPlan = null, screenChangePending=false;
 // PowerPoint's windows from before the current show began: the user's own documents.
 let officeBefore = new Set();
-const bridgePort = Number(process.env.STAGEDECK_TEST_PORT || (preview ? 49365 : 49361));
+const bridgePort = Number(process.env.STAGEDECK_TEST_PORT || edition.bridgePort);
 // Optional timing log for transition measurements; off unless STAGEDECK_TRACE names a file.
 const trace = process.env.STAGEDECK_TRACE ? (name, detail = '') => { try { fs.appendFileSync(process.env.STAGEDECK_TRACE, `${Date.now()} ${name} ${detail}\n`); } catch {} } : () => {};
 const event = () => library.events.find(e => e.id === library.currentEvent) || library.events[0];
@@ -180,7 +181,7 @@ async function restoreProjection(){
 }
 function state() {
   return {
-    name: 'StageDeck', version: app.getVersion(), platform: process.platform, theme: library.theme || 'dark', language: language(),
+    name: appName, free, presentationLimit: edition.limit, version: app.getVersion(), platform: process.platform, theme: library.theme || 'dark', language: language(),
     routing: { controlId: appControlId(), notesIds:outputPlan().notes.map(d=>d.id), slidesIds:outputPlan().slides.map(d=>d.id), audienceId:displayPlan().audience.id, separate:displayPlan().separate, roles:outputPlan().assignments, missing:outputPlan().missing, custom:!!library.displayRoles, mirrors:mirrors?.snapshot()||[], nativeOutputs:projectionPlan?.nativeOutputs||[], captureAllowed:process.platform!=='darwin'||systemPreferences.getMediaAccessStatus('screen')==='granted' },
     firstRun: !library.setupSeen, clicker: library.clicker !== false,
     events: library.events.map(e => ({ id: e.id, name: e.name })),
@@ -276,7 +277,7 @@ async function thumbnail(slot) {
 async function addFiles(paths, index) {
   const collected = collectFiles(paths);
   if (!collected.length) throw Error('Izaberi PowerPoint (.pptx, .ppt, .ppsx, .pptm) ili PDF fajlove.');
-  const { added, skipped } = allocateFiles(event(), collected, index);
+  const { added, skipped } = allocateFiles(event(), collected, index, edition.limit);
   persist(); publish();
   for (const slot of added) { await thumbnail(slot); persist(); publish(); }
   return { ok: true, count: added.length, skipped };
@@ -640,8 +641,17 @@ async function command(name, payload = {}) {
         if (busy) return { ok: false, error: 'Sačekaj završetak komande.' };
         busy = true; try { await stopLive(); } finally { busy = false; publish(); } return { ok: true };
       }
+      case 'buy-pro': {
+        // No network check, account, token, or payment details in the app.
+        // The checkout can only open on an explicit operator command.
+        if (!free || live || busy) return { ok: false };
+        await shell.openExternal('https://srdjankotarlic.itch.io/stagedeck/purchase');
+        return { ok: true };
+      }
       case 'pick-files': {
-        assertEditable(); const result = await dialog.showOpenDialog(mainWindow, { properties: ['openFile', 'multiSelections'], filters: [{ name: t('Prezentacije'), extensions: ['pptx','ppt','ppsx','pps','pptm','pdf'] }] });
+        assertEditable();
+        if (free && countPresentations(event()) >= edition.limit) return {ok:true, full:true};
+        const result = await dialog.showOpenDialog(mainWindow, { properties: ['openFile', 'multiSelections'], filters: [{ name: t('Prezentacije'), extensions: ['pptx','ppt','ppsx','pps','pptm','pdf'] }] });
         return result.canceled ? { ok: true } : await addFiles(result.filePaths, payload.index);
       }
       case 'import': assertEditable(); return await addFiles(payload.paths || [], payload.index);
@@ -700,6 +710,7 @@ async function command(name, payload = {}) {
         assertEditable(); const index = payload.index; const old = event().slots[index];
         if (!old) throw Error('Izaberi postojeću prezentaciju.');
         if (old.id === live?.id) throw Error('Prvo zatvori aktivnu prezentaciju.');
+        if (free && countPresentations(event()) > edition.limit) return { ok:false };
         const result = await dialog.showOpenDialog(mainWindow, { properties: ['openFile'], filters: [{ name: t('Prezentacije'), extensions: ['pptx','ppt','ppsx','pps','pptm','pdf'] }] });
         if (result.canceled) return { ok: true };
         if (event().slots.some((s,i) => i !== index && s && samePath(s.path, result.filePaths[0]))) throw Error('Ta prezentacija je već na drugom tasteru. Prevuci postojeći taster na željeno mesto.');
@@ -739,7 +750,7 @@ async function command(name, payload = {}) {
       case 'verification-diagnostics':
       case 'copy-diagnostics': {
         if (name === 'verification-diagnostics' && !process.env.STAGEDECK_TEST_DATA) throw Error('Nepoznata komanda.');
-        const pluginDirectory=process.platform==='win32'?path.join(app.getPath('appData'),'Elgato/StreamDeck/Plugins/com.stagedeck.presentations.sdPlugin'):path.join(app.getPath('appData'),'com.elgato.StreamDeck/Plugins/com.stagedeck.presentations.sdPlugin');
+        const pluginDirectory=path.join(app.getPath('appData'), process.platform==='win32'?'Elgato/StreamDeck/Plugins':'com.elgato.StreamDeck/Plugins',edition.plugin+'.sdPlugin');
         let plugin={installed:false};
         try{const manifest=JSON.parse(fs.readFileSync(path.join(pluginDirectory,'manifest.json'),'utf8'));const entry=process.platform==='win32'?(manifest.CodePathWin||manifest.CodePath):(manifest.CodePathMac||manifest.CodePath);plugin={installed:true,version:manifest.Version,entry,entryExists:fs.existsSync(path.join(pluginDirectory,entry))};}catch{}
         const report={version:app.getVersion(),platform:process.platform,os:os.release(),electron:process.versions.electron,error:lastError,powerPointError:pptError,powerPoint:ppt.diagnostics(),plugin,streamDeckConnected:devices.size>0,roles:outputPlan().assignments,displays:screen.getAllDisplays().map(d=>({id:d.id,label:d.label,bounds:d.bounds,scaleFactor:d.scaleFactor})),outputs:mirrors?.snapshot()||[], pro:proOn()?pro.settings.destinations.map(d=>({kind:d.kind,content:d.content,connected:pro.sinks.has(d.id)})):null, nativeOutputs:projectionPlan?.nativeOutputs||[]};
@@ -755,8 +766,8 @@ async function command(name, payload = {}) {
       }
       case 'install-plugin': return await installPlugin();
       case 'import-profile': {
-        const profile = path.join(resources(), 'dist', 'StageDeck XL.streamDeckProfile');
-        const packaged = path.join(resources(), 'installers', 'StageDeck XL.streamDeckProfile');
+        const profile = path.join(resources(), 'dist', free ? 'free' : '', edition.profile);
+        const packaged = path.join(resources(), 'installers', edition.profile);
         const message = await shell.openPath(fs.existsSync(profile) ? profile : packaged);
         if (message) throw Error(message); return { ok: true };
       }
@@ -778,7 +789,7 @@ async function identifyDisplays(){
  return {ok:true};
 }
 async function installPlugin() {
-  const installer = path.join(resources(), app.isPackaged ? 'installers' : 'dist', 'com.stagedeck.presentations.streamDeckPlugin');
+  const installer = path.join(resources(), app.isPackaged ? 'installers' : free ? 'dist/free' : 'dist', edition.plugin + '.streamDeckPlugin');
   const message = await shell.openPath(installer);
   if (message) throw Error('Instaliraj Elgato Stream Deck aplikaciju, pa ponovi povezivanje. ' + message);
   return { ok: true, message: 'Potvrdi instalaciju u Elgato aplikaciji, pa uvezi XL profil.' };
@@ -787,11 +798,11 @@ async function createDesktopShortcut() {
   if (!app.isPackaged || preview) return { ok: false, message: 'Prečica je dostupna u instaliranoj aplikaciji.' };
   const desktop = app.getPath('desktop');
   if (process.platform === 'win32') {
-    const ok = shell.writeShortcutLink(path.join(desktop, 'StageDeck.lnk'), 'create', { target: process.execPath, cwd: path.dirname(process.execPath), description: 'StageDeck', icon: path.join(resources(), 'app.asar.unpacked/assets/icon.ico'), iconIndex: 0 });
+    const ok = shell.writeShortcutLink(path.join(desktop, appName + '.lnk'), 'create', { target: process.execPath, cwd: path.dirname(process.execPath), description: appName, icon: path.join(resources(), 'app.asar.unpacked/assets/icon.ico'), iconIndex: 0 });
     if (!ok) throw Error('Prečicu nije moguće napraviti.');
   } else {
     const target = path.resolve(process.execPath, '../../..');
-    const shortcut = path.join(desktop, 'StageDeck.app');
+    const shortcut = path.join(desktop, appName + '.app');
     if (!fs.existsSync(shortcut)) fs.symlinkSync(target, shortcut);
   }
   return { ok: true, message: 'StageDeck prečica je na radnoj površini.' };
@@ -834,7 +845,7 @@ async function watchTick() {
     const current = event();
     const files = collectFiles([current.folder]);
     const fresh = files.filter(f => !current.slots.some(s => s && samePath(s.path, f)));
-    if (fresh.length && current.slots.includes(null)) await addFiles(fresh);
+    if (fresh.length && countPresentations(current) < edition.limit) await addFiles(fresh);
     for (const slot of current.slots.filter(Boolean)) {
       if (!fs.existsSync(slot.path) || live?.id === slot.id) continue;
       const modified = fs.statSync(slot.path).mtimeMs;
@@ -846,7 +857,7 @@ async function watchTick() {
 function refreshMenu() {
   const namedRole = (role, label) => ({ role, label: t(label) });
   Menu.setApplicationMenu(Menu.buildFromTemplate([
-    ...(process.platform === 'darwin' ? [{ label: 'StageDeck', submenu: [namedRole('about','O aplikaciji StageDeck'), { type: 'separator' }, namedRole('hide','Sakrij StageDeck'), namedRole('quit','Zatvori StageDeck')] }] : []),
+    ...(process.platform === 'darwin' ? [{ label: appName, submenu: [namedRole('about','O aplikaciji StageDeck'), { type: 'separator' }, namedRole('hide','Sakrij StageDeck'), namedRole('quit','Zatvori StageDeck')] }] : []),
     { label: t('Prezentacije'), submenu: [{ label: t('Dodaj prezentacije…'), accelerator: 'CmdOrCtrl+O', click: () => command('pick-files') }, { label: t('Zatvori prikaz'), click: () => command('stop') }] },
     { label: t('Uređivanje'), submenu: [namedRole('undo','Opozovi'), namedRole('redo','Ponovi'), { type: 'separator' }, namedRole('cut','Iseci'), namedRole('copy','Kopiraj'), namedRole('paste','Nalepi'), namedRole('selectAll','Izaberi sve')] },
     { label: t('Prikaz'), submenu: [namedRole('reload','Osveži'), namedRole('toggleDevTools','Alati za razvoj')] }
@@ -854,7 +865,14 @@ function refreshMenu() {
 }
 app.whenReady().then(async () => {
   libraryFile = path.join(app.getPath('userData'), 'library.json');
-  library = loadLibrary(libraryFile); library.theme ||= 'dark'; nativeTheme.themeSource = library.theme; persist();
+  library = loadLibrary(libraryFile);
+  // A manually copied full library must never be truncated or rewritten by Free.
+  if (free && library.events.some(e => countPresentations(e) > edition.limit)) {
+    dialog.showErrorBox(appName, t('Ova biblioteka ima događaj sa više od tri prezentacije. Fajl je neizmenjen. Otvori ga u punom izdanju ili premesti datoteku biblioteke pre ponovnog pokretanja.') + '\n' + libraryFile);
+    app.quit();
+    return;
+  }
+  library.theme ||= 'dark'; nativeTheme.themeSource = library.theme; persist();
   ipcMain.handle('state', () => operatorState());
   ipcMain.handle('command', async (_, name, payload) => localResult(language(), await command(name,payload)));
   ipcMain.handle('pdf:read', async (_, id) => { const slot = findSlot(id); if (!slot || slot.kind !== 'pdf') throw Error(presentMessage('PDF nije pronađen.')); return fs.promises.readFile(slot.path); });
@@ -899,7 +917,7 @@ app.whenReady().then(async () => {
     attention: () => { if (process.platform === 'darwin') app.dock?.bounce('informational'); else mainWindow?.flashFrame(true); },
     trace, windowShow: () => windowShow, raise: on => { if (mainWindow && !mainWindow.isDestroyed()) { proRaised = on; mainWindow.setAlwaysOnTop(on, 'screen-saver', 1); if (on) mainWindow.moveTop(); } },
     simulated: !app.isPackaged && process.env.STAGEDECK_FAKE_POWERPOINT === '1',
-    port: Number(process.env.STAGEDECK_TEST_PRO_PORT || (preview ? 49420 : 49400)), bind: process.env.STAGEDECK_TEST_PRO_PORT ? '127.0.0.1' : '0.0.0.0', address: process.env.STAGEDECK_TEST_PRO_PORT ? '127.0.0.1' : ''
+    port: Number(process.env.STAGEDECK_TEST_PRO_PORT || edition.stagePort), bind: process.env.STAGEDECK_TEST_PRO_PORT ? '127.0.0.1' : '0.0.0.0', address: process.env.STAGEDECK_TEST_PRO_PORT ? '127.0.0.1' : ''
   });
   const showControls=()=>{if(mainWindow&&!mainWindow.isDestroyed()){if(live)mainWindow.setAlwaysOnTop(true,'screen-saver',1);if(showNeedsOffice()){mainWindow.showInactive();mainWindow.moveTop();}else{mainWindow.show();mainWindow.focus();}}};
   ipcMain.on('output:controls',event=>{if(mirrors.outputs.has(event.sender.id))showControls();});
@@ -911,7 +929,7 @@ app.whenReady().then(async () => {
     if (fs.existsSync(concealedOffice())) ppt.execute('reveal').then(result => { trace('office:revealed', String(result.revealed)); officeRevealed(); }, () => {});
     watchShow();
   }
-  if (app.isPackaged && !preview && process.platform==='darwin' && !library.desktopShortcutCreated) {
+  if (app.isPackaged && !preview && !free && process.platform==='darwin' && !library.desktopShortcutCreated) {
     try { await createDesktopShortcut(); library.desktopShortcutCreated=true; persist(); } catch(error) { fail(error); }
   }
   setInterval(() => { pollPpt(); watchTick(); }, 1500).unref();

@@ -14,6 +14,9 @@
     "build:mac": "npm run assets && npm run native && npm run plugin && electron-builder --mac dmg zip --universal --publish never",
     "build:win": "npm run assets && npm run plugin && electron-builder --win nsis --x64 --config.win.signAndEditExecutable=false --publish never",
     "native": "node scripts/build-native.cjs",
+    "build:free:mac": "npm run assets && npm run native && node scripts/package-plugin.cjs --free && electron-builder --config scripts/free-builder.cjs --mac dmg --universal --publish never",
+    "build:free:win": "npm run assets && node scripts/package-plugin.cjs --free && electron-builder --config scripts/free-builder.cjs --win nsis --x64 --config.win.signAndEditExecutable=false --publish never",
+    "test:free": "node scripts/smoke-free.cjs",
     "test:ui": "node scripts/smoke-ui.cjs",
     "test:pro": "node scripts/smoke-pro.cjs",
     "test:office": "node scripts/check-media-and-recovery.cjs"
