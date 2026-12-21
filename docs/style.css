@@ -86,4 +86,4 @@ details p{color:var(--sub);padding:8px 0 4px}
 .sk-author p{margin:0;font-size:1rem;line-height:1.55}.sk-author a{color:inherit;text-decoration:underline;text-underline-offset:.2em}
 @media(max-width:740px){.sk-author{max-width:calc(100vw - 48px)}}
 .hero{padding-block:42px}.hero .system-note{font-size:.84rem;color:var(--sub);line-height:1.55;max-width:65ch}.hero-copy h1{font-size:clamp(2.5rem,4.3vw,4.1rem);line-height:1.06;letter-spacing:-.05em}
-@media(max-width:620px){.hero{padding-block:25px 32px}.hero-copy h1{font-size:clamp(2.1rem,8vw,2.7rem)}.hero .lead{font-size:1rem;margin-top:13px}.bar nav{max-width:100%;overflow:auto;flex-wrap:nowrap;padding-bottom:4px}.bar nav a{white-space:nowrap}.free-files{margin-top:16px}}
+@media(max-width:620px){.hero{padding-block:25px 32px}.hero-copy h1{font-size:clamp(2.1rem,8vw,2.7rem)}.hero .lead{font-size:1rem;margin-top:13px}.bar nav{width:100%;flex-wrap:wrap;gap:5px 15px;padding-bottom:2px}.bar nav a{white-space:nowrap;font-size:.85rem}.free-files{margin-top:16px}}
