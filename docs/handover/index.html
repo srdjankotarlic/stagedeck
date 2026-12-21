@@ -32,7 +32,7 @@ p,li,footer,small{color:var(--muted)}p{max-width:65ch}strong{color:var(--ink)}.i
 section+section,footer{border-top:1px solid var(--line)}section+section{padding:42px 0}.columns{align-items:start}.bar{margin:22px 0 12px}button{background:transparent;border:1px solid var(--line);color:var(--ink);border-radius:7px;padding:7px 16px;cursor:pointer;font:inherit;font-size:15px}
 table{width:100%;table-layout:fixed;border-collapse:collapse}th,td{text-align:center;border-top:1px solid var(--line);padding:12px 0}th:first-child{text-align:left;width:65%;font-weight:500}thead th{font-size:14px;color:var(--muted)}label{display:flex;min-height:44px;align-items:center;justify-content:center;cursor:pointer}input{accent-color:var(--blue);width:23px;height:23px;cursor:pointer}
 table+small{margin-top:14px}ol{padding-left:1.4em;margin:0}li{padding:4px 0 9px 5px}li::marker{color:var(--blue);font-weight:bold}
-.product img{border:1px solid var(--line);border-radius:9px}.product h2{margin-top:10px}.product small{margin-top:6px}footer{padding-bottom:42px}
+.stores{margin-bottom:16px}.product img{border:1px solid var(--line);border-radius:9px}.product h2{margin-top:10px}.product small{margin-top:6px}footer{padding-bottom:42px}
 @media(max-width:760px){body{font-size:16px}.hero,.columns,.product{grid-template-columns:1fr;gap:24px}header,footer{font-size:14px;padding:16px 0}.hero,section+section{padding:32px 0}.intro{font-size:18px}.pair{grid-template-columns:1fr 1fr;gap:10px}.pair a span{font-size:13px;padding:6px 9px}.pair a b{display:none}th:first-child{width:53%}thead th{font-size:12px}h1{font-size:clamp(38px,9.5vw,58px)}.brand{font-size:18px}header{gap:8px}.product img{max-width:480px}}
 @media print{*{color:black!important}body{background:white;font-size:11pt}header,footer,.pair,.product,.cta,button,output,.hero small{display:none}.hero,.columns{display:block}.hero,section+section{padding:12px 0}h1,h2{font-size:20pt;line-height:1.1;margin:6px 0}h3,.intro{font-size:12pt;margin-top:8px}th,td{padding:4px}label{min-height:24px}tr{break-inside:avoid}}
 #demo{scroll-margin:16px}#demo video{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:10px;background:#0d111b}#demo .bar{gap:12px 22px}#demo .cta{margin:0;font-size:16px}#demo p{max-width:76ch}#demo h2{margin:10px 0 20px}
@@ -57,7 +57,9 @@ table+small{margin-top:14px}ol{padding-left:1.4em;margin:0}li{padding:4px 0 9px 
 <div class="kicker">StageDeck 0.7.0 &nbsp; / &nbsp; 18 seconds &nbsp; / &nbsp; Silent</div>
 <h2 id="demo-title">Cue the panel while Welcome stays on screen</h2>
 <video controls playsinline preload="metadata" width="1600" height="1000" poster="handover-poster.jpg" aria-label="Illustrated StageDeck handover from Welcome to Panel" aria-describedby="demo-note" src="StageDeck-handover.mp4"></video>
-<div class="bar"><a href="stagedeck-test-cards.zip" download>Try both PDF cards free ↓</a><a href="StageDeck-handover.mp4" download>Save the video ↓</a><a class="cta" id="demo-buy" href="https://srdjankotarlic.itch.io/stagedeck?utm_source=github_pages&amp;utm_medium=referral&amp;utm_campaign=stage_handover&amp;utm_content=video">StageDeck for Mac &amp; Windows on itch.io ↗</a></div>
+<div class="bar"><a href="stagedeck-test-cards.zip" download>Try both PDF cards free ↓</a><a href="StageDeck-handover.mp4" download>Save the video ↓</a><a href="../#free">Download StageDeck Free</a><a class="cta" id="demo-buy" href="https://github.com/sponsors/srdjankotarlic/sponsorships?tier_id=700554">Get Pro via GitHub Sponsors · $20 once</a></div>
+<small class="stores">Use your personal GitHub account. The invitation to the private download repository may take time to arrive.<br>
+  <a href="https://srdjankotarlic.itch.io/stagedeck?utm_source=github_pages&amp;utm_medium=referral&amp;utm_campaign=stage_handover&amp;utm_content=video">itch.io · $19.95</a> (instant download after payment) · <a href="https://kotagimna.gumroad.com/l/stagedeck">Gumroad · $19.95</a></small>
 <p id="demo-note">Select B on the desk while A is live. Press GO on cue. Ask a remote viewer which letter they see. These sample views were rendered separately in StageDeck using two PDFs. Check the actual transition on your projector and call before the event.</p>
 </section>
 <section class="columns">
@@ -82,8 +84,11 @@ table+small{margin-top:14px}ol{padding-left:1.4em;margin:0}li{padding:4px 0 9px 
 <section class="product">
 <div><div class="kicker">StageDeck &nbsp; / &nbsp; Windows + Mac</div><h2>Give the next speaker a cue.</h2>
 <p>Keep the day’s PDFs and PowerPoint decks in one grid. Select the next talk on your laptop and send it to the audience with GO. You still control the share in Zoom.</p>
-<a class="cta" href="https://srdjankotarlic.itch.io/stagedeck?utm_source=github_pages&amp;utm_medium=referral&amp;utm_campaign=stage_handover&amp;utm_content=pdf_check">Get StageDeck on itch.io ↗</a>
-<small>Free for up to 3 presentations per event. Pro allows 32 for US$19.95 once. Windows 10/11 x64 or macOS 13+. Desktop PowerPoint is required for PPTX. PDFs work without Office.</small></div>
+<p><a href="../#free">Download StageDeck Free</a></p>
+<a class="cta" href="https://github.com/sponsors/srdjankotarlic/sponsorships?tier_id=700554">Get Pro via GitHub Sponsors · $20 once</a>
+<small class="stores">Use your personal GitHub account. The invitation to the private download repository may take time to arrive.<br>
+  <a href="https://srdjankotarlic.itch.io/stagedeck?utm_source=github_pages&amp;utm_medium=referral&amp;utm_campaign=stage_handover&amp;utm_content=pdf_check">itch.io · $19.95</a> (instant download after payment) · <a href="https://kotagimna.gumroad.com/l/stagedeck">Gumroad · $19.95</a></small>
+<small>Free for up to 3 presentations per event. Pro allows 32. Windows 10/11 x64 or macOS 13+. Desktop PowerPoint is required for PPTX. PDFs work without Office.</small></div>
 <div><img src="../media/cue-presentation-with-go.webp" loading="lazy" alt="The StageDeck operator desk with GO on a presentation cue"><p style="margin-top:14px"><a href="../guides/switch-between-powerpoint-presentations.html">Rehearse a PowerPoint handoff with speaker notes →</a></p></div>
 </section>
 </main>
