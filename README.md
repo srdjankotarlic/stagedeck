@@ -10,7 +10,9 @@ By **[Srdjan Kotarlic](https://github.com/srdjankotarlic)**, live event director
 
 **[Download StageDeck Free](https://github.com/srdjankotarlic/stagedeck/releases/tag/v0.7.0)** for up to **3 presentations per event**. A 50-slide deck counts as one. Mix PowerPoint files and PDFs, check the speaker’s display and rehearse the handover.
 
-**[Get StageDeck Pro · $19.95 once](https://srdjankotarlic.itch.io/stagedeck/purchase?utm_source=github&utm_medium=referral&utm_campaign=stagedeck&utm_content=readme_pro)** for up to **32 presentations per event**. One purchase covers Windows and Mac. No subscription, account or watermark.
+**StageDeck Pro** handles up to **32 presentations per event**. One payment includes Windows and Mac.
+
+**[GitHub Sponsors · $20 once](https://github.com/sponsors/srdjankotarlic/sponsorships?tier_id=700554)** · or [itch.io · $19.95](https://srdjankotarlic.itch.io/stagedeck/purchase?utm_source=github&utm_medium=referral&utm_campaign=stagedeck&utm_content=readme_pro)
 
 **Church or event team that already builds slides in PowerPoint?** See what you can run with your existing slides. [StageDeck vs ProPresenter](https://srdjankotarlic.github.io/stagedeck/guides/propresenter-alternative-powerpoint.html) · [Church presentation setup](https://srdjankotarlic.github.io/stagedeck/guides/church-presentation-software-powerpoint.html)
 
@@ -81,7 +83,10 @@ Choose your platform in the [Free release](https://github.com/srdjankotarlic/sta
 
 ### Pro · up to 32 presentations per event
 
-After [buying Pro on itch.io](https://srdjankotarlic.itch.io/stagedeck/purchase?utm_source=github&utm_medium=referral&utm_campaign=stagedeck&utm_content=readme_2), download the full **StageDeck** ZIP for your computer from the purchase page. The full installer gives you Pro without a serial number or a sign-in. Free and Pro have separate libraries. Close Free, open StageDeck and add your original files again.
+1. **[GitHub Sponsors · $20 once](https://github.com/sponsors/srdjankotarlic/sponsorships?tier_id=700554)** — use a personal GitHub account. Accept the private repository invitation, then [open your downloads](https://github.com/protimer-downloads/stagedeck-installers/releases/latest).
+2. **[itch.io · $19.95 once](https://srdjankotarlic.itch.io/stagedeck/purchase?utm_source=github&utm_medium=referral&utm_campaign=stagedeck&utm_content=install)** — no GitHub account needed. Use the download link in your receipt.
+
+Download the full **StageDeck** ZIP for your computer. The Pro app runs without a license key or sign-in. Free and Pro have separate libraries. Close Free, open StageDeck and add the original presentation files again.
 
 **Already bought StageDeck? You have Pro.** Use the original download link in your itch.io or Gumroad receipt. If you bought through GitHub Sponsors, accept the private download invitation with the account you used to buy it.
 
@@ -199,7 +204,7 @@ After installing dependencies, run `npm run build:free:mac` on macOS or `npm run
 
 ## Support the project
 
-The StageDeck source code is open under the [MIT license](LICENSE). Buying the Pro installers on [itch.io](https://srdjankotarlic.itch.io/stagedeck?utm_source=github&utm_medium=referral&utm_campaign=stagedeck&utm_content=readme_3) supports testing and fixes. If it saves your show, give the repository a ⭐ [star](https://github.com/srdjankotarlic/stagedeck), send a real-world test report, or share it with another AV operator. That's how the project grows.
+StageDeck is open source under the [MIT license](LICENSE). Purchasing the Pro installers supports testing and fixes. If you use StageDeck at an event, a report about your setup helps me test the next release.
 
 ### More tools for live production from the same author
 
