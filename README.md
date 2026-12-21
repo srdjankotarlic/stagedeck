@@ -4,6 +4,8 @@
 
 [Windows x64 · EXE](https://github.com/srdjankotarlic/stagedeck/releases/download/v0.7.0/StageDeck-Free-Windows-x64.exe) · [Mac · Universal DMG](https://github.com/srdjankotarlic/stagedeck/releases/download/v0.7.0/StageDeck-Free-Mac-universal.dmg) · [SHA-256](https://github.com/srdjankotarlic/stagedeck/releases/download/v0.7.0/StageDeck-Free-SHA256SUMS.txt)
 
+[Software license](https://srdjankotarlic.github.io/stagedeck/license.html#license) · [Install](https://srdjankotarlic.github.io/stagedeck/license.html#install) · [Uninstall](https://srdjankotarlic.github.io/stagedeck/license.html#uninstall) · [Windows privacy notice](https://srdjankotarlic.github.io/stagedeck/privacy.html)
+
 **Run every PowerPoint deck and PDF of your show from one desk. Press GO to send clean fullscreen slides to the audience. The speaker keeps PowerPoint's own Presenter View, with notes and the next slide, on a separate screen.** Optional Stream Deck XL control. Windows and macOS. Open source (MIT).
 
 By **[Srdjan Kotarlic](https://github.com/srdjankotarlic)**, live event director and software developer.

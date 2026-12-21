@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>StageDeck | Software license, installation and removal</title>
+<meta name="description" content="Read the StageDeck software license, see what Free and Pro install, and learn how to uninstall them on Windows and Mac.">
+<link rel="canonical" href="https://srdjankotarlic.github.io/stagedeck/license.html">
+<link rel="icon" href="media/stagedeck-icon.svg">
+<style>
+* { box-sizing:border-box }
+:root { --ink:#f5f7fc; --accent:#bdcbff; --line:#303a4b; color-scheme:dark }
+body { margin:0; background:#0e121b; color:#d4dbe7; font:17px/1.6 system-ui,sans-serif }
+main { max-width:790px; margin:auto; padding:28px clamp(20px,4vw,44px) 64px }
+a { color:var(--accent); text-underline-offset:.2em }
+a:focus-visible { outline:3px solid currentColor; outline-offset:4px }
+header,nav,footer { display:flex; align-items:center; flex-wrap:wrap; gap:10px 21px }
+header { justify-content:space-between; padding-bottom:20px; border-bottom:1px solid var(--line); font-size:.91rem }
+header a { display:flex; align-items:center; gap:10px; font-size:1.1rem; color:var(--ink); font-weight:700; text-decoration:none }
+header img { background:var(--accent); border-radius:8px; padding:4px }
+h1,h2,h3,strong { color:var(--ink) }
+h1 { font-size:clamp(2rem,5vw,3.1rem); letter-spacing:-.04em; line-height:1.1; margin:36px 0 16px }
+h2 { margin:0 0 12px; font-size:1.6rem; letter-spacing:-.025em; line-height:1.25 }
+h3 { margin:23px 0 5px; font-size:1.09rem }
+p { margin:.5em 0 .85em }
+nav,footer { font-weight:600; font-size:.96rem }
+nav { padding:6px 0 10px }
+section,footer { margin-top:25px; padding-top:26px; border-top:1px solid var(--line) }
+section { scroll-margin-top:8px }
+code,pre { white-space:pre-wrap; overflow-wrap:anywhere; font: .92em/1.65 ui-monospace,monospace }
+code { color:var(--ink) }
+pre { padding:clamp(14px,3vw,24px); border-radius:12px; background:#171e2b; font-size:.87rem }
+li { margin:.55em 0 }
+</style>
+</head>
+<body><main>
+<header><a href="./"><img src="media/stagedeck-icon.svg" alt="" width="30" height="30">StageDeck</a><span>Free &amp; Pro · 0.7.0</span></header>
+<h1>License and installation</h1>
+<p>Free lets you cue up to three presentations per event. Pro raises the limit to 32. PDFs work on their own. PowerPoint files require desktop PowerPoint.</p>
+<nav aria-label="On this page"><a href="#license">MIT license</a><a href="#install">Install</a><a href="#uninstall">Uninstall</a><a href="privacy.html">Windows privacy notice</a></nav>
+<section id="license">
+<h2>Software license</h2>
+<p>The StageDeck project publishes its software under the <a href="https://github.com/srdjankotarlic/stagedeck/blob/main/LICENSE">MIT license</a>. The Pro purchase provides ready-to-install builds. Third-party components retain their own licenses. See the <a href="https://github.com/srdjankotarlic/stagedeck/blob/main/assets/fonts/LICENSE">Inter font license</a> and <a href="https://github.com/srdjankotarlic/stagedeck/blob/main/assets/icons/LICENSE">icon notices</a>.</p>
+<pre>MIT License
+
+Copyright (c) 2026 StageDeck contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the &quot;Software&quot;), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre>
+</section>
+<section id="install">
+<h2>Install on Windows or Mac</h2>
+<p>Choose Free or Pro for Windows 10 or 11 (x64) or macOS 13 or later (Intel or Apple silicon). Free and Pro are separate apps. If you already have Pro, use your original receipt or download invitation.</p>
+<p>These direct downloads have an unsigned Windows installer and a Mac app without Apple notarization. Verify the source and compare Free files with the <a href="https://github.com/srdjankotarlic/stagedeck/releases/tag/v0.7.0">published checksums</a>. If a file does not match or you are unsure about a warning, stop and contact the developer.</p>
+<h3>Windows</h3><p>Run the Free installer and choose the installation folder. If you bought Pro, extract the ZIP first. For the app alone, run <code>StageDeck-Setup.exe</code>.</p>
+<p>The optional Pro bundle installer <code>Install-StageDeck.cmd</code> requests administrator access, installs for all users and replaces the StageDeck plugin. Save your work first. It closes StageDeck and Stream Deck and backs up the existing library and plugin, if present, in the extracted folder under <code>Backup</code>.</p>
+<h3>Mac</h3><p>Open the disk image and drag StageDeck Free or StageDeck to Applications. Eject the disk image and open the app from Applications. PowerPoint control may require Automation, Accessibility and Screen Recording permissions. Review each request before granting it.</p>
+<h3>Files and connections</h3><p>StageDeck stores your event library, file locations and settings locally. Pro can also store imported images and other media. Linked folders are watched for changes. Stream Deck integration is optional.</p>
+<p>When using a network display, keep the link or QR code private. The local connection is unencrypted. Choose a trusted network and check where presenter notes appear before going live.</p>
+<p><a href="privacy.html">Read the StageDeck for Windows privacy notice</a></p>
+</section>
+<section id="uninstall">
+<h2>Uninstall StageDeck</h2>
+<p>Save your work and quit the app before you remove it. Select <strong>StageDeck Free</strong> for Free or <strong>StageDeck</strong> for Pro.</p>
+<ul><li><strong>Windows</strong> — Open Settings → Apps → Installed apps (Apps &amp; features on Windows 10). Select the app and choose Uninstall.</li>
+<li><strong>Mac</strong> — In Finder, open Applications and move the app to the Trash. Review its permissions in System Settings → Privacy &amp; Security.</li></ul>
+<p>If you installed the StageDeck plugin or a profile, remove those separately in Stream Deck. Keep any exports and backups you need, including copies in the Pro bundle’s Backup folder. Removing the app does not delete your original slides.</p>
+<h3>Optional local data cleanup</h3>
+<p>Uninstalling can leave local files behind. Back up your work before removing anything. To clear saved data, remove only the folder for the edition you no longer use. This deletes the information stored in that folder.</p>
+<ul><li>Windows<br><code>%APPDATA%\StageDeck Free</code><br><code>%APPDATA%\StageDeck</code></li>
+<li>Mac<br><code>~/Library/Application Support/StageDeck Free</code><br><code>~/Library/Application Support/StageDeck</code></li></ul>
+</section>
+<footer><a href="./">Back to StageDeck</a><a href="https://github.com/srdjankotarlic/stagedeck/issues">Get help on GitHub</a><span>Srdjan Kotarlic</span></footer>
+</main></body></html>
