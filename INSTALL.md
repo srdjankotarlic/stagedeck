@@ -3,11 +3,13 @@
 Illustrated version of this guide: https://srdjankotarlic.github.io/stagedeck/guides/stagedeck-user-guide.html
 Uputstvo na srpskom: [INSTALL-SR.md](INSTALL-SR.md)
 
-[Download StageDeck Free on itch.io](https://srdjankotarlic.itch.io/stagedeck) for up to **3 presentations per event**, or [get Pro](https://srdjankotarlic.itch.io/stagedeck/purchase) for **$19.95 once** for up to **32**. Both editions support Windows and Mac. A deck counts as one presentation regardless of the number of slides.
+[Download StageDeck Free](https://github.com/srdjankotarlic/stagedeck/releases/tag/v0.7.0) for up to **3 presentations per event**. Pro supports **32 files per event**. Each presentation counts once regardless of the number of slides.
 
-**Free** · Choose **Download demo** on itch.io. Run the Windows .exe or open the Mac .dmg and drag **StageDeck Free** to Applications. If you use Stream Deck XL, use the Free plugin and profile in Settings.
+**Pro for Windows and Mac** · **[GitHub Sponsors · $20 once](https://github.com/sponsors/srdjankotarlic/sponsorships?tier_id=700554)** or [itch.io · $19.95](https://srdjankotarlic.itch.io/stagedeck/purchase?utm_source=github&utm_medium=referral&utm_campaign=stagedeck&utm_content=install)
 
-**Pro** · Download the full ZIP from your purchase page. Earlier buyers keep Pro through their original link, including purchases on Gumroad or through GitHub Sponsors. No serial number is required. Free and Pro keep separate libraries. Close Free, open StageDeck and re-add the original files when upgrading.
+**Free** · Run the Windows .exe or open the Mac .dmg and drag **StageDeck Free** to Applications. If you use Stream Deck XL, use the Free plugin and profile in Settings.
+
+**Pro** · If you used GitHub Sponsors, accept the invitation on your personal account and [download the full ZIP](https://github.com/protimer-downloads/stagedeck-installers/releases/latest). For itch.io, use the link in your receipt. Earlier buyers keep Pro through their original link, including purchases on Gumroad or through GitHub Sponsors. No serial number is required. Free and Pro keep separate libraries. Close Free, open StageDeck and re-add the original files when upgrading.
 
 ## 1. Install Pro from the ZIP
 

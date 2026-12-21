@@ -12,7 +12,7 @@ By **[Srdjan Kotarlic](https://github.com/srdjankotarlic)**, live event director
 
 **StageDeck Pro** handles up to **32 presentations per event**. One payment includes Windows and Mac.
 
-**[GitHub Sponsors · $20 once](https://github.com/sponsors/srdjankotarlic/sponsorships?tier_id=700554)** · or [itch.io · $19.95](https://srdjankotarlic.itch.io/stagedeck/purchase?utm_source=github&utm_medium=referral&utm_campaign=stagedeck&utm_content=readme_pro)
+**[GitHub Sponsors · $20 once](https://github.com/sponsors/srdjankotarlic/sponsorships?tier_id=700554)** or [itch.io · $19.95](https://srdjankotarlic.itch.io/stagedeck/purchase?utm_source=github&utm_medium=referral&utm_campaign=stagedeck&utm_content=readme_pro)
 
 **Church or event team that already builds slides in PowerPoint?** See what you can run with your existing slides. [StageDeck vs ProPresenter](https://srdjankotarlic.github.io/stagedeck/guides/propresenter-alternative-powerpoint.html) · [Church presentation setup](https://srdjankotarlic.github.io/stagedeck/guides/church-presentation-software-powerpoint.html)
 

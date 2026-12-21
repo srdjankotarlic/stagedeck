@@ -1,10 +1,12 @@
 # StageDeck FAQ
 
 ### How much does StageDeck cost?
-[StageDeck Free](https://srdjankotarlic.itch.io/stagedeck) runs up to **3 presentations per event**. Each file counts once, regardless of the number of slides. [StageDeck Pro](https://srdjankotarlic.itch.io/stagedeck/purchase) costs **$19.95 once** for Windows and Mac and runs up to **32 presentations per event**. Both include Stage View and Stream Deck XL support. The full source stays open under the MIT license.
+[StageDeck Free](https://github.com/srdjankotarlic/stagedeck/releases/tag/v0.7.0) supports **3 presentations per event**. A presentation counts as one file regardless of the number of slides. StageDeck Pro supports **32 presentations per event**. Both editions include Stage View and Stream Deck XL support. The full source is available under the MIT license.
+
+**Pro for Windows and Mac** · **[GitHub Sponsors · $20 once](https://github.com/sponsors/srdjankotarlic/sponsorships?tier_id=700554)** or [itch.io · $19.95](https://srdjankotarlic.itch.io/stagedeck/purchase?utm_source=github&utm_medium=referral&utm_campaign=stagedeck&utm_content=faq)
 
 ### How do I get Pro or restore my purchase?
-Install the full StageDeck ZIP from your purchase page. No key or second payment is needed. Earlier buyers keep Pro through the original itch.io or Gumroad receipt or the private download invitation for GitHub Sponsors. Free and Pro can coexist. They keep separate settings and libraries, so add the original presentation files to StageDeck when moving up from Free.
+For GitHub Sponsors, accept the invitation on your personal account, then [get the full ZIP](https://github.com/protimer-downloads/stagedeck-installers/releases/latest). On itch.io, use the download link in your receipt. No key or second payment is needed. Earlier buyers keep Pro through the original itch.io or Gumroad receipt or the private download invitation for GitHub Sponsors. Free and Pro can coexist. They keep separate settings and libraries, so add the original presentation files to StageDeck when moving up from Free.
 
 ### Do I need Microsoft PowerPoint?
 Only for PowerPoint files. PDFs play inside StageDeck without Office. To play a deck without PowerPoint, export it to PDF. You lose animations, video and Presenter View notes.

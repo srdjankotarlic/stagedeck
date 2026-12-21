@@ -2,9 +2,14 @@
 
 Uputstvo sa slikama (engleski): https://srdjankotarlic.github.io/stagedeck/guides/stagedeck-user-guide.html
 
-[StageDeck Free na itch.io](https://srdjankotarlic.itch.io/stagedeck) omogućava do tri prezentacije po događaju. Jedan fajl je jedna prezentacija, bez obzira na broj slajdova. U odeljku **Download demo** preuzmi .exe za Windows ili .dmg za Mac. Na Macu prevuci StageDeck Free u Applications. U podešavanjima možeš instalirati poseban dodatak i profil za Stream Deck XL. Pređi na odeljak 2 kada završiš instalaciju.
+[StageDeck Free](https://github.com/srdjankotarlic/stagedeck/releases/tag/v0.7.0) omogućava do tri prezentacije po događaju. Jedan fajl je jedna prezentacija, bez obzira na broj slajdova. Preuzmi .exe za Windows ili .dmg za Mac. Na Macu prevuci StageDeck Free u Applications. U podešavanjima možeš instalirati poseban dodatak i profil za Stream Deck XL. Pređi na odeljak 2 kada završiš instalaciju.
 
-[StageDeck Pro](https://srdjankotarlic.itch.io/stagedeck/purchase) košta 19,95 USD jednokratno za oba sistema i prima do 32 prezentacije po događaju. Ako si već kupio StageDeck, zadržavaš Pro preko prvobitnog linka za preuzimanje. Instaliraj punu verziju iz ZIP paketa. Nema dodatne naplate ni serijskog broja. Izdanja imaju odvojene biblioteke. Pri prelasku sa Free ponovo dodaj svoje fajlove u StageDeck.
+**StageDeck Pro** podržava do 32 prezentacije po događaju. Jedna uplata pokriva Windows i Mac.
+
+1. **[GitHub Sponsors · 20 USD jednokratno](https://github.com/sponsors/srdjankotarlic/sponsorships?tier_id=700554)** — prihvati pozivnicu na svom ličnom GitHub nalogu i [preuzmi punu verziju](https://github.com/protimer-downloads/stagedeck-installers/releases/latest).
+2. **[itch.io · 19,95 USD jednokratno](https://srdjankotarlic.itch.io/stagedeck/purchase?utm_source=github&utm_medium=referral&utm_campaign=stagedeck&utm_content=install_sr)** — preuzmi ZIP preko linka iz potvrde kupovine.
+
+Ako si već kupio StageDeck, zadržavaš Pro preko prvobitnog linka za preuzimanje. Instaliraj punu verziju iz ZIP paketa. Nema dodatne naplate ni serijskog broja. Izdanja imaju odvojene biblioteke. Pri prelasku sa Free ponovo dodaj svoje fajlove u StageDeck.
 
 Koristi **Outputs** u besplatnom izdanju ili **Pro** u punom izdanju za podešavanje dodatnih ekrana i govornika. Taj prekidač ne menja broj dozvoljenih prezentacija.
 
