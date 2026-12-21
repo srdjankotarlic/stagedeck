@@ -1,10 +1,14 @@
 # StageDeck — PDF & PowerPoint viewer for live events
 
+[![Download Free](docs/media/download-free.svg)](https://github.com/srdjankotarlic/stagedeck/releases/tag/v0.7.0)
+
+[Windows x64 · EXE](https://github.com/srdjankotarlic/stagedeck/releases/download/v0.7.0/StageDeck-Free-Windows-x64.exe) · [Mac · Universal DMG](https://github.com/srdjankotarlic/stagedeck/releases/download/v0.7.0/StageDeck-Free-Mac-universal.dmg) · [SHA-256](https://github.com/srdjankotarlic/stagedeck/releases/download/v0.7.0/StageDeck-Free-SHA256SUMS.txt)
+
 **Run every PowerPoint deck and PDF of your show from one desk. Press GO to send clean fullscreen slides to the audience. The speaker keeps PowerPoint's own Presenter View, with notes and the next slide, on a separate screen.** Optional Stream Deck XL control. Windows and macOS. Open source (MIT).
 
 By **[Srdjan Kotarlic](https://github.com/srdjankotarlic)**, live event director and software developer.
 
-**[Download StageDeck Free](https://srdjankotarlic.itch.io/stagedeck?utm_source=github&utm_medium=referral&utm_campaign=stagedeck&utm_content=readme_free#demo)** for up to **3 presentations per event**. A 50-slide deck counts as one. Mix PowerPoint files and PDFs, check the speaker’s display and rehearse the handover.
+**[Download StageDeck Free](https://github.com/srdjankotarlic/stagedeck/releases/tag/v0.7.0)** for up to **3 presentations per event**. A 50-slide deck counts as one. Mix PowerPoint files and PDFs, check the speaker’s display and rehearse the handover.
 
 **[Get StageDeck Pro · $19.95 once](https://srdjankotarlic.itch.io/stagedeck/purchase?utm_source=github&utm_medium=referral&utm_campaign=stagedeck&utm_content=readme_pro)** for up to **32 presentations per event**. One purchase covers Windows and Mac. No subscription, account or watermark.
 
@@ -73,11 +77,11 @@ Most shows still run from a laptop and a list of files. The operator double-clic
 
 ### Free · up to 3 presentations per event
 
-On [itch.io](https://srdjankotarlic.itch.io/stagedeck?utm_source=github&utm_medium=referral&utm_campaign=stagedeck&utm_content=install), look for **StageDeck Free** under **Download demo**. Free has no time limit. Run the Windows x64 .exe or open the universal Mac .dmg and drag **StageDeck Free** to Applications. In Settings, choose the Free plugin and profile if you use a Stream Deck XL.
+Choose your platform in the [Free release](https://github.com/srdjankotarlic/stagedeck/releases/tag/v0.7.0). Free has no time limit. Run the Windows x64 .exe or open the universal Mac .dmg and drag **StageDeck Free** to Applications. In Settings, choose the Free plugin and profile if you use a Stream Deck XL.
 
 ### Pro · up to 32 presentations per event
 
-After [buying Pro on itch.io](https://srdjankotarlic.itch.io/stagedeck/purchase), download the full **StageDeck** ZIP for your computer from the purchase page. The full installer gives you Pro without a serial number or a sign-in. Free and Pro have separate libraries. Close Free, open StageDeck and add your original files again.
+After [buying Pro on itch.io](https://srdjankotarlic.itch.io/stagedeck/purchase?utm_source=github&utm_medium=referral&utm_campaign=stagedeck&utm_content=readme_2), download the full **StageDeck** ZIP for your computer from the purchase page. The full installer gives you Pro without a serial number or a sign-in. Free and Pro have separate libraries. Close Free, open StageDeck and add your original files again.
 
 **Already bought StageDeck? You have Pro.** Use the original download link in your itch.io or Gumroad receipt. If you bought through GitHub Sponsors, accept the private download invitation with the account you used to buy it.
 
@@ -195,7 +199,7 @@ After installing dependencies, run `npm run build:free:mac` on macOS or `npm run
 
 ## Support the project
 
-The StageDeck source code is open under the [MIT license](LICENSE). Buying the Pro installers on [itch.io](https://srdjankotarlic.itch.io/stagedeck) supports testing and fixes. If it saves your show, give the repository a ⭐ [star](https://github.com/srdjankotarlic/stagedeck), send a real-world test report, or share it with another AV operator. That's how the project grows.
+The StageDeck source code is open under the [MIT license](LICENSE). Buying the Pro installers on [itch.io](https://srdjankotarlic.itch.io/stagedeck?utm_source=github&utm_medium=referral&utm_campaign=stagedeck&utm_content=readme_3) supports testing and fixes. If it saves your show, give the repository a ⭐ [star](https://github.com/srdjankotarlic/stagedeck), send a real-world test report, or share it with another AV operator. That's how the project grows.
 
 ### More tools for live production from the same author
 
