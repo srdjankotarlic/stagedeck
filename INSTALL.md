@@ -3,7 +3,7 @@
 Illustrated version of this guide: https://srdjankotarlic.github.io/stagedeck/guides/stagedeck-user-guide.html
 Uputstvo na srpskom: [INSTALL-SR.md](INSTALL-SR.md)
 
-Download the ZIP for your system from the store where you bought StageDeck ($3 once: [itch.io](https://srdjankotarlic.itch.io/stagedeck), [Gumroad](https://kotagimna.gumroad.com/l/stagedeck) or [GitHub Sponsors](https://github.com/sponsors/srdjankotarlic/sponsorships?tier_id=697321)). Both ZIPs include StageDeck, the Elgato plugin and the 32-key Stream Deck XL profile.
+[Get StageDeck on itch.io](https://srdjankotarlic.itch.io/stagedeck) for a regular price of $9.95 once. If you have already purchased it, use your original download link. Download the ZIP for your system. Both ZIPs include StageDeck, the Elgato plugin and the 32-key Stream Deck XL profile.
 
 ## 1. Install
 

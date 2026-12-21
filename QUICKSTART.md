@@ -4,7 +4,7 @@ You need a laptop and a second screen (projector, TV or LED processor). A third 
 
 ## 1. Install (1 minute)
 
-Buy StageDeck ($3 once) on [itch.io](https://srdjankotarlic.itch.io/stagedeck) or [GitHub Sponsors](https://github.com/sponsors/srdjankotarlic/sponsorships?tier_id=697321) and download the ZIP for your system.
+[Get StageDeck on itch.io](https://srdjankotarlic.itch.io/stagedeck) and download the ZIP for your system. The regular price is $9.95 once. See itch.io for the current price.
 
 - **Windows:** extract **StageDeck-Windows.zip**, then double-click `Install-StageDeck.cmd`.
 - **Mac:** open **StageDeck-Mac.zip**, open `StageDeck.dmg`, then drag StageDeck to Applications.

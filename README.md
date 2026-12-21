@@ -1,16 +1,16 @@
 # StageDeck — PDF & PowerPoint viewer for live events
 
-**Run every PowerPoint deck and PDF of your show from one desk. Press GO to send clean fullscreen slides to the audience. The speaker keeps PowerPoint's own Presenter View, with notes and the next slide, on a separate screen.** $3 once for Windows and macOS, open source (MIT), with optional one-key control from an Elgato Stream Deck XL.
+**Run every PowerPoint deck and PDF of your show from one desk. Press GO to send clean fullscreen slides to the audience. The speaker keeps PowerPoint's own Presenter View, with notes and the next slide, on a separate screen.** Regular price $9.95 once for Windows and macOS, open source (MIT), with optional one-key control from an Elgato Stream Deck XL.
 
 By **[Srdjan Kotarlic](https://github.com/srdjankotarlic)**, independent developer of live-production tools.
 
 Built for and used in real live-event production: conferences, churches, schools, corporate events and award nights. No account, no cloud, no watermark.
 
-**Church or event team that already builds slides in PowerPoint?** StageDeck is a $3, no-subscription alternative to worship and presentation software for playing those slides: [StageDeck vs ProPresenter](https://srdjankotarlic.github.io/stagedeck/guides/propresenter-alternative-powerpoint.html) · [Church presentation setup](https://srdjankotarlic.github.io/stagedeck/guides/church-presentation-software-powerpoint.html)
+**Church or event team that already builds slides in PowerPoint?** StageDeck is a $9.95, no-subscription alternative to worship and presentation software for playing those slides: [StageDeck vs ProPresenter](https://srdjankotarlic.github.io/stagedeck/guides/propresenter-alternative-powerpoint.html) · [Church presentation setup](https://srdjankotarlic.github.io/stagedeck/guides/church-presentation-software-powerpoint.html)
 
 [![CI: Windows and macOS](https://github.com/srdjankotarlic/stagedeck/actions/workflows/verify.yml/badge.svg)](https://github.com/srdjankotarlic/stagedeck/actions/workflows/verify.yml) [![Latest release](https://img.shields.io/github/v/release/srdjankotarlic/stagedeck?label=release&color=2ea44f)](https://github.com/srdjankotarlic/stagedeck/releases/latest) [![Downloads](https://img.shields.io/github/downloads/srdjankotarlic/stagedeck/total?color=4a7bd8)](https://github.com/srdjankotarlic/stagedeck/releases) ![Windows 10/11 x64](https://img.shields.io/badge/Windows-10%2F11%20x64-0078d4) ![macOS 13+ Intel & Apple Silicon](https://img.shields.io/badge/macOS-13%2B%20Intel%20%26%20Apple%20Silicon-555) [![MIT license](https://img.shields.io/badge/license-MIT-2ea043)](LICENSE)
 
-**[Get the StageDeck installers on itch.io](https://srdjankotarlic.itch.io/stagedeck?utm_source=github&utm_medium=referral&utm_campaign=stagedeck&utm_content=readme)** · One-time purchase, regular price $3 · [Watch the demo](docs/media/stagedeck-demo.mp4) · [5-minute quickstart](QUICKSTART.md) · [FAQ](FAQ.md) · [Website](https://srdjankotarlic.github.io/stagedeck/)
+**[Get the StageDeck installers on itch.io](https://srdjankotarlic.itch.io/stagedeck?utm_source=github&utm_medium=referral&utm_campaign=stagedeck&utm_content=readme)** · Regular price $9.95 once. See itch.io for the current price. · [Watch the demo](docs/media/stagedeck-demo.mp4) · [5-minute quickstart](QUICKSTART.md) · [FAQ](FAQ.md) · [Website](https://srdjankotarlic.github.io/stagedeck/)
 
 **Does Zoom change slides with the projector?** [Download two free PDF test cards](https://srdjankotarlic.github.io/stagedeck/handover/) and check the speaker change on both feeds before doors open. No StageDeck installation required.
 
@@ -20,7 +20,7 @@ Built for and used in real live-event production: conferences, churches, schools
 
 ## New in 0.7.0: Pro mode
 
-The main upgrade, included in the same $3. Switch on **Pro** at the bottom left.
+Pro mode is included in the one-time purchase. Switch on **Pro** at the bottom left.
 
 - **The speaker picks themselves.** Stage View shows up to 12 speakers. A speaker taps their name on a touch screen or tablet and asks to start. You approve.
 - **Up to 10 destinations.** Connected monitors, and tablets, phones or laptops on the same network by QR code. Each one shows Slides, Stage View, Presenter View, a logo or black, and you can change it live.
@@ -183,7 +183,7 @@ Questions and ideas go to [GitHub Discussions](https://github.com/srdjankotarlic
 
 ## Support the project
 
-The StageDeck source code is open under the [MIT license](LICENSE); the official installers cost $3 once and pay for testing and fixes. If it saves your show, give the repository a ⭐ [star](https://github.com/srdjankotarlic/stagedeck), send a real-world test report, or share it with another AV operator. That's how the project grows.
+The StageDeck source code is open under the [MIT license](LICENSE). Buying the official installers on [itch.io](https://srdjankotarlic.itch.io/stagedeck) supports testing and fixes. If it saves your show, give the repository a ⭐ [star](https://github.com/srdjankotarlic/stagedeck), send a real-world test report, or share it with another AV operator. That's how the project grows.
 
 ### More tools for live production from the same author
 

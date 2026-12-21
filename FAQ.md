@@ -1,7 +1,7 @@
 # StageDeck FAQ
 
 ### How much does StageDeck cost?
-The official Windows and Mac installers cost $3 once, on [itch.io](https://srdjankotarlic.itch.io/stagedeck), [Gumroad](https://kotagimna.gumroad.com/l/stagedeck) or [GitHub Sponsors](https://github.com/sponsors/srdjankotarlic/sponsorships?tier_id=697321). There is no subscription, trial, watermark or telemetry. The source code is open under the MIT license.
+The regular price is $9.95 once for both Windows and Mac. [Check the current price on itch.io](https://srdjankotarlic.itch.io/stagedeck). There is no subscription, trial, watermark or telemetry. The source code is open under the MIT license.
 
 ### Do I need Microsoft PowerPoint?
 Only for PowerPoint files. PDFs play inside StageDeck without Office. To play a deck without PowerPoint, export it to PDF. You lose animations, video and Presenter View notes.
@@ -13,7 +13,7 @@ PDFs have no PowerPoint speaker notes. StageDeck plays PDFs on every screen with
 In the ordinary mode up to three. Each can be **Slides**, **Presenter View** or **Controls only**, and you can repeat a role, for example slides on two projectors. In Pro mode you get up to 10 destinations: connected monitors plus tablets, phones and laptops on the same network. How many monitors you can connect depends on your computer.
 
 ### What is Pro mode, and does it cost more?
-It is included in the same $3. Switch on **Pro** at the bottom left. You get up to 10 destinations, Stage View where speakers pick themselves, and controls to black out the audience, lock the stage and message the speaker. Switch it off and StageDeck works as before. See the [user guide](https://srdjankotarlic.github.io/stagedeck/guides/stagedeck-user-guide.html).
+Pro mode is included in the one-time purchase. Switch on **Pro** at the bottom left. You get up to 10 destinations, Stage View where speakers pick themselves, and controls to black out the audience, lock the stage and message the speaker. Switch it off and StageDeck works as before. See the [user guide](https://srdjankotarlic.github.io/stagedeck/guides/stagedeck-user-guide.html).
 
 ### Does the speaker's tablet need an app or the internet?
 No. It opens a page from your computer in its browser after you scan the QR code. It only has to be on the same network. The page works with a code that you can replace at any time.
