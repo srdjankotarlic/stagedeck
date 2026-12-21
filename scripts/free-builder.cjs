@@ -8,6 +8,7 @@ module.exports = {
   extraMetadata: { stagedeckFree: true, productName: 'StageDeck Free' },
   directories: { output: 'release/free' },
   extraResources: [
+    { from: 'LICENSE', to: 'StageDeck-LICENSE.txt' },
     { from: 'dist/free/plugin', to: 'plugin' },
     { from: 'dist/free', to: 'installers', filter: ['*.streamDeckPlugin', '*.streamDeckProfile'] },
     { from: 'scripts/free-start.txt', to: 'Start Here.txt' }

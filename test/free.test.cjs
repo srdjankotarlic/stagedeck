@@ -4,6 +4,12 @@ const fs = require('node:fs'), path = require('node:path'), os = require('node:o
 const { makeEvent, allocateFiles, countPresentations, collectFiles } = require('../src/library.cjs');
 const { edition } = require('../src/edition.cjs');
 
+test('both editions ship the project license outside the app archive', () => {
+  for (const config of [require('../package.json').build, require('../scripts/free-builder.cjs')]) {
+    assert.ok(config.extraResources.some(file => file.from === 'LICENSE' && file.to === 'StageDeck-LICENSE.txt'));
+  }
+});
+
 test('Free isolates installed product, user data, plugin and bridge from full and preview', () => {
   const free = edition(true);
   assert.equal(free.limit, 3);

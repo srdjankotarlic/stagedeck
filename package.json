@@ -41,6 +41,10 @@
     ],
     "extraResources": [
       {
+        "from": "LICENSE",
+        "to": "StageDeck-LICENSE.txt"
+      },
+      {
         "from": "dist/plugin",
         "to": "plugin"
       },

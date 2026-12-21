@@ -641,6 +641,11 @@ async function command(name, payload = {}) {
         if (busy) return { ok: false, error: 'Sačekaj završetak komande.' };
         busy = true; try { await stopLive(); } finally { busy = false; publish(); } return { ok: true };
       }
+      case 'open-license': {
+        if (live || busy) return { ok: false };
+        await shell.openExternal('https://srdjankotarlic.github.io/stagedeck/license.html');
+        return { ok: true };
+      }
       case 'buy-pro': {
         // No network check, account, token, or payment details in the app.
         // The checkout can only open on an explicit operator command.

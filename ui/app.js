@@ -41,6 +41,7 @@ function render(s) {
   const full = s.free && used >= s.presentationLimit;
   $('count').textContent = `${used} / ${s.presentationLimit}`;
   $('edition').disabled = !!(s.busy || s.live);
+  $('open-license').disabled = !!(s.busy || s.live);
   if ($('edition').disabled && $('upgrade-dialog').open) $('upgrade-dialog').close();
   $('lock').innerHTML = icon(s.current.locked ? 'lock' : 'lock-open') + ' ' + t(s.current.locked ? 'Zaključano' : 'Otključano');
   $('lock').classList.toggle('locked',s.current.locked); $('lock').setAttribute('aria-pressed',s.current.locked);
@@ -96,6 +97,10 @@ $('add-files').onclick = () => command('pick-files');
 $('watch-folder').onclick = () => command('watch-folder');
 $('lock').onclick = () => command('lock');
 $('setup').onclick = () => $('setup-dialog').showModal();
+$('open-license').onclick = async () => {
+  const result = await command('open-license');
+  $('setup-result').textContent = result.error || '';
+};
 $('language').onchange = () => command('language', { language: $('language').value });
 $('close-setup').onclick = () => { command('setup-seen'); $('setup-dialog').close(); };
 $('setup-dialog').addEventListener('cancel',()=>command('setup-seen'));
