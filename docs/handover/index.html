@@ -35,6 +35,8 @@ table+small{margin-top:14px}ol{padding-left:1.4em;margin:0}li{padding:4px 0 9px 
 .product img{border:1px solid var(--line);border-radius:9px}.product h2{margin-top:10px}.product small{margin-top:6px}footer{padding-bottom:42px}
 @media(max-width:760px){body{font-size:16px}.hero,.columns,.product{grid-template-columns:1fr;gap:24px}header,footer{font-size:14px;padding:16px 0}.hero,section+section{padding:32px 0}.intro{font-size:18px}.pair{grid-template-columns:1fr 1fr;gap:10px}.pair a span{font-size:13px;padding:6px 9px}.pair a b{display:none}th:first-child{width:53%}thead th{font-size:12px}h1{font-size:clamp(38px,9.5vw,58px)}.brand{font-size:18px}header{gap:8px}.product img{max-width:480px}}
 @media print{*{color:black!important}body{background:white;font-size:11pt}header,footer,.pair,.product,.cta,button,output,.hero small{display:none}.hero,.columns{display:block}.hero,section+section{padding:12px 0}h1,h2{font-size:20pt;line-height:1.1;margin:6px 0}h3,.intro{font-size:12pt;margin-top:8px}th,td{padding:4px}label{min-height:24px}tr{break-inside:avoid}}
+#demo{scroll-margin:16px}#demo video{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:10px;background:#0d111b}#demo .bar{gap:12px 22px}#demo .cta{margin:0;font-size:16px}#demo p{max-width:76ch}#demo h2{margin:10px 0 20px}
+@media print{#demo{display:none}}
 </style>
 </head>
 <body>
@@ -43,13 +45,20 @@ table+small{margin-top:14px}ol{padding-left:1.4em;margin:0}li{padding:4px 0 9px 
 <section class="hero">
 <div><div class="kicker">Free AV rehearsal &nbsp; / &nbsp; 16:9 PDF</div>
 <h1>The room sees B.<br><span>Is Zoom still on A?</span></h1>
-<p class="intro">Try a speaker change before doors open. Switch between two files and watch what reaches the projector and a remote attendee.</p>
+<p class="intro"><a href="#demo">Watch the 18-second handover</a> before doors open. Switch between two files and watch what reaches the projector and a remote attendee.</p>
 <a class="cta" download href="stagedeck-test-cards.zip">Download both test cards ↓</a>
 <small>Two single-page PDFs in a ZIP. Use any PDF player.<br>No account or StageDeck installation required.</small></div>
 <div class="pair">
 <a href="cue-a.pdf" download aria-label="Download test card A, Welcome, PDF"><img src="cue-a.png" alt="A in a blue circle on a dark background. Welcome." width="960" height="540"><span>01 &nbsp; Welcome <b>PDF ↓</b></span></a>
 <a href="cue-b.pdf" download aria-label="Download test card B, Panel, PDF"><img src="cue-b.png" alt="B in a dark square on an amber background. Panel." width="960" height="540"><span>02 &nbsp; Panel <b>PDF ↓</b></span></a>
 </div>
+</section>
+<section id="demo" aria-labelledby="demo-title">
+<div class="kicker">StageDeck 0.7.0 &nbsp; / &nbsp; 18 seconds &nbsp; / &nbsp; Silent</div>
+<h2 id="demo-title">Cue the panel while Welcome stays on screen</h2>
+<video controls playsinline preload="metadata" width="1600" height="1000" poster="handover-poster.jpg" aria-label="Illustrated StageDeck handover from Welcome to Panel" aria-describedby="demo-note" src="StageDeck-handover.mp4"></video>
+<div class="bar"><a href="stagedeck-test-cards.zip" download>Try both PDF cards free ↓</a><a href="StageDeck-handover.mp4" download>Save the video ↓</a><a class="cta" id="demo-buy" href="https://srdjankotarlic.itch.io/stagedeck?utm_source=github_pages&amp;utm_medium=referral&amp;utm_campaign=stage_handover&amp;utm_content=video">StageDeck for Mac &amp; Windows on itch.io ↗</a></div>
+<p id="demo-note">Select B on the desk while A is live. Press GO on cue. Ask a remote viewer which letter they see. These sample views were rendered separately in StageDeck using two PDFs. Check the actual transition on your projector and call before the event.</p>
 </section>
 <section class="columns">
 <div><h2>Set up a private rehearsal</h2>
@@ -80,6 +89,15 @@ table+small{margin-top:14px}ol{padding-left:1.4em;margin:0}li{padding:4px 0 9px 
 </main>
 <footer><span>StageDeck by Srdjan Kotarlic</span><a href="https://github.com/srdjankotarlic/stagedeck">MIT source on GitHub ↗</a></footer>
 <script>
+const campaignSource = new URLSearchParams(location.search).get('utm_source')
+if (campaignSource === 'indezine') {
+  for (const link of document.querySelectorAll('a[href^="https://srdjankotarlic.itch.io/stagedeck?"]')) {
+    const target = new URL(link.href)
+    target.searchParams.set('utm_source', campaignSource)
+    target.searchParams.set('utm_medium', 'editorial')
+    link.href = target.href
+  }
+}
 const form=document.querySelector('#checks')
 const refresh=()=>{
  const n=form.querySelectorAll('input:checked').length
