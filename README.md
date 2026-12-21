@@ -4,7 +4,7 @@
 
 By **[Srdjan Kotarlic](https://github.com/srdjankotarlic)**, live event director and software developer.
 
-**[Download StageDeck Free](https://srdjankotarlic.itch.io/stagedeck?utm_source=github&utm_medium=referral&utm_campaign=stagedeck&utm_content=readme_free)** for up to **3 presentations per event**. A 50-slide deck counts as one. Mix PowerPoint files and PDFs, check the speaker’s display and rehearse the handover.
+**[Download StageDeck Free](https://srdjankotarlic.itch.io/stagedeck?utm_source=github&utm_medium=referral&utm_campaign=stagedeck&utm_content=readme_free#demo)** for up to **3 presentations per event**. A 50-slide deck counts as one. Mix PowerPoint files and PDFs, check the speaker’s display and rehearse the handover.
 
 **[Get StageDeck Pro · $19.95 once](https://srdjankotarlic.itch.io/stagedeck/purchase?utm_source=github&utm_medium=referral&utm_campaign=stagedeck&utm_content=readme_pro)** for up to **32 presentations per event**. One purchase covers Windows and Mac. No subscription, account or watermark.
 
