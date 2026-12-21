@@ -12,7 +12,9 @@ By **[Srdjan Kotarlic](https://github.com/srdjankotarlic)**, live event director
 
 **StageDeck Pro** handles up to **32 presentations per event**. One payment includes Windows and Mac.
 
-**[GitHub Sponsors · $20 once](https://github.com/sponsors/srdjankotarlic/sponsorships?tier_id=700554)** or [itch.io · $19.95](https://srdjankotarlic.itch.io/stagedeck/purchase?utm_source=github&utm_medium=referral&utm_campaign=stagedeck&utm_content=readme_pro)
+1. **[GitHub Sponsors · $20 once](https://github.com/sponsors/srdjankotarlic/sponsorships?tier_id=700554)** — use your personal GitHub account. Your download invitation may take some time to arrive.
+2. **[itch.io · Instant download · $19.95](https://srdjankotarlic.itch.io/stagedeck/purchase?utm_source=github&utm_medium=referral&utm_campaign=stagedeck&utm_content=readme_pro)** — get your files as soon as payment is confirmed. No GitHub account or invitation needed.
+3. [Gumroad](https://kotagimna.gumroad.com/l/stagedeck) — another option if neither checkout works for you.
 
 **Church or event team that already builds slides in PowerPoint?** See what you can run with your existing slides. [StageDeck vs ProPresenter](https://srdjankotarlic.github.io/stagedeck/guides/propresenter-alternative-powerpoint.html) · [Church presentation setup](https://srdjankotarlic.github.io/stagedeck/guides/church-presentation-software-powerpoint.html)
 
@@ -83,8 +85,9 @@ Choose your platform in the [Free release](https://github.com/srdjankotarlic/sta
 
 ### Pro · up to 32 presentations per event
 
-1. **[GitHub Sponsors · $20 once](https://github.com/sponsors/srdjankotarlic/sponsorships?tier_id=700554)** — use a personal GitHub account. Accept the private repository invitation, then [open your downloads](https://github.com/protimer-downloads/stagedeck-installers/releases/latest).
-2. **[itch.io · $19.95 once](https://srdjankotarlic.itch.io/stagedeck/purchase?utm_source=github&utm_medium=referral&utm_campaign=stagedeck&utm_content=install)** — no GitHub account needed. Use the download link in your receipt.
+1. **[GitHub Sponsors](https://github.com/sponsors/srdjankotarlic/sponsorships?tier_id=700554)** — wait for the invitation and accept it with the personal account you used to pay. Then [open your downloads](https://github.com/protimer-downloads/stagedeck-installers/releases/latest).
+2. **[itch.io · Instant download](https://srdjankotarlic.itch.io/stagedeck/purchase?utm_source=github&utm_medium=referral&utm_campaign=stagedeck&utm_content=install)** — download on the confirmation page immediately after payment or use the link in your receipt.
+3. [Gumroad](https://kotagimna.gumroad.com/l/stagedeck) — if you use this alternative, keep the download link in your receipt.
 
 Download the full **StageDeck** ZIP for your computer. The Pro app runs without a license key or sign-in. Free and Pro have separate libraries. Close Free, open StageDeck and add the original presentation files again.
 

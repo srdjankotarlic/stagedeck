@@ -3,7 +3,11 @@
 ### How much does StageDeck cost?
 [StageDeck Free](https://github.com/srdjankotarlic/stagedeck/releases/tag/v0.7.0) supports **3 presentations per event**. A presentation counts as one file regardless of the number of slides. StageDeck Pro supports **32 presentations per event**. Both editions include Stage View and Stream Deck XL support. The full source is available under the MIT license.
 
-**Pro for Windows and Mac** · **[GitHub Sponsors · $20 once](https://github.com/sponsors/srdjankotarlic/sponsorships?tier_id=700554)** or [itch.io · $19.95](https://srdjankotarlic.itch.io/stagedeck/purchase?utm_source=github&utm_medium=referral&utm_campaign=stagedeck&utm_content=faq)
+**Pro for Windows and Mac**
+
+1. **[GitHub Sponsors · $20 once](https://github.com/sponsors/srdjankotarlic/sponsorships?tier_id=700554)** — use your personal GitHub account. Your download invitation may take some time to arrive.
+2. **[itch.io · Instant download · $19.95](https://srdjankotarlic.itch.io/stagedeck/purchase?utm_source=github&utm_medium=referral&utm_campaign=stagedeck&utm_content=faq)** — get your files as soon as payment is confirmed. No GitHub account or invitation needed.
+3. [Gumroad](https://kotagimna.gumroad.com/l/stagedeck) — another option if neither checkout works for you.
 
 ### How do I get Pro or restore my purchase?
 For GitHub Sponsors, accept the invitation on your personal account, then [get the full ZIP](https://github.com/protimer-downloads/stagedeck-installers/releases/latest). On itch.io, use the download link in your receipt. No key or second payment is needed. Earlier buyers keep Pro through the original itch.io or Gumroad receipt or the private download invitation for GitHub Sponsors. Free and Pro can coexist. They keep separate settings and libraries, so add the original presentation files to StageDeck when moving up from Free.

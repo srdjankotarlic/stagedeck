@@ -5,7 +5,11 @@ Uputstvo na srpskom: [INSTALL-SR.md](INSTALL-SR.md)
 
 [Download StageDeck Free](https://github.com/srdjankotarlic/stagedeck/releases/tag/v0.7.0) for up to **3 presentations per event**. Pro supports **32 files per event**. Each presentation counts once regardless of the number of slides.
 
-**Pro for Windows and Mac** · **[GitHub Sponsors · $20 once](https://github.com/sponsors/srdjankotarlic/sponsorships?tier_id=700554)** or [itch.io · $19.95](https://srdjankotarlic.itch.io/stagedeck/purchase?utm_source=github&utm_medium=referral&utm_campaign=stagedeck&utm_content=install)
+**Pro for Windows and Mac**
+
+1. **[GitHub Sponsors · $20 once](https://github.com/sponsors/srdjankotarlic/sponsorships?tier_id=700554)** — use your personal GitHub account. Your download invitation may take some time to arrive.
+2. **[itch.io · Instant download · $19.95](https://srdjankotarlic.itch.io/stagedeck/purchase?utm_source=github&utm_medium=referral&utm_campaign=stagedeck&utm_content=install)** — get your files as soon as payment is confirmed. No GitHub account or invitation needed.
+3. [Gumroad](https://kotagimna.gumroad.com/l/stagedeck) — another option if neither checkout works for you.
 
 **Free** · Run the Windows .exe or open the Mac .dmg and drag **StageDeck Free** to Applications. If you use Stream Deck XL, use the Free plugin and profile in Settings.
 
