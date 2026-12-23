@@ -4,7 +4,7 @@ You need a laptop and a second screen (projector, TV or LED processor). A third 
 
 ## 1. Install (1 minute)
 
-[Download StageDeck Free](https://github.com/srdjankotarlic/stagedeck/releases/tag/v0.7.0) for up to **3 presentations per event**. Pro supports **32 files per event**. Each presentation counts once regardless of the number of slides.
+[Download StageDeck Trial](https://github.com/srdjankotarlic/stagedeck/releases/tag/v0.7.1) for **one PowerPoint or PDF for 30 days**. Pro supports **32 files per event**. Each presentation counts once regardless of the number of slides.
 
 **Pro for Windows and Mac**
 
@@ -12,9 +12,9 @@ You need a laptop and a second screen (projector, TV or LED processor). A third 
 2. **[itch.io · Instant download · $19.95](https://srdjankotarlic.itch.io/stagedeck/purchase?utm_source=github&utm_medium=referral&utm_campaign=stagedeck&utm_content=quickstart)** — get your files as soon as payment is confirmed. No GitHub account or invitation needed.
 3. [Gumroad](https://kotagimna.gumroad.com/l/stagedeck) — another option if neither checkout works for you.
 
-**Free** · Run the Windows .exe or open the Mac .dmg and drag **StageDeck Free** to Applications. If you use Stream Deck XL, use the Free plugin and profile in Settings.
+**Trial** · Run the Windows .exe or open the Mac .dmg and drag **StageDeck Trial** to Applications. If you use Stream Deck XL, use the Free plugin and profile in Settings.
 
-**Pro** · If you used GitHub Sponsors, accept the invitation on your personal account and [download the full ZIP](https://github.com/protimer-downloads/stagedeck-installers/releases/latest). For itch.io, use the link in your receipt. Earlier buyers keep Pro through their original link, including purchases on Gumroad or through GitHub Sponsors. No serial number is required. Free and Pro keep separate libraries. Close Free, open StageDeck and re-add the original files when upgrading.
+**Pro** · If you used GitHub Sponsors, accept the invitation on your personal account and [download the full ZIP](https://github.com/protimer-downloads/stagedeck-installers/releases/latest). For itch.io, use the link in your receipt. Earlier buyers keep Pro through their original link, including purchases on Gumroad or through GitHub Sponsors. No serial number is required. Trial and Pro keep separate libraries. Close Trial, open StageDeck and re-add the original files when upgrading.
 
 - **Pro for Windows** — extract **StageDeck-Windows.zip**, then double-click `Install-StageDeck.cmd`.
 - **Pro for Mac** — open **StageDeck-Mac.zip**, open `StageDeck.dmg`, then drag StageDeck to Applications.
@@ -47,7 +47,7 @@ Open **Displays** and click **Identify displays**. Every screen shows its number
 
 ## Optional: Pro mode
 
-Switch on **Outputs** in Free or **Pro** in the full app at the bottom left for speakers who pick themselves, tablets by QR code and up to 10 destinations. [Guide with pictures](https://srdjankotarlic.github.io/stagedeck/guides/stagedeck-user-guide.html).
+Switch on **Outputs** in Trial or **Pro** in the full app at the bottom left for speakers who pick themselves, tablets by QR code and up to 10 destinations. [Guide with pictures](https://srdjankotarlic.github.io/stagedeck/guides/stagedeck-user-guide.html).
 
 ## Show-day checklist
 

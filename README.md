@@ -1,8 +1,8 @@
 # StageDeck — PDF & PowerPoint viewer for live events
 
-[![Download Free](docs/media/download-free.svg)](https://github.com/srdjankotarlic/stagedeck/releases/tag/v0.7.0)
+[![Try for 30 days](docs/media/download-free.svg)](https://github.com/srdjankotarlic/stagedeck/releases/tag/v0.7.1)
 
-[Windows x64 · EXE](https://github.com/srdjankotarlic/stagedeck/releases/download/v0.7.0/StageDeck-Free-Windows-x64.exe) · [Mac · Universal DMG](https://github.com/srdjankotarlic/stagedeck/releases/download/v0.7.0/StageDeck-Free-Mac-universal.dmg) · [SHA-256](https://github.com/srdjankotarlic/stagedeck/releases/download/v0.7.0/StageDeck-Free-SHA256SUMS.txt)
+[Windows x64 · EXE](https://github.com/srdjankotarlic/stagedeck/releases/download/v0.7.1/StageDeck-Trial-Windows-x64.exe) · [Mac · Universal DMG](https://github.com/srdjankotarlic/stagedeck/releases/download/v0.7.1/StageDeck-Trial-Mac-universal.dmg) · [SHA-256](https://github.com/srdjankotarlic/stagedeck/releases/download/v0.7.1/StageDeck-Trial-SHA256SUMS.txt)
 
 [Software license](https://srdjankotarlic.github.io/stagedeck/license.html#license) · [Install](https://srdjankotarlic.github.io/stagedeck/license.html#install) · [Uninstall](https://srdjankotarlic.github.io/stagedeck/license.html#uninstall) · [Windows privacy notice](https://srdjankotarlic.github.io/stagedeck/privacy.html)
 
@@ -10,7 +10,7 @@
 
 By **[Srdjan Kotarlic](https://github.com/srdjankotarlic)**, live event director and software developer.
 
-**[Download StageDeck Free](https://github.com/srdjankotarlic/stagedeck/releases/tag/v0.7.0)** for up to **3 presentations per event**. A 50-slide deck counts as one. Mix PowerPoint files and PDFs, check the speaker’s display and rehearse the handover.
+**[Download StageDeck Trial](https://github.com/srdjankotarlic/stagedeck/releases/tag/v0.7.1)** for **one PowerPoint or PDF for 30 days**. A 50-slide deck counts as one. Check the speaker’s display and replace the file to try another. The trial starts at first launch.
 
 **StageDeck Pro** handles up to **32 presentations per event**. One payment includes Windows and Mac.
 
@@ -32,7 +32,7 @@ By **[Srdjan Kotarlic](https://github.com/srdjankotarlic)**, live event director
 
 ## New in 0.7.0: Pro mode
 
-Both editions include the controls for screens and speakers. Look for **Outputs** in Free or **Pro** in the full app. The paid edition raises the number of presentations per event from 3 to 32.
+Both editions include the controls for screens and speakers. Look for **Outputs** in Trial or **Pro** in the full app. The paid edition raises the number of presentations per event from 1 to 32 and removes the 30-day limit.
 
 - **The speaker picks themselves.** Stage View shows up to 12 speakers. A speaker taps their name on a touch screen or tablet and asks to start. You approve.
 - **Up to 10 destinations.** Connected monitors, and tablets, phones or laptops on the same network by QR code. Each one shows Slides, Stage View, Presenter View, a logo or black, and you can change it live.
@@ -81,9 +81,9 @@ Most shows still run from a laptop and a list of files. The operator double-clic
 
 ## Download and install
 
-### Free · up to 3 presentations per event
+### Trial · one file for 30 days
 
-Choose your platform in the [Free release](https://github.com/srdjankotarlic/stagedeck/releases/tag/v0.7.0). Free has no time limit. Run the Windows x64 .exe or open the universal Mac .dmg and drag **StageDeck Free** to Applications. In Settings, choose the Free plugin and profile if you use a Stream Deck XL.
+Choose your platform in the [Trial release](https://github.com/srdjankotarlic/stagedeck/releases/tag/v0.7.1). The trial expires 30 days after first launch. Run the Windows x64 .exe or open the universal Mac .dmg and drag **StageDeck Trial** to Applications. In Settings, choose the Free plugin and profile if you use a Stream Deck XL.
 
 ### Pro · up to 32 presentations per event
 
@@ -91,7 +91,7 @@ Choose your platform in the [Free release](https://github.com/srdjankotarlic/sta
 2. **[itch.io · Instant download](https://srdjankotarlic.itch.io/stagedeck/purchase?utm_source=github&utm_medium=referral&utm_campaign=stagedeck&utm_content=install)** — download on the confirmation page immediately after payment or use the link in your receipt.
 3. [Gumroad](https://kotagimna.gumroad.com/l/stagedeck) — if you use this alternative, keep the download link in your receipt.
 
-Download the full **StageDeck** ZIP for your computer. The Pro app runs without a license key or sign-in. Free and Pro have separate libraries. Close Free, open StageDeck and add the original presentation files again.
+Download the full **StageDeck** ZIP for your computer. The Pro app runs without a license key or sign-in. Trial and Pro have separate libraries. Close Trial, open StageDeck and add the original presentation files again.
 
 **Already bought StageDeck? You have Pro.** Use the original download link in your itch.io or Gumroad receipt. If you bought through GitHub Sponsors, accept the private download invitation with the account you used to buy it.
 
@@ -203,7 +203,7 @@ Questions and ideas go to [GitHub Discussions](https://github.com/srdjankotarlic
 - Bitfocus Companion and OSC control
 - More real-show validation on mixed-DPI Windows setups
 
-## Build the Free edition
+## Build the Trial edition
 
 After installing dependencies, run `npm run build:free:mac` on macOS or `npm run build:free:win` for Windows. Standard builds retain the full feature set.
 

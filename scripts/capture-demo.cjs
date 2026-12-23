@@ -65,7 +65,7 @@ async function frame(target, seconds, caption) {
     await frame(page, 1.8, '7. The live cue turns red, with Previous, Next and Close');
     await cmd('stop');
     await page.waitForTimeout(500);
-    await frame(page, 1.4, 'StageDeck Free · 3 presentations per event  |  Pro · 32 presentations · $19.95 once');
+    await frame(page, 1.4, 'StageDeck Trial · 1 file for 30 days  |  Pro · 32 presentations · $19.95 once');
   } finally { await app.close(); }
 
   const list = path.join(temporary, 'scenes.txt');

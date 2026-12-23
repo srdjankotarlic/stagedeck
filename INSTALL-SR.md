@@ -2,7 +2,7 @@
 
 Uputstvo sa slikama (engleski): https://srdjankotarlic.github.io/stagedeck/guides/stagedeck-user-guide.html
 
-[StageDeck Free](https://github.com/srdjankotarlic/stagedeck/releases/tag/v0.7.0) omogućava do tri prezentacije po događaju. Jedan fajl je jedna prezentacija, bez obzira na broj slajdova. Preuzmi .exe za Windows ili .dmg za Mac. Na Macu prevuci StageDeck Free u Applications. U podešavanjima možeš instalirati poseban dodatak i profil za Stream Deck XL. Pređi na odeljak 2 kada završiš instalaciju.
+[StageDeck Trial](https://github.com/srdjankotarlic/stagedeck/releases/tag/v0.7.1) omogućava jedan PowerPoint ili PDF tokom 30 dana od prvog pokretanja. Jedan fajl je jedna prezentacija, bez obzira na broj slajdova. Preuzmi .exe za Windows ili .dmg za Mac. Na Macu prevuci StageDeck Trial u Applications. U podešavanjima možeš instalirati poseban dodatak i profil za Stream Deck XL. Pređi na odeljak 2 kada završiš instalaciju.
 
 **StageDeck Pro** podržava do 32 prezentacije po događaju. Jedna uplata pokriva Windows i Mac.
 
@@ -10,7 +10,7 @@ Uputstvo sa slikama (engleski): https://srdjankotarlic.github.io/stagedeck/guide
 2. **[itch.io · Preuzmi odmah · 19,95 USD](https://srdjankotarlic.itch.io/stagedeck/purchase?utm_source=github&utm_medium=referral&utm_campaign=stagedeck&utm_content=install_sr)** — preuzimanje je dostupno čim uplata bude potvrđena, bez čekanja pozivnice.
 3. [Gumroad](https://kotagimna.gumroad.com/l/stagedeck) — ako ti prve dve opcije ne odgovaraju.
 
-Ako si već kupio StageDeck, zadržavaš Pro preko prvobitnog linka za preuzimanje. Instaliraj punu verziju iz ZIP paketa. Nema dodatne naplate ni serijskog broja. Izdanja imaju odvojene biblioteke. Pri prelasku sa Free ponovo dodaj svoje fajlove u StageDeck.
+Ako si već kupio StageDeck, zadržavaš Pro preko prvobitnog linka za preuzimanje. Instaliraj punu verziju iz ZIP paketa. Nema dodatne naplate ni serijskog broja. Izdanja imaju odvojene biblioteke. Pri prelasku sa Trial ponovo dodaj svoje fajlove u StageDeck.
 
 Koristi **Outputs** u besplatnom izdanju ili **Pro** u punom izdanju za podešavanje dodatnih ekrana i govornika. Taj prekidač ne menja broj dozvoljenih prezentacija.
 

@@ -1,7 +1,7 @@
 # StageDeck FAQ
 
 ### How much does StageDeck cost?
-[StageDeck Free](https://github.com/srdjankotarlic/stagedeck/releases/tag/v0.7.0) supports **3 presentations per event**. A presentation counts as one file regardless of the number of slides. StageDeck Pro supports **32 presentations per event**. Both editions include Stage View and Stream Deck XL support. The full source is available under the MIT license.
+[StageDeck Trial](https://github.com/srdjankotarlic/stagedeck/releases/tag/v0.7.1) supports **one file for 30 days**. A presentation counts as one file regardless of the number of slides. StageDeck Pro supports **32 presentations per event**. Both editions include Stage View and Stream Deck XL support. The full source is available under the MIT license.
 
 **Pro for Windows and Mac**
 
@@ -10,7 +10,7 @@
 3. [Gumroad](https://kotagimna.gumroad.com/l/stagedeck) — another option if neither checkout works for you.
 
 ### How do I get Pro or restore my purchase?
-For GitHub Sponsors, accept the invitation on your personal account, then [get the full ZIP](https://github.com/protimer-downloads/stagedeck-installers/releases/latest). On itch.io, use the download link in your receipt. No key or second payment is needed. Earlier buyers keep Pro through the original itch.io or Gumroad receipt or the private download invitation for GitHub Sponsors. Free and Pro can coexist. They keep separate settings and libraries, so add the original presentation files to StageDeck when moving up from Free.
+For GitHub Sponsors, accept the invitation on your personal account, then [get the full ZIP](https://github.com/protimer-downloads/stagedeck-installers/releases/latest). On itch.io, use the download link in your receipt. No key or second payment is needed. Earlier buyers keep Pro through the original itch.io or Gumroad receipt or the private download invitation for GitHub Sponsors. Trial and Pro can coexist. They keep separate settings and libraries, so add the original presentation files to StageDeck when moving up from Trial.
 
 ### Do I need Microsoft PowerPoint?
 Only for PowerPoint files. PDFs play inside StageDeck without Office. To play a deck without PowerPoint, export it to PDF. You lose animations, video and Presenter View notes.
@@ -22,7 +22,7 @@ PDFs have no PowerPoint speaker notes. StageDeck plays PDFs on every screen with
 In the ordinary mode up to three. Each can be **Slides**, **Presenter View** or **Controls only**, and you can repeat a role, for example slides on two projectors. In Pro mode you get up to 10 destinations: connected monitors plus tablets, phones and laptops on the same network. How many monitors you can connect depends on your computer.
 
 ### What is Pro mode, and does it cost more?
-Both editions include this display mode. The switch does not change your edition. Switch on **Outputs** in Free or **Pro** in the full app at the bottom left. You get up to 10 destinations, Stage View where speakers pick themselves, and controls to black out the audience, lock the stage and message the speaker. Switch it off and StageDeck works as before. See the [user guide](https://srdjankotarlic.github.io/stagedeck/guides/stagedeck-user-guide.html).
+Both editions include this display mode. The switch does not change your edition. Switch on **Outputs** in Trial or **Pro** in the full app at the bottom left. You get up to 10 destinations, Stage View where speakers pick themselves, and controls to black out the audience, lock the stage and message the speaker. Switch it off and StageDeck works as before. See the [user guide](https://srdjankotarlic.github.io/stagedeck/guides/stagedeck-user-guide.html).
 
 ### Does the speaker's tablet need an app or the internet?
 No. It opens a page from your computer in its browser after you scan the QR code. It only has to be on the same network. The page works with a code that you can replace at any time.
