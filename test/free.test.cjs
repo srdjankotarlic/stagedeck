@@ -12,7 +12,7 @@ test('both editions ship the project license outside the app archive', () => {
 
 test('Free isolates installed product, user data, plugin and bridge from full and preview', () => {
   const free = edition(true);
-  assert.equal(free.limit, 3);
+  assert.equal(free.limit, 1);
   for(const other of [edition(false), edition(false,true)]){
     assert.equal(other.limit, 32);
     for(const key of ['name', 'plugin', 'profile', 'bridgePort', 'stagePort']) assert.notEqual(free[key], other[key]);
@@ -24,7 +24,7 @@ test('Free isolates installed product, user data, plugin and bridge from full an
   assert.equal(config.nsis.shortcutName,free.name);
 });
 
-test('Any three presentations per event in Free, including watched folders and non-contiguous XL keys', t => {
+test('One presentation per event in Free, including watched folders and non-contiguous XL keys', t => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(),'stage-free-'));
   t.after(() => fs.rmSync(root, {recursive:true,force:true}));
   for (let i = 1; i <= 34; i++) fs.writeFileSync(path.join(root, i + (i%2 ? '.pptx' : '.pdf')), 'test');
@@ -33,13 +33,13 @@ test('Any three presentations per event in Free, including watched folders and n
   const first = add(event, [paths[0], paths[0]],31);
   assert.equal(first.added.length,1);
   assert.equal(event.slots[31].path,paths[0]);
-  assert.equal(add(event,paths,16).skipped,31);
-  assert.equal(countPresentations(event),3);
+  assert.equal(add(event,paths,16).skipped,33);
+  assert.equal(countPresentations(event),1);
   assert.deepEqual(add(event,[paths[8]],29), {added:[],skipped:1});
-  assert.equal(add(other, paths).added.length, 3);
-  event.slots[16] = null;
+  assert.equal(add(other, paths).added.length, 1);
+  event.slots[31] = null;
   assert.equal(add(event, [paths[4]],16).added.length,1);
-  assert.equal(countPresentations(event),3);
-  assert.equal(countPresentations(other),3);
+  assert.equal(countPresentations(event),1);
+  assert.equal(countPresentations(other),1);
   assert.equal(allocateFiles(makeEvent(),paths).added.length,32);
 });

@@ -168,7 +168,7 @@ jobs:
           STAGEDECK_TEST_EXE="$PWD/$app/Contents/MacOS/StageDeck" npm run test:ui
 
   windows-free:
-    name: Free edition (Windows installer and checkout link)
+    name: Trial edition (Windows installer and checkout link)
     runs-on: windows-latest
     timeout-minutes: 18
     steps:
@@ -179,13 +179,13 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build:free:win
-      - name: Check the installed Free edition with isolated test data
+      - name: Check the installed Trial edition with isolated test data
         shell: pwsh
         run: |
-          $setup = Resolve-Path 'release/free/StageDeck-Free-Windows-x64.exe'
+          $setup = Resolve-Path 'release/free/StageDeck-Trial-Windows-x64.exe'
           $installer = Start-Process -FilePath $setup.Path -ArgumentList '/S' -Wait -PassThru
           if ($installer.ExitCode -ne 0) { throw "Install failed with exit code $($installer.ExitCode)" }
-          $exe = Get-ChildItem "$env:LOCALAPPDATA/Programs/*/StageDeck Free.exe","$env:ProgramFiles/*/StageDeck Free.exe" -File -ErrorAction SilentlyContinue | Select-Object -First 1
-          if (!$exe) { throw 'Missing installed Free executable' }
+          $exe = Get-ChildItem "$env:LOCALAPPDATA/Programs/*/StageDeck Trial.exe","$env:ProgramFiles/*/StageDeck Trial.exe" -File -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (!$exe) { throw 'Missing installed Trial executable' }
           $env:STAGEDECK_TEST_EXE = $exe.FullName
           npm run test:free

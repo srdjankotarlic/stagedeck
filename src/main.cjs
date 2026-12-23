@@ -43,6 +43,19 @@ const appName = edition.name;
 app.setName(appName);
 app.setPath('userData', process.env.STAGEDECK_TEST_DATA || path.join(app.getPath('appData'), appName));
 if (!app.requestSingleInstanceLock()) app.quit();
+let checkTrial = () => 0, closingTrial = false;
+function trialExpired() {
+  if (!free || checkTrial()) return false;
+  if (!closingTrial && !live && !busy) {
+    closingTrial = true;
+    dialog.showMessageBox({
+      type:'info', title:appName, message:'30-day trial unavailable',
+      detail:'The trial has ended or the clock could not be verified. Your files are unchanged. Already bought Pro? Use your original receipt.',
+      buttons:['Close','Get Pro'], cancelId:0
+    }).then(({response}) => response === 1 && shell.openExternal('https://srdjankotarlic.itch.io/stagedeck/purchase')).finally(() => app.quit());
+  }
+  return true;
+}
 let mainWindow, library, libraryFile, server, wss, watching = false, mirrors, covers, pro;
 // Pro mode replaces where a show goes; everything else runs the same way.
 const proOn = () => !!pro?.enabled;
@@ -181,7 +194,7 @@ async function restoreProjection(){
 }
 function state() {
   return {
-    name: appName, free, presentationLimit: edition.limit, version: app.getVersion(), platform: process.platform, theme: library.theme || 'dark', language: language(),
+    name: appName, free, trialEnd: free ? checkTrial() : null, presentationLimit: edition.limit, version: app.getVersion(), platform: process.platform, theme: library.theme || 'dark', language: language(),
     routing: { controlId: appControlId(), notesIds:outputPlan().notes.map(d=>d.id), slidesIds:outputPlan().slides.map(d=>d.id), audienceId:displayPlan().audience.id, separate:displayPlan().separate, roles:outputPlan().assignments, missing:outputPlan().missing, custom:!!library.displayRoles, mirrors:mirrors?.snapshot()||[], nativeOutputs:projectionPlan?.nativeOutputs||[], captureAllowed:process.platform!=='darwin'||systemPreferences.getMediaAccessStatus('screen')==='granted' },
     firstRun: !library.setupSeen, clicker: library.clicker !== false,
     events: library.events.map(e => ({ id: e.id, name: e.name })),
@@ -275,6 +288,7 @@ async function thumbnail(slot) {
   } catch { /* A file without an embedded preview still remains playable. */ }
 }
 async function addFiles(paths, index) {
+  if (trialExpired()) throw Error('Trial ended');
   const collected = collectFiles(paths);
   if (!collected.length) throw Error('Izaberi PowerPoint (.pptx, .ppt, .ppsx, .pptm) ili PDF fajlove.');
   const { added, skipped } = allocateFiles(event(), collected, index, edition.limit);
@@ -625,6 +639,8 @@ function assertEditable() {
   if (event().locked) throw Error('Raspored je zaključan.');
 }
 async function command(name, payload = {}) {
+  if (free && ['event-new','event-switch'].includes(name)) return {ok:true,full:true};
+  if (trialExpired() && !(live && ['stop','next','previous'].includes(name))) return {ok:false};
   try {
     switch (name) {
       case 'toggle': return await toggle(payload.index);
@@ -844,6 +860,7 @@ async function bridge() {
   server.listen(bridgePort, '127.0.0.1');
 }
 async function watchTick() {
+  if (trialExpired()) return;
   if (watching || busy || !event().folder || event().locked || Date.now() - lastWatch < 2000) return;
   watching = true; lastWatch = Date.now();
   try {
@@ -869,11 +886,15 @@ function refreshMenu() {
   ]));
 }
 app.whenReady().then(async () => {
+  if (free) {
+    checkTrial = require('./trial.cjs').startTrial(app.getPath('userData'));
+    if (trialExpired()) return;
+  }
   libraryFile = path.join(app.getPath('userData'), 'library.json');
   library = loadLibrary(libraryFile);
   // A manually copied full library must never be truncated or rewritten by Free.
-  if (free && library.events.some(e => countPresentations(e) > edition.limit)) {
-    dialog.showErrorBox(appName, t('Ova biblioteka ima događaj sa više od tri prezentacije. Fajl je neizmenjen. Otvori ga u punom izdanju ili premesti datoteku biblioteke pre ponovnog pokretanja.') + '\n' + libraryFile);
+  if (free && (library.events.length !== 1 || library.events.some(e => countPresentations(e) > edition.limit))) {
+    dialog.showErrorBox(appName, t('Probna verzija podržava jedan događaj i jedan fajl. Biblioteka nije izmenjena.') + '\n' + libraryFile);
     app.quit();
     return;
   }
@@ -945,7 +966,7 @@ app.whenReady().then(async () => {
 app.on('second-instance', () => { mainWindow?.show(); mainWindow?.focus(); });
 // The Dock or Cmd+Tab brought StageDeck itself in front during a show.
 app.on('did-become-active', () => { if (live?.kind === 'pptx') resumeOffice().catch(() => {}); });
-app.on('activate', () => { if (!mainWindow || mainWindow.isDestroyed()) createMainWindow(); else mainWindow.show(); });
+app.on('activate', () => { if (!library || closingTrial) return; if (!mainWindow || mainWindow.isDestroyed()) createMainWindow(); else mainWindow.show(); });
 let quitAllowed = false;
 app.on('before-quit', e => {
   // Cmd+Q during a Pro show asks first: it would take every screen down.

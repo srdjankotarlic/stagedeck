@@ -9,8 +9,8 @@ const icon = name => `<img class="icon" src="../assets/icons/${name}.svg" alt=""
 const escape = value => String(value ?? '').replace(/[&<>"']/g,c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 async function command(name, payload) {
   const result = await window.stage.command(name,payload);
-  if (state?.free && result?.full) toast(t('Do 3 prezentacije. Za novi fajl zameni ili ukloni jednu iz rasporeda.'));
-  else if (state?.free && result?.skipped) toast(t('Free prima 3 prezentacije po događaju. Dodato {count}, preskočeno {skipped}.', result));
+  if (state?.free && result?.full) toast(t('Zameni ili ukloni trenutni fajl. Za više prezentacija kupi Pro.'));
+  else if (state?.free && result?.skipped) toast(t('Jedan fajl. Dodato {count}, preskočeno {skipped}.', result));
   else if (result?.skipped) toast(t('{count} dodato. Još {skipped} fajlova nema slobodan taster.', result));
   return result;
 }
@@ -23,6 +23,10 @@ function render(s) {
     translateDocument(language);
     $('language').value = language;
     $('edition').hidden = !s.free;
+    if (s.free) {
+      $('new-event').hidden = true;
+      $('edition').querySelector('strong').textContent = 'Trial · ' + new Date(s.trialEnd).toLocaleDateString();
+    }
     if (s.free) {
       document.title = s.name;
       document.querySelector('.pro-switch strong').textContent = t('Izlazi');
@@ -48,7 +52,7 @@ function render(s) {
   $('add-files').disabled = s.current.locked; $('watch-folder').disabled = s.current.locked;
   const markup = s.current.slots.map((slot,index) => {
     const number = String(index+1).padStart(2,'0');
-    if (!slot && full) return `<button class="slot empty available" data-index="${index}" aria-label="${t('Taster {number} je slobodan za premeštanje. Ograničenje je 3 prezentacije.',{number:index+1})}"><span class="slot-number">${number}</span><span class="empty-label">${t('Premesti ovde')}</span></button>`;
+    if (!slot && full) return `<button class="slot empty available" data-index="${index}" aria-label="${t('Taster {number} je slobodan. Samo jedan fajl.',{number:index+1})}"><span class="slot-number">${number}</span><span class="empty-label">${t('Premesti ovde')}</span></button>`;
     if (!slot) return `<button class="slot empty" data-index="${index}" aria-label="${t('Taster {number}: dodaj prezentaciju',{number:index+1})}"><span class="slot-number">${number}</span><img class="empty-plus" src="../assets/icons/plus.svg" alt=""><span class="empty-label">${t('Dodaj prezentaciju')}</span></button>`;
     const active = s.live?.id === slot.id, loading = s.loading === slot.id;
     const error = slot.error || slot.missing;

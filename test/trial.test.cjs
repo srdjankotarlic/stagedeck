@@ -1,0 +1,22 @@
+const {test} = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const {startTrial} = require('../src/trial.cjs');
+test('offline clock survives restart, expires at 30 days and fails closed', t => {
+  const dir = fs.mkdtempSync(require('node:path').join(require('node:os').tmpdir(),'trial-'));
+  t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+  let time = Date.now();
+  const clock = () => time;
+  const end = time + 30*86400000;
+  assert.equal(startTrial(dir,clock)(),end);
+  time = end - 1;
+  const check = startTrial(dir,clock);
+  assert.equal(check(),end);
+  time++;
+  assert.equal(check(),0);
+  assert.equal(startTrial(dir,clock)(),0);
+  time -= 86400000;
+  assert.equal(startTrial(dir,clock)(),0);
+  fs.writeFileSync(dir+'/trial-clock.json','{}');
+  assert.equal(startTrial(dir,clock)(),0);
+});

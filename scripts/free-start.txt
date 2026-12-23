@@ -1,9 +1,7 @@
-StageDeck Free
+StageDeck Trial
 By Srdjan Kotarlic · Live Event Director
 
-Load up to three presentations per event. Each file can contain multiple
-slides. You can move cues to any of the 32 keys. Use multiple events for
-separate sessions. Removing a presentation leaves the original file alone.
+One PowerPoint or PDF at a time for 30 days from first launch. Replace the file to try another.
 
 Use PowerPoint for PowerPoint files. PDFs play without Office. In Settings,
 install the optional StageDeck Free Stream Deck plugin and Free XL profile
@@ -14,4 +12,4 @@ https://srdjankotarlic.itch.io/stagedeck/purchase
 
 Already purchased? Use the full installer from your receipt or the original
 private download invitation. No second payment is needed. The two apps
-keep separate event lists. Close Free, open StageDeck and add your files.
+keep separate event lists. Close Trial, open StageDeck and add your files.

@@ -3,9 +3,9 @@
 const { build } = require('../package.json');
 module.exports = {
   ...build,
-  appId: 'com.stagedeck.free',
-  productName: 'StageDeck Free',
-  extraMetadata: { stagedeckFree: true, productName: 'StageDeck Free' },
+  appId: 'com.stagedeck.trial',
+  productName: 'StageDeck Trial',
+  extraMetadata: { stagedeckFree: true, productName: 'StageDeck Trial' },
   directories: { output: 'release/free' },
   extraResources: [
     { from: 'LICENSE', to: 'StageDeck-LICENSE.txt' },
@@ -13,7 +13,7 @@ module.exports = {
     { from: 'dist/free', to: 'installers', filter: ['*.streamDeckPlugin', '*.streamDeckProfile'] },
     { from: 'scripts/free-start.txt', to: 'Start Here.txt' }
   ],
-  win: { ...build.win, artifactName: 'StageDeck-Free-Windows-x64.${ext}' },
-  mac: { ...build.mac, artifactName: 'StageDeck-Free-Mac-universal.${ext}' },
-  nsis: { ...build.nsis, shortcutName: 'StageDeck Free' }
+  win: { ...build.win, artifactName: 'StageDeck-Trial-Windows-x64.${ext}' },
+  mac: { ...build.mac, artifactName: 'StageDeck-Trial-Mac-universal.${ext}' },
+  nsis: { ...build.nsis, shortcutName: 'StageDeck Trial' }
 };
