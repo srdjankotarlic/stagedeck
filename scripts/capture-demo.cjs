@@ -1,80 +1,57 @@
-// Reproducible README demo: drives the real StageDeck UI with generated sample files,
-// captures key moments and encodes docs/media/stagedeck-demo.mp4 and .gif with ffmpeg.
+// The demo film: the real app on the left, the real audience window on the right, both driven by the sample
+// conference in sample-show.cjs. A drawn pointer shows where the operator clicks. Needs ffmpeg.
 const { _electron, expect } = require('@playwright/test');
-const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const os = require('node:os');
-const path = require('node:path');
+const fs = require('node:fs'), os = require('node:os'), path = require('node:path'), sharp = require('sharp');
 const { execFileSync } = require('node:child_process');
-const sharp = require('sharp');
-const { generate } = require('./demo-files.cjs');
-
-const root = path.join(__dirname, '..');
-const output = path.join(root, 'docs/media');
-const temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'stagedeck-demo-'));
-const frames = path.join(temporary, 'frames');
-const W = 1280, H = 820;
-const scenes = [];
-
-async function frame(target, seconds, caption) {
-  const png = await target.screenshot({ timeout: 15000 });
-  const file = path.join(frames, String(scenes.length).padStart(2, '0') + '.png');
-  const base = await sharp(png).resize(W, H - 60, { fit: 'contain', background: '#0d0f14' }).toBuffer();
-  const label = Buffer.from(`<svg width="${W}" height="60" xmlns="http://www.w3.org/2000/svg"><rect width="100%" height="100%" fill="#0d0f14"/><text x="32" y="39" font-family="Helvetica, Arial, sans-serif" font-size="24" font-weight="600" fill="#e8ecf5">${caption.replace(/&/g, "&amp;").replace(/</g, "&lt;")}</text></svg>`);
-  await sharp({ create: { width: W, height: H, channels: 3, background: '#0d0f14' } })
-    .composite([{ input: label, top: 0, left: 0 }, { input: base, top: 60, left: 0 }]).png().toFile(file);
-  scenes.push({ file, seconds });
-}
+const { generate } = require('./sample-show.cjs');
+const root = path.join(__dirname, '..'), output = path.join(root, 'docs/media'), temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'stagedeck-demo-'));
+const W = 1920, H = 1080, DESK = { x: 40, y: 132, w: 1240, h: 846 }, ROOM = { x: 1320, y: 132, w: 560, h: 315 }, BAR = 54;
+const scenes = [], moves = []; let clock = 0;
+const text = (x, y, size, line, fill = '#f1efec') => `<text x="${x}" y="${y}" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="${size}" fill="${fill}">${line.replace(/&/g, '&amp;')}</text>`;
 
 (async () => {
-  fs.mkdirSync(frames, { recursive: true });
-  const paths = await generate(temporary);
-  const app = await _electron.launch({ ...(process.env.STAGEDECK_TEST_EXE ? { executablePath: process.env.STAGEDECK_TEST_EXE } : { args: [root] }), env: { ...process.env, STAGEDECK_TEST_DATA: path.join(temporary, 'library'), STAGEDECK_TEST_PORT: '49371' } });
+  const { files } = await generate(temporary);
+  const app = await _electron.launch({ args: [root], env: { ...process.env, STAGEDECK_TEST_DATA: path.join(temporary, 'library'), STAGEDECK_TEST_PORT: '49375', STAGEDECK_TEST_PRO_PORT: '49485' } });
   try {
-    const page = await app.firstWindow(), cmd = (name, payload) => page.evaluate(([n, p]) => window.stage.command(n, p), [name, payload]);
-    await page.waitForSelector('.slot'); await page.setViewportSize({ width: 1430, height: 940 });
+    const page = await app.firstWindow(), cmd = (name, payload) => page.evaluate(([n, p]) => window.stage.command(n, p), [name, payload]), state = () => page.evaluate(() => window.stage.getState());
+    const wait = check => expect.poll(async () => !!check(await state()), { timeout: 20000 }).toBe(true);
+    await page.waitForSelector('.slot'); const cdp = await page.context().newCDPSession(page);
+    await cdp.send('Emulation.setDeviceMetricsOverride', { width: DESK.w, height: DESK.h + BAR, deviceScaleFactor: 2, mobile: false });
     if (await page.locator('#close-setup').isVisible()) await page.locator('#close-setup').click();
-    await cmd('event-rename', { name: 'Summit · Main stage' });
-    await frame(page, 1.6, '1. Open StageDeck: a 32-slot grid for the whole show');
-    assert.equal((await cmd('import', { paths })).count, 6);
-    await expect.poll(async () => page.locator('.slot-preview img').count(), { timeout: 20000 }).toBe(6);
-    await frame(page, 2.2, '2. Drop PowerPoint decks and PDFs in show order');
-    for (const [index, label] of [[0, 'START'], [1, 'KEYNOTE'], [3, 'PANEL'], [4, 'AGENDA']]) await cmd('key-label', { index, label, size: 48, layout: 'title' });
-    await page.locator('[data-index="1"] .key-label-button').click();
-    await expect(page.locator('#key-preview')).toHaveAttribute('src', /^data:image\/png/);
-    await frame(page, 2.2, '3. Label the Stream Deck XL keys (optional)');
-    await page.locator('#cancel-key').click();
-    await page.locator('#screens').click();
-    await expect(page.locator('[data-monitor]').first()).toBeVisible();
-    await frame(page, 2.2, '4. Assign Slides and Presenter View to your displays');
-    await page.locator('#close-screens').click();
-    await page.locator('[data-index="4"] .slot-trigger').click();
-    await expect(page.locator('#go')).toBeEnabled();
-    await frame(page, 1.8, '5. Select a cue: nothing goes live until you press GO');
-    await page.locator('#go').click();
-    await expect(page.locator('#live-name')).toHaveText('05 Event agenda');
-    await expect.poll(async () => (await app.windows()).some(w => w.url().includes('pdf.html'))).toBe(true);
-    const pdf = (await app.windows()).find(w => w.url().includes('pdf.html'));
-    await pdf.waitForFunction(() => document.querySelector('canvas').width > 300);
-    await frame(pdf, 1.6, '6. GO: fullscreen on the audience display');
-    for (const n of [2, 3]) {
-      await cmd('next');
+    await cmd('event-rename', { name: 'Ferry Days · Main stage' }); await cmd('import', { paths: files });
+    await expect.poll(() => page.locator('.slot-preview img').count(), { timeout: 40000 }).toBe(files.length);
+    await cmd('pro-enable', { enabled: true }); for (const d of (await state()).pro.destinations) await cmd('pro-destination-remove', { id: d.id });
+    await cmd('pro-destination-add', { kind: 'window', content: 'slides', name: 'Projector' });
+    await page.locator('#pro-tabs [data-tab=deck]').click(); await page.waitForTimeout(800);
+    const room = app.windows().find(w => /destination/.test(w.url())); if (!room) throw Error('No audience window: ' + app.windows().map(w => w.url()));
+    const scene = async (seconds, lines) => {
       await page.waitForTimeout(700);
-      await frame(pdf, 1.1, `6. Next slide (${n}/3) from the desk, clicker or Stream Deck`);
-    }
-    await frame(page, 1.8, '7. The live cue turns red, with Previous, Next and Close');
-    await cmd('stop');
-    await page.waitForTimeout(500);
-    await frame(page, 1.4, 'StageDeck Trial · 1 file for 30 days  |  Pro · 32 presentations · $19.95 once');
+      const desk = await sharp(await page.screenshot({ scale: 'device' })).extract({ left: 0, top: BAR * 2, width: DESK.w * 2, height: DESK.h * 2 }).resize(DESK.w, DESK.h).toBuffer();
+      const seen = await sharp(await room.screenshot({ scale: 'device' })).resize(ROOM.w, ROOM.h, { fit: 'contain', background: '#000' }).toBuffer();
+      const labels = Buffer.from(`<svg width="${W}" height="${H}" xmlns="http://www.w3.org/2000/svg">${text(DESK.x, 100, 28, 'Your desk', '#a8a39c')}${text(ROOM.x, 100, 28, 'The projector', '#a8a39c')}${lines.map((l, i) => text(ROOM.x, 548 + i * 58, 44, l)).join('')}</svg>`);
+      const file = path.join(temporary, `scene-${scenes.length}.png`);
+      await sharp({ create: { width: W, height: H, channels: 3, background: '#0b0b0c' } }).composite([{ input: desk, left: DESK.x, top: DESK.y }, { input: seen, left: ROOM.x, top: ROOM.y }, { input: labels }]).png().toFile(file);
+      scenes.push({ file, seconds }); clock += seconds;
+    };
+    // The pointer reaches a control at the end of the current scene, then the click starts the next one.
+    const click = async selector => { const b = await page.locator(selector).boundingBox(); moves.push({ t: clock, x: DESK.x + b.x + b.width / 2, y: DESK.y + b.y - BAR + b.height * .6 }); await page.locator(selector).click(); await page.mouse.move(2, 2); };
+    await page.locator('[data-index="2"] .slot-trigger').click(); await page.locator('#go').click(); await wait(s => s.live && !s.busy); await page.waitForTimeout(1500); await page.mouse.move(2, 2);
+    await scene(2.2, ['Maya is on stage.']);
+    await click('#next'); await wait(s => s.live.slide === 2); await scene(1.6, ['Maya is on stage.']);
+    await click('#next'); await wait(s => s.live.slide === 3); await scene(2.4, ['Maya is on stage.', 'David is next.']);
+    await click('[data-index="3"] .slot-trigger'); await expect(page.locator('#go')).toBeEnabled(); await scene(3.4, ['David is ready.', 'The room still', 'sees Maya.']);
+    await click('#go'); await wait(s => s.live?.name?.includes('David') || !s.busy); await page.waitForTimeout(1200); await scene(3.2, ['GO.']);
+    await click('#next'); await wait(s => s.live.slide === 2); await scene(2.6, ['David is on stage.']);
+    await cmd('stop'); await wait(s => !s.live && !s.busy);
   } finally { await app.close(); }
 
-  const list = path.join(temporary, 'scenes.txt');
-  fs.writeFileSync(list, scenes.map(s => `file '${s.file}'\nduration ${s.seconds}`).join('\n') + `\nfile '${scenes.at(-1).file}'\n`);
-  const ffmpeg = (...args) => execFileSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', ...args], { stdio: 'inherit' });
-  const mp4 = path.join(output, 'stagedeck-demo.mp4'), gif = path.join(output, 'stagedeck-demo.gif');
-  ffmpeg('-f', 'concat', '-safe', '0', '-i', list, '-vf', 'fps=30,format=yuv420p', '-c:v', 'libx264', '-crf', '24', '-movflags', '+faststart', mp4);
-  const palette = path.join(temporary, 'palette.png');
-  ffmpeg('-f', 'concat', '-safe', '0', '-i', list, '-vf', 'fps=10,scale=960:-1:flags=lanczos,palettegen=max_colors=128', palette);
-  ffmpeg('-f', 'concat', '-safe', '0', '-i', list, '-i', palette, '-lavfi', 'fps=10,scale=960:-1:flags=lanczos[x];[x][1:v]paletteuse=dither=bayer:bayer_scale=4', gif);
-  for (const f of [mp4, gif]) console.log(path.relative(root, f), Math.round(fs.statSync(f).size / 1024) + ' KB');
+  const start = { t: 0, x: 900, y: 820 }, points = [start, ...moves], ease = 'min(1,max(0,(t-A)/B))';
+  const axis = k => points.slice(1).reduce((sum, p, i) => { const from = points[i], long = Math.min(.8, p.t - from.t - .35), u = ease.replace('A', (p.t - long - .12).toFixed(2)).replace('B', long.toFixed(2)); return `${sum}+(${(p[k] - from[k]).toFixed(1)})*(${u})*(${u})*(3-2*(${u}))`; }, String(start[k]));
+  const pointer = path.join(temporary, 'pointer.png'); await sharp(Buffer.from('<svg width="34" height="48" viewBox="0 0 17 24" xmlns="http://www.w3.org/2000/svg"><path d="M1 1v18l4.4-4.1 2.9 6.9 3-1.3-2.9-6.7H15z" fill="#111" stroke="#fff" stroke-width="1.4"/></svg>')).png().toFile(pointer);
+  const list = path.join(temporary, 'scenes.txt'); fs.writeFileSync(list, scenes.map(s => `file '${s.file}'\nduration ${s.seconds}`).join('\n') + `\nfile '${scenes.at(-1).file}'\n`);
+  const ffmpeg = (...args) => execFileSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', ...args], { stdio: 'inherit' }), mp4 = path.join(output, 'stagedeck-demo.mp4'), gif = path.join(output, 'stagedeck-demo.gif');
+  ffmpeg('-f', 'concat', '-safe', '0', '-i', list, '-loop', '1', '-i', pointer, '-filter_complex', `[0]fps=30[a];[a][1]overlay=x='${axis('x')}':y='${axis('y')}':shortest=0,format=yuv420p[v]`, '-map', '[v]', '-t', clock.toFixed(2), '-c:v', 'libx264', '-crf', '20', '-preset', 'slow', '-movflags', '+faststart', mp4);
+  ffmpeg('-i', mp4, '-filter_complex', 'fps=12,scale=1100:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=160[p];[b][p]paletteuse=dither=none', gif);
+  await sharp(scenes[3].file).webp({ quality: 90 }).toFile(path.join(output, 'stagedeck-demo-poster.webp'));
+  for (const f of [mp4, gif]) console.log(path.relative(root, f), Math.round(fs.statSync(f).size / 1024) + ' KB', clock.toFixed(1) + ' s');
 })().catch(error => { console.error(error); process.exitCode = 1; }).finally(() => fs.rmSync(temporary, { recursive: true, force: true }));

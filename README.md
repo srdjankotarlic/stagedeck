@@ -1,83 +1,53 @@
-# StageDeck — PDF & PowerPoint viewer for live events
+# StageDeck
 
-[![Try for 30 days](docs/media/download-free.svg)](https://github.com/srdjankotarlic/stagedeck/releases/tag/v0.7.1)
+![An operator at the control desk of a full hall. StageDeck runs on the monitor and the live slide is on both side screens.](docs/media/photo-desk-2560.jpg)
 
-[Windows x64 · EXE](https://github.com/srdjankotarlic/stagedeck/releases/download/v0.7.1/StageDeck-Trial-Windows-x64.exe) · [Mac · Universal DMG](https://github.com/srdjankotarlic/stagedeck/releases/download/v0.7.1/StageDeck-Trial-Mac-universal.dmg) · [SHA-256](https://github.com/srdjankotarlic/stagedeck/releases/download/v0.7.1/StageDeck-Trial-SHA256SUMS.txt)
+**Line up the next talk while this one is still on screen.** StageDeck plays every speaker's PowerPoint and PDF from one desk, at conferences, church services and company events. Windows and macOS, open source (MIT).
 
-[Software license](https://srdjankotarlic.github.io/stagedeck/license.html#license) · [Install](https://srdjankotarlic.github.io/stagedeck/license.html#install) · [Uninstall](https://srdjankotarlic.github.io/stagedeck/license.html#uninstall) · [Windows privacy notice](https://srdjankotarlic.github.io/stagedeck/privacy.html)
+**[Try it free for 30 days](https://github.com/srdjankotarlic/stagedeck/releases/tag/v0.7.1)** with one file at a time: [Windows x64](https://github.com/srdjankotarlic/stagedeck/releases/download/v0.7.1/StageDeck-Trial-Windows-x64.exe) · [Mac](https://github.com/srdjankotarlic/stagedeck/releases/download/v0.7.1/StageDeck-Trial-Mac-universal.dmg) · [SHA-256](https://github.com/srdjankotarlic/stagedeck/releases/download/v0.7.1/StageDeck-Trial-SHA256SUMS.txt)
 
-**Run every PowerPoint deck and PDF of your show from one desk. Press GO to send clean fullscreen slides to the audience. The speaker keeps PowerPoint's own Presenter View, with notes and the next slide, on a separate screen.** Optional Stream Deck XL control. Windows and macOS. Open source (MIT).
+**StageDeck Pro** holds up to 32 presentations per event. One payment covers Windows and Mac: **[GitHub Sponsors, $20](https://github.com/sponsors/srdjankotarlic/sponsorships?tier_id=700554)** · **[itch.io, $19.95](https://srdjankotarlic.itch.io/stagedeck/purchase?utm_source=github&utm_medium=referral&utm_campaign=stagedeck&utm_content=readme)** · **[Gumroad, $19.95](https://kotagimna.gumroad.com/l/stagedeck)**. Already bought it? [You have Pro](#pro--up-to-32-presentations-per-event).
 
-By **[Srdjan Kotarlic](https://github.com/srdjankotarlic)**, live event director and software developer.
+[Website](https://srdjankotarlic.github.io/stagedeck/) · [Full user guide with pictures](https://srdjankotarlic.github.io/stagedeck/guides/stagedeck-user-guide.html) · [5-minute quickstart](QUICKSTART.md) · [FAQ](FAQ.md) · [Uputstvo na srpskom](INSTALL-SR.md)
 
-**[Download StageDeck Trial](https://github.com/srdjankotarlic/stagedeck/releases/tag/v0.7.1)** for **one PowerPoint or PDF for 30 days**. A 50-slide deck counts as one. Check the speaker’s display and replace the file to try another. The trial starts at first launch.
+I'm [Srdjan Kotarlic](https://github.com/srdjankotarlic), a live event director. I built StageDeck so I can line up the next talk without putting a file picker on the projector.
 
-**StageDeck Pro** handles up to **32 presentations per event**. One payment includes Windows and Mac.
+## Nothing changes on the projector until you press GO
 
-1. **[GitHub Sponsors · $20 once](https://github.com/sponsors/srdjankotarlic/sponsorships?tier_id=700554)** — use your personal GitHub account. Your download invitation may take some time to arrive.
-2. **[itch.io · Instant download · $19.95](https://srdjankotarlic.itch.io/stagedeck/purchase?utm_source=github&utm_medium=referral&utm_campaign=stagedeck&utm_content=readme_pro)** — get your files as soon as payment is confirmed. No GitHub account or invitation needed.
-3. [Gumroad](https://kotagimna.gumroad.com/l/stagedeck) — another option if neither checkout works for you.
+![StageDeck on the left, the projector on the right. The operator selects David's file while Maya's slide stays up, then presses GO.](docs/media/stagedeck-demo.gif)
 
-**Church or event team that already builds slides in PowerPoint?** See what you can run with your existing slides. [StageDeck vs ProPresenter](https://srdjankotarlic.github.io/stagedeck/guides/propresenter-alternative-powerpoint.html) · [Church presentation setup](https://srdjankotarlic.github.io/stagedeck/guides/church-presentation-software-powerpoint.html)
+Recorded from the real app with a made-up conference. [Open it as a video](docs/media/stagedeck-demo.mp4).
 
-[![CI: Windows and macOS](https://github.com/srdjankotarlic/stagedeck/actions/workflows/verify.yml/badge.svg)](https://github.com/srdjankotarlic/stagedeck/actions/workflows/verify.yml) [![Latest release](https://img.shields.io/github/v/release/srdjankotarlic/stagedeck?label=release&color=2ea44f)](https://github.com/srdjankotarlic/stagedeck/releases/latest) [![Downloads](https://img.shields.io/github/downloads/srdjankotarlic/stagedeck/total?color=4a7bd8)](https://github.com/srdjankotarlic/stagedeck/releases) ![Windows 10/11 x64](https://img.shields.io/badge/Windows-10%2F11%20x64-0078d4) ![macOS 13+ Intel & Apple Silicon](https://img.shields.io/badge/macOS-13%2B%20Intel%20%26%20Apple%20Silicon-555) [![MIT license](https://img.shields.io/badge/license-MIT-2ea043)](LICENSE)
+- **A click only selects.** The room sees the next file after you press **GO**. A repeated GO is harmless.
+- **The live one is red** on your desk, with previous, next and Close beside it.
+- **The whole show sits in one grid.** 32 slots for PowerPoint and PDF, with previews and your own names. Drag to reorder, right-click to replace a revised file, or link a folder to pick up late ones. Lock the layout before doors open.
+- **PowerPoint plays your PowerPoint files.** Animations, video, transitions and Presenter View work because the desktop app runs them. PDFs play without Office.
 
-[Watch the demo](docs/media/stagedeck-demo.mp4) · [5-minute quickstart](QUICKSTART.md) · [FAQ](FAQ.md) · [Website](https://srdjankotarlic.github.io/stagedeck/)
+## The speaker taps their name. You decide when it starts.
 
-**Does Zoom change slides with the projector?** [Download two free PDF test cards](https://srdjankotarlic.github.io/stagedeck/handover/) and check the speaker change on both feeds before doors open. No StageDeck installation required.
+![A speaker holds a tablet with six names on it](docs/media/photo-tablet-2560.jpg)
 
-**Before the room fills up**, check which screen shows your notes with the [PowerPoint display guide](https://srdjankotarlic.github.io/stagedeck/guides/presenter-view-on-wrong-screen.html). For several speakers, print a [free run of show](https://srdjankotarlic.github.io/stagedeck/run-of-show/) with filenames and handoff cues.
+Switch on **Outputs** in Trial or **Pro** in the full app for Stage View and more screens.
 
-[![StageDeck: the operator desk with six cues, a fullscreen audience slide and PowerPoint Presenter View on the speaker's screen](docs/media/stagedeck-hero.png)](docs/media/stagedeck-demo.mp4)
-
-## New in 0.7.0: Pro mode
-
-Both editions include the controls for screens and speakers. Look for **Outputs** in Trial or **Pro** in the full app. The paid edition raises the number of presentations per event from 1 to 32 and removes the 30-day limit.
-
-- **The speaker picks themselves.** Stage View shows up to 12 speakers. A speaker taps their name on a touch screen or tablet and asks to start. You approve.
+- **Stage View** shows up to 12 speakers on a touch screen or tablet. A speaker taps their name and asks to start. The request appears on your desk with **Decline** and **Start presentation**.
 - **Up to 10 destinations.** Connected monitors, and tablets, phones or laptops on the same network by QR code. Each one shows Slides, Stage View, Presenter View, a logo or black, and you can change it live.
 - **You keep the main control.** Black out the audience, lock the speaker's buttons, send "5 minutes left" to the stage.
 - **50 or 60 Hz** to match the rest of the video system.
-- **Mac: video without pauses.** Video and animations keep playing while you work in another app, and the clicker keeps working.
+- **On a Mac**, video and animations keep playing while you work in another app, and so does the clicker.
 
-| The speaker's tablet | You approve the start |
+| You approve the start | The speaker's screen with your message |
 | --- | --- |
-| ![Stage View on a tablet with six speaker cards](docs/media/pro-stage-view-tablet.webp) | ![StageDeck with a speaker's request to start and the approve button](docs/media/pro-approve-request.webp) |
-| **All destinations, live** | **The speaker's view with your message** |
-| ![Destinations with two tablets and a lobby screen, each with its own content](docs/media/pro-live-control.webp) | ![The speaker's tablet with current slide, next slide and a 5 minutes left message](docs/media/pro-message-to-speaker.webp) |
+| ![StageDeck with a speaker's request to start](docs/media/pro-approve-request.webp) | ![The speaker's tablet with the current slide, the next slide and a 5 minutes left message](docs/media/pro-message-to-speaker.webp) |
 
-**[Full user guide with pictures](https://srdjankotarlic.github.io/stagedeck/guides/stagedeck-user-guide.html)** · [Uputstvo na srpskom](INSTALL-SR.md)
-
-## See it in 18 seconds
-
-![StageDeck demo: drop in decks and PDFs, label Stream Deck keys, assign displays, press GO and advance slides](docs/media/stagedeck-demo.gif)
-
-Recorded from the real app with generated sample files. [Open the MP4 version](docs/media/stagedeck-demo.mp4).
-
-## Why StageDeck
-
-Most shows still run from a laptop and a list of files. The operator double-clicks the next deck, PowerPoint opens on the wrong screen, the audience sees the desktop for a moment, and the speaker's notes appear on the projector. StageDeck replaces that with a cue desk:
-
-- **Nothing goes live by accident.** A click only selects a cue. The audience sees it only after you press **GO**. A repeated GO is harmless, and stale commands are rejected.
-- **Every screen has a job.** Assign **Slides**, **Presenter View** or **Controls only** to up to three displays, or use Pro mode for up to ten destinations. StageDeck keeps each output on its screen. If a display disconnects, the output stops instead of moving to another screen.
-- **The whole show in one grid.** You get 32 slots for PowerPoint and PDF, with previews and your own names. Create and delete separate events per show, link a folder to pick up late files, and lock the layout before doors open.
-- **Real PowerPoint, not a screenshot.** Animations, embedded video, transitions and the native Presenter View work, because desktop PowerPoint plays the deck.
-- **PDFs without Office.** Agendas, sponsor slides and exported decks play fullscreen on one or more audience displays.
-- **One key per presentation.** With the included Stream Deck XL profile, one press starts a deck and turns the key red. The next press closes it.
-
-## Two screens, one desk
+## Every screen has a job
 
 | What | Where it goes | What it shows |
 | --- | --- | --- |
 | **StageDeck desk** | Operator laptop (**Controls only**) | 32-slot cue grid, GO, previous/next slide, Close, LIVE status |
-| **Slides** | Projector, LED wall, stream or recorder input | Clean fullscreen slides or PDF pages, with no desktop or PowerPoint interface |
+| **Slides** | Projector, LED wall, stream or recorder input | Fullscreen slides or PDF pages, without the desktop or the PowerPoint interface |
 | **Presenter View** | Confidence monitor / speaker screen | PowerPoint's own view: current slide, next slide, notes, timer |
 
-| PDF viewer · audience output | PowerPoint · audience output |
-| --- | --- |
-| ![An event agenda PDF shown fullscreen on the audience display](docs/media/fullscreen-pdf-slides.webp) | ![A PowerPoint keynote shown fullscreen on the audience display](docs/media/fullscreen-powerpoint-slides.webp) |
-| **PowerPoint · what the speaker sees** | **Display routing · what the operator sets** |
-| ![Native PowerPoint Presenter View with current and next slides plus private speaker notes](docs/media/native-powerpoint-presenter-view.webp) | ![StageDeck display settings assigning Presenter View and Slides to separate monitors](docs/media/powerpoint-presenter-view-display-routing.webp) |
+![StageDeck display settings with Presenter View on the laptop and Slides on the second monitor](docs/media/powerpoint-presenter-view-display-routing.webp)
 
 ## Download and install
 
@@ -135,12 +105,12 @@ Both downloads include the plugin and a ready 32-key **StageDeck XL** profile. O
 
 1. Install the Elgato Stream Deck app, version 6.6 or later. In StageDeck, open **Settings → Install plugin** and approve the install in Elgato.
 2. Select the **StageDeck XL** profile. If it doesn't appear, click **Import profile** in StageDeck.
-3. Click the keyboard icon on a cue to set a key label such as `KEYNOTE` or `N23`, up to 64 px. Choose **Text only** or **Image + text**.
+3. Click the keyboard icon on a cue to set a key label such as `MAYA` or `N23`, up to 64 px. Choose **Text only** or **Image + text**.
 4. Press a key to go live. It turns red. Press it again to close that presentation.
 
 | Plugin installation and profile import | Live preview of a custom key label |
 | --- | --- |
-| ![StageDeck Settings with the Elgato plugin installation and profile import controls](docs/media/elgato-stream-deck-plugin-setup.webp) | ![Stream Deck key editor with a large KEYNOTE label and a preview of the actual key image](docs/media/stream-deck-xl-key-label.webp) |
+| ![StageDeck Settings with the Elgato plugin installation and profile import controls](docs/media/elgato-stream-deck-plugin-setup.webp) | ![Stream Deck key editor with the label MAYA and a preview of the actual key image](docs/media/stream-deck-xl-key-label.webp) |
 
 You don't need a Stream Deck: the whole show runs from the StageDeck window.
 
@@ -189,6 +159,9 @@ StageDeck opens in English and uses dark mode on a new installation. Switch to S
 
 ### Practical guides
 
+- [Does Zoom change slides with the projector? Two free test cards](https://srdjankotarlic.github.io/stagedeck/handover/)
+- [Presenter View shows on the projector: how to fix it](https://srdjankotarlic.github.io/stagedeck/guides/presenter-view-on-wrong-screen.html)
+- [Free run of show template](https://srdjankotarlic.github.io/stagedeck/run-of-show/)
 - [Show PowerPoint Presenter View on a second monitor and slides on the projector](https://srdjankotarlic.github.io/stagedeck/guides/powerpoint-presenter-view-second-monitor.html)
 - [Play a PDF fullscreen on a projector without Office](https://srdjankotarlic.github.io/stagedeck/guides/pdf-fullscreen-projector.html)
 - [Start and stop PowerPoint presentations from a Stream Deck XL](https://srdjankotarlic.github.io/stagedeck/guides/stream-deck-xl-powerpoint.html)
@@ -220,4 +193,4 @@ StageDeck is open source under the [MIT license](LICENSE). Purchasing the Pro in
 
 ## Credits
 
-Built by [Srdjan Kotarlic](https://github.com/srdjankotarlic) for real live-production work on stage and in broadcast. StageDeck is an independent project and is not affiliated with Microsoft or Elgato.
+Built by [Srdjan Kotarlic](https://github.com/srdjankotarlic) for real live-production work on stage and in broadcast. StageDeck is an independent project and is not affiliated with Microsoft or Elgato. The people and rooms in the photographs are stock photos with StageDeck's screens placed into them; see [picture credits](docs/CREDITS.md).

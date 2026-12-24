@@ -42,8 +42,10 @@ node scripts/check-role-layouts.cjs
 node scripts/check-media-and-recovery.cjs
 npm run build:mac
 npm run build:win
-node scripts/capture-screenshots.cjs # generated public demo files and isolated library
-node scripts/capture-demo.cjs        # README demo: docs/media/stagedeck-demo.mp4 and .gif (needs ffmpeg)
+node scripts/capture-public.cjs      # every public screenshot, with the sample conference in sample-show.cjs
+node scripts/capture-demo.cjs        # demo film: docs/media/stagedeck-demo.mp4, .gif and poster (needs ffmpeg)
+python3 scripts/compose-photos.py <photos> <masters> <slides> <out> # places the screens into the photographs (needs OpenCV and the original photos)
+node scripts/public-pictures.cjs <composed> <shops> # crops for the site, README and shop covers
 ```
 
 The media test uses a generated `06 Video test.pptx` with embedded motion video. The native fixture is configured for autoplay with PowerPoint before that test. `check-role-layouts.cjs` exercises all 27 role combinations on three connected monitors with real PowerPoint, no Stream Deck peer, actual output-pixel changes after two advances, exact monitor bounds, source exclusion from control screens, on-air routing protection, complete document/output closure and unchanged display geometry. It writes `.test-output/role-matrix-report.json` and verified Notes/Slides screenshots. The UI smoke test covers selection/double-click/GO/stop, safe cueing while live, stale IDs, reorder/removal, the real Stream Deck bridge with hardware connected and disconnected, text fitting and GO visibility at minimum window size, roles/aliases/theme persistence, identification overlays, inline rename/cancel/reset, actual key preview, PDF navigation/close, thumbnails, reorder and lock. Unit tests cover all role combinations, disconnected-device rejection, source placement, library recovery/Unicode/overflow and plugin registration/images/commands/profile pages.
