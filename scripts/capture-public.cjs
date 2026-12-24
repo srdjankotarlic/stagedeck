@@ -6,12 +6,10 @@ const { generate } = require('./sample-show.cjs');
 const root = path.join(__dirname, '..'), output = path.join(root, 'docs/media'), temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'stagedeck-public-'));
 const masters = process.env.STAGEDECK_CAPTURE_MASTERS; if (masters) fs.mkdirSync(masters, { recursive: true });
 async function save(target, name) {
-  // The computer's own pointer may rest over the window: no hover states in the pictures.
-  await target.evaluate(() => { if (!document.getElementById('still')) document.head.insertAdjacentHTML('beforeend', '<style id="still">*{pointer-events:none!important}</style>'); });
+  if (await target.locator('.titlebar').count()) await target.mouse.move(2, 2); // no hover states in the pictures
   await target.waitForTimeout(150);
   let png = await target.screenshot({ timeout: 15000, scale: 'device' });
   if (await target.locator('.titlebar').count()) { const { width, height } = await sharp(png).metadata(); png = await sharp(png).extract({ left: 0, top: 104, width, height: height - 104 }).toBuffer(); } // the strip where macOS draws the window buttons
-  await target.evaluate(() => document.getElementById('still')?.remove());
   if (masters) fs.writeFileSync(path.join(masters, name + '.png'), png);
   await sharp(png).resize({ width: 2000, withoutEnlargement: true }).webp({ quality: 88 }).toFile(path.join(output, name + '.webp'));
 }
@@ -23,7 +21,7 @@ async function save(target, name) {
     const page = await app.firstWindow(), cmd = (name, payload) => page.evaluate(([n, p]) => window.stage.command(n, p), [name, payload]), state = () => page.evaluate(() => window.stage.getState());
     const wait = check => expect.poll(async () => !!check(await state()), { timeout: 20000 }).toBe(true);
     await page.waitForSelector('.slot'); const cdp = await page.context().newCDPSession(page);
-    const metrics = async (width, height) => { await cdp.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 2, mobile: false }); await page.waitForTimeout(400); };
+    const metrics = async (width, height) => { await cdp.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 2, mobile: false }); await cdp.send('Emulation.setScrollbarsHidden', { hidden: true }); await page.waitForTimeout(400); };
     await metrics(1430, 940);
     if (await page.locator('#close-setup').isVisible()) await page.locator('#close-setup').click();
     await cmd('event-rename', { name: 'Ferry Days · Main stage' }); assert.equal((await cmd('import', { paths: files })).count, files.length);

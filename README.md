@@ -1,4 +1,4 @@
-# StageDeck
+# StageDeck: PDF and PowerPoint viewer for live events
 
 ![StageDeck on a Mac with 32 presentations in show order. Maya Chen’s keynote is live and outlined in red. A tablet in front shows the speaker the current slide, the next slide and the message “5 minutes left”.](docs/media/stagedeck-app-light-3200.webp)
 
