@@ -10,7 +10,7 @@ h1{font-size:clamp(34px,4vw,60px);line-height:1.04}h2{font-size:clamp(28px,3.1vw
 .wrap{width:min(1320px,100% - 64px);margin-inline:auto}
 .skip{position:absolute;left:20px;top:12px;padding:8px 16px;transform:translateY(-200%);background:#fff;color:#111;z-index:2}.skip:focus{transform:none}
 .bar{min-height:72px;display:flex;align-items:center;justify-content:space-between;gap:12px 28px}
-.brand{display:inline-flex;align-items:center;gap:10px;text-decoration:none;font-size:20px;font-weight:500}.brand img{width:26px;height:26px;filter:brightness(0) invert(1)}
+.brand{display:inline-flex;align-items:center;gap:10px;text-decoration:none;font-size:20px;font-weight:500}.brand img{width:32px;height:32px}
 nav{display:flex;gap:8px 26px;align-items:center;flex-wrap:wrap}nav a{font-size:16px;text-decoration:none}nav a:hover{text-decoration:underline}
 .button{display:inline-flex;align-items:center;min-height:52px;padding:12px 24px;text-decoration:none;font-weight:500}
 .solid{background:var(--text);color:#111}.solid:hover{background:#fff}.outline{border:1px solid #77726b}.outline:hover{border-color:#fff}
@@ -38,3 +38,5 @@ details{border-top:1px solid var(--line)}details:last-of-type{border-bottom:1px 
 @media(max-width:860px){:root{font-size:17px}.wrap{width:calc(100% - 40px)}.open .wrap,.say,.row,.price{grid-template-columns:minmax(0,1fr)}.open div.wrap{grid-template-columns:minmax(0,1fr);padding-block:26px 36px;gap:18px}.open figure{overflow:hidden;width:auto;margin-left:20px;padding-bottom:72px}.open img{width:680px;max-width:none}.part{padding-bottom:80px}.say{margin-top:24px}.row{padding-block:48px}.two{grid-template-columns:1fr}.strip{overflow-x:auto}.strip img{width:auto;max-width:none;height:200px}.price{gap:44px}.bar{flex-wrap:wrap;padding-block:16px}.home nav a:not(.keep){display:none}}
 @media(max-width:480px){th,td{padding-right:12px}.home .actions .button,.guide .actions .button{width:100%;justify-content:center}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+/* the mark */
+.open .wrap .mark{grid-column:1/-1;width:176px;height:176px;margin:0 0 20px -7px}@media(max-width:860px){.open .wrap .mark{width:128px;height:128px;margin:0 0 12px -5px}}
