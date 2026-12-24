@@ -21,7 +21,8 @@ const pictures = [
   { out: path.join(shops, 'cover-itch.png'), w: 630, h: 500, title: words(0, 34, 56, 21, 'StageDeck', line, 630, 'center'), mac: [40, 160, 760], scale: 2 },
   { out: path.join(shops, 'thumb-square.png'), w: 600, h: 600, title: words(0, 50, 72, 26, 'StageDeck', 'Every talk on one desk.', 600, 'center'), mac: [48, 206, 860], scale: 2 },
   ...[['go', 'desk-go'], ['request', 'desk-request']].map(([name, file]) => ({ out: path.join(shops, `app-${name}.png`), w: 1600, h: 900, mac: [235, 30, 1130, data(file + '.png')], scale: 1.6 })),
-  { out: path.join(shops, 'app-names.png'), w: 1600, h: 900, pad: [300, 68, 1000, names], scale: 1.6 }
+  { out: path.join(shops, 'app-names.png'), w: 1600, h: 900, pad: [300, 68, 1000, names], scale: 1.6 },
+  { out: path.join(shops, 'app-speaker.png'), w: 1600, h: 900, pad: [300, 68, 1000], scale: 1.6 }
 ];
 (async () => {
   const browser = await chromium.launch({ channel: 'chrome' });
