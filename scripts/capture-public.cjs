@@ -13,7 +13,6 @@ async function save(target, name) {
   if (await target.locator('.titlebar').count()) { const { width, height } = await sharp(png).metadata(); png = await sharp(png).extract({ left: 0, top: 104, width, height: height - 104 }).toBuffer(); } // the strip where macOS draws the window buttons
   await target.evaluate(() => document.getElementById('still')?.remove());
   if (masters) fs.writeFileSync(path.join(masters, name + '.png'), png);
-  if (name.startsWith('wide-')) return; // only for the photographs, see compose-photos.py
   await sharp(png).resize({ width: 2000, withoutEnlargement: true }).webp({ quality: 88 }).toFile(path.join(output, name + '.webp'));
 }
 (async () => {
@@ -25,14 +24,13 @@ async function save(target, name) {
     const wait = check => expect.poll(async () => !!check(await state()), { timeout: 20000 }).toBe(true);
     await page.waitForSelector('.slot'); const cdp = await page.context().newCDPSession(page);
     const metrics = async (width, height) => { await cdp.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 2, mobile: false }); await page.waitForTimeout(400); };
-    const wide = async name => { if (!masters) return; await metrics(1600, 953); await save(page, 'wide-' + name); await metrics(1430, 940); };
     await metrics(1430, 940);
     if (await page.locator('#close-setup').isVisible()) await page.locator('#close-setup').click();
     await cmd('event-rename', { name: 'Ferry Days · Main stage' }); assert.equal((await cmd('import', { paths: files })).count, files.length);
     await expect.poll(() => page.locator('.slot-preview img').count(), { timeout: 40000 }).toBe(files.length);
     for (const [index, label] of [[0, 'DOORS'], [1, 'EMMA'], [2, 'MAYA'], [3, 'DAVID'], [4, 'PROG'], [5, 'PANEL'], [6, 'LUNCH'], [7, 'INES'], [8, 'LUCAS'], [9, 'PRIZE'], [10, 'CLOSE'], [11, 'OUT']]) await cmd('key-label', { index, label, size: 48, layout: 'title' });
     await expect(page.locator('[data-index="1"] .key-label-button')).toHaveText('EMMA'); await page.waitForTimeout(500);
-    await save(page, 'stage-deck-powerpoint-pdf-grid'); await wide('grid');
+    await save(page, 'stage-deck-powerpoint-pdf-grid');
     await page.locator('[data-index="2"] .slot-trigger').click(); await expect(page.locator('#go')).toBeEnabled(); await save(page, 'cue-presentation-with-go'); await page.locator('#clear-cue').click();
     await page.locator('[data-theme="light"]').click(); await expect(page.locator('html')).toHaveAttribute('data-theme', 'light'); await page.waitForTimeout(300); await save(page, 'stage-deck-light-theme');
     await page.locator('[data-theme="dark"]').click();
@@ -55,9 +53,9 @@ async function save(target, name) {
     await page.locator('[data-tab=stage]').click(); await page.waitForTimeout(700); await save(page, 'pro-stage-view-editor');
     await tablet.setViewportSize({ width: 390, height: 844 }); await tablet.waitForTimeout(500); await save(tablet, 'pro-stage-view-phone'); await tablet.setViewportSize({ width: 1112, height: 834 });
     await tablet.locator('.tile').nth(1).tap(); await tablet.locator('[data-choice=notes]').tap(); await tablet.waitForTimeout(500); await save(tablet, 'pro-speaker-ready');
-    await tablet.locator('[data-start]').tap(); await wait(s => s.pro.request); await page.locator('[data-tab=deck]').click(); await page.waitForTimeout(500); await save(page, 'pro-approve-request'); await wide('request');
-    await page.locator('#pro-approve').click(); await wait(s => s.live && !s.busy); await page.waitForTimeout(1500); await save(page, 'live-status-and-slide-controls'); await wide('live');
-    await page.locator('[data-tab=destinations]').click(); await page.waitForTimeout(1800); await save(page, 'pro-live-control'); await wide('destinations'); await tablet.waitForTimeout(400); await save(tablet, 'pro-speaker-live');
+    await tablet.locator('[data-start]').tap(); await wait(s => s.pro.request); await page.locator('[data-tab=deck]').click(); await page.waitForTimeout(500); await save(page, 'pro-approve-request');
+    await page.locator('#pro-approve').click(); await wait(s => s.live && !s.busy); await page.waitForTimeout(1500); await save(page, 'live-status-and-slide-controls');
+    await page.locator('[data-tab=destinations]').click(); await page.waitForTimeout(1800); await save(page, 'pro-live-control'); await tablet.waitForTimeout(400); await save(tablet, 'pro-speaker-live');
     await tablet.locator('#next-slide').tap(); await wait(s => s.live.slide === 2); await cmd('pro-message', { text: '5 minutes left' }); await tablet.waitForTimeout(900); await save(tablet, 'pro-message-to-speaker');
     await cmd('stop'); await wait(s => !s.live && !s.busy);
     // the audience output of the programme PDF

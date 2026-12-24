@@ -1,6 +1,6 @@
 # StageDeck
 
-![An operator at the control desk of a full hall. StageDeck runs on the monitor and the live slide is on both side screens.](docs/media/photo-desk-2560.jpg)
+![A lectern with a microphone in front of rows of empty chairs](docs/media/photo-lectern-2560.jpg)
 
 **Line up the next talk while this one is still on screen.** StageDeck plays every speaker's PowerPoint and PDF from one desk, at conferences, church services and company events. Windows and macOS, open source (MIT).
 
@@ -25,7 +25,7 @@ Recorded from the real app with a made-up conference. [Open it as a video](docs/
 
 ## The speaker taps their name. You decide when it starts.
 
-![A speaker holds a tablet with six names on it](docs/media/photo-tablet-2560.jpg)
+![Six names on the tablet by the stage](docs/media/pro-stage-view-tablet.webp)
 
 Switch on **Outputs** in Trial or **Pro** in the full app for Stage View and more screens.
 
@@ -193,4 +193,4 @@ StageDeck is open source under the [MIT license](LICENSE). Purchasing the Pro in
 
 ## Credits
 
-Built by [Srdjan Kotarlic](https://github.com/srdjankotarlic) for real live-production work on stage and in broadcast. StageDeck is an independent project and is not affiliated with Microsoft or Elgato. The people and rooms in the photographs are stock photos with StageDeck's screens placed into them; see [picture credits](docs/CREDITS.md).
+Built by [Srdjan Kotarlic](https://github.com/srdjankotarlic) for real live-production work on stage and in broadcast. StageDeck is an independent project and is not affiliated with Microsoft or Elgato. Photograph by Nacho Gomez on Pexels; see [picture credits](docs/CREDITS.md).
