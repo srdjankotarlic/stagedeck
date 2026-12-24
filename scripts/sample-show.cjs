@@ -46,14 +46,39 @@ const show = [
   ['12 Walk-out', 'pdf', [
     ['#1d4a3f', at(130, 400, `${futura}font-size:170px;color:#e9e2d3`, 'Thank you.')]]]
 ];
+// The second day: fills the other twenty places for the main picture, see capture-hero.cjs.
+const dot = (x, y, r, fill) => `<div style="position:absolute;left:${x - r}px;top:${y - r}px;width:${2 * r}px;height:${2 * r}px;border-radius:50%;background:${fill}"></div>`;
+const svg = inside => `<svg style="position:absolute;inset:0" width="1920" height="1080" fill="none">${inside}</svg>`;
+const more = [
+  ['13 Day two', 'pdf', [['#f3c9b8', at(120, 250, `${futura}font-size:300px;line-height:.92;color:#1d4a3f`, 'Day<br>two')]]],
+  ['14 Harbour walk - Emma', 'pptx', [['#223', full('harbour', at(120, 110, `${futura}font-size:150px;color:#fff`, 'Meet at pier 4'), 'none')]]],
+  ['15 Small ports - Nora Lind', 'pptx', [['#fff', at(120, 110, `${helv}font-weight:700;font-size:170px;line-height:.98;letter-spacing:-5px;color:#d7261e`, 'Small<br>ports,<br>big queues') + at(126, 900, `${helv}font-size:52px;color:#111`, 'Nora Lind')]]],
+  ['16 Signals - Tom Avery', 'pdf', [['#f6f3ea', `<div style="position:absolute;inset:0 50% 0 0;background:#1f4fa3"></div><div style="position:absolute;left:0;right:0;top:400px;height:280px;background:#f6f3ea"></div><div style="position:absolute;left:1000px;top:0;bottom:0;right:0;background:#d43b2a"></div>` + at(120, 455, `${futura}font-size:150px;color:#111`, 'Signals')]]],
+  ['17 Two boats - Aiko Mori', 'pdf', [['#223', full('two-ferries', at(1130, 640, `${georgia}font-size:130px;line-height:1.05;color:#fff`, 'Two boats,<br>one pier'), 'none')]]],
+  ['18 Tickets - Paul Weber', 'pptx', [['#fff', at(140, 110, `${avenir}font-weight:600;font-size:110px;color:#222`, 'Who buys a paper ticket?') + [220, 340, 300, 480, 620, 560].map((h, i) => `<div style="position:absolute;left:${150 + i * 280}px;bottom:110px;width:200px;height:${h}px;background:${i === 4 ? '#e2622f' : '#c9cfd4'}"></div>`).join('')]]],
+  ['19 Coffee', 'pdf', [['#3b2417', at(130, 330, `${futura}font-size:260px;color:#f3dcc0`, 'Coffee') + dot(1560, 540, 230, '#f3dcc0') + dot(1560, 540, 185, '#6b3f22')]]],
+  ['20 The horn - Maya Chen', 'pdf', [['#f4f1ea', at(150, 260, `${georgia}font-style:italic;font-size:170px;line-height:1.1;color:#1f2a30`, '“They wait<br>for the horn.”')]]],
+  ['21 Depth - Lucas Meyer', 'pptx', [['#0e3a5c', svg([0, 1, 2, 3, 4, 5].map(i => `<path d="M0 ${300 + i * 130}C400 ${180 + i * 150} 700 ${460 + i * 110} 1100 ${330 + i * 130}S1700 ${220 + i * 150} 1920 ${330 + i * 125}" stroke="#8fd0ee" stroke-width="${10 - i}"/>`).join('')) + at(130, 100, `${avenir}font-weight:600;font-size:140px;color:#fff`, 'Nine metres')]]],
+  ['22 Timetable - Ana Ruiz', 'pptx', [['#f5d547', at(120, 90, `${helv}font-weight:700;font-size:360px;letter-spacing:-14px;color:#10131a`, '06:10') + at(130, 560, `${helv}font-weight:700;font-size:360px;letter-spacing:-14px;color:#10131a55`, '06:40')]]],
+  ['23 Lunch', 'pdf', [['#b4502f', at(130, 330, `${futura}font-size:280px;color:#e9e2d3`, 'Lunch')]]],
+  ['24 Rust - Ines Duarte', 'pptx', [['#c65a28', at(140, 130, `${courier}font-weight:700;font-size:210px;line-height:1;color:#1c1410`, 'Rust<br>is a<br>map')]]],
+  ['25 Map - Kofi Mensah', 'pdf', [['#dfe9e4', svg('<path d="M0 760C300 640 420 860 760 700S1200 380 1920 520V1080H0Z" fill="#7fb3a4"/><path d="M260 330L880 560 1560 260" stroke="#d43b2a" stroke-width="16" stroke-dasharray="44 30"/>') + dot(260, 330, 40, '#d43b2a') + dot(880, 560, 40, '#d43b2a') + dot(1560, 260, 40, '#d43b2a') + at(130, 850, `${gill}font-weight:700;font-size:130px;color:#12332b`, 'Three stops')]]],
+  ['26 Budget - Sofia Rossi', 'pptx', [['#fff', `<div style="position:absolute;left:1080px;top:190px;width:700px;height:700px;border-radius:50%;background:conic-gradient(#1d4a3f 0 46%,#b4502f 0 73%,#e9b44c 0 88%,#d9d4c8 0)"></div>` + at(130, 330, `${gill}font-weight:700;font-size:150px;line-height:1.05;color:#222`, 'Where the<br>money goes')]]],
+  ['27 Lamps - David Cole', 'pdf', [['#0b0d12', dot(480, 560, 190, '#f5d547') + dot(1000, 560, 120, '#f5d54799') + dot(1370, 560, 70, '#f5d54755') + at(150, 110, `${helv}font-weight:700;font-size:130px;color:#fff`, 'Three lamps')]]],
+  ['28 Winter - Nora Lind', 'pptx', [['#e8eef3', at(130, 610, `${didot}font-size:330px;color:#24384a`, 'Winter') + svg('<path d="M0 470H1920" stroke="#24384a" stroke-width="5"/>')]]],
+  ['29 Workshops', 'pdf', [['#1d4a3f', at(130, 130, `${futura}font-size:130px;color:#f3c9b8`, 'Workshops') + at(130, 400, `${futura}font-size:92px;line-height:1.6;color:#e9e2d3`, 'Knots, room 2<br>Charts, room 5<br>Paint, pier 4')]]],
+  ['30 Questions', 'pdf', [['#e9e2d3', at(690, -60, `${georgia}font-size:1100px;line-height:1;color:#b4502f`, '?')]]],
+  ['31 Thanks - Emma Larsen', 'pptx', [['#d43b2a', at(130, 280, `${futura}font-size:220px;line-height:1;color:#fff3e4`, 'Go home<br>by boat')]]],
+  ['32 Black', 'pdf', [['#000', '']]]
+];
 const notes = 'Wait for the room to settle.\nTell them about the horn.\nThen the next slide.';
 
-async function renderSlides(folder) {
+async function renderSlides(folder, decks = show) {
   fs.mkdirSync(folder, { recursive: true });
   const browser = await chromium.launch({ channel: 'chrome' }), result = {};
   try {
     const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
-    for (const [name, , slides] of show) for (const [i, [bg, body]] of slides.entries()) {
+    for (const [name, , slides] of decks) for (const [i, [bg, body]] of slides.entries()) {
       await page.setContent(`<body style="margin:0;width:1920px;height:1080px;overflow:hidden;position:relative;background:${bg}">${body}</body>`, { waitUntil: 'load' });
       const file = path.join(folder, `${name}-${i + 1}.png`); await page.screenshot({ path: file }); (result[name] ||= []).push(file);
     }
@@ -62,9 +87,9 @@ async function renderSlides(folder) {
   for (const files of Object.values(result)) if (files.length === 1) files.push(files[0]);
   return result;
 }
-async function generate(folder) {
-  const slides = await renderSlides(path.join(folder, 'slides')), files = [];
-  for (const [name, kind] of show) {
+async function generate(folder, decks = show) {
+  const slides = await renderSlides(path.join(folder, 'slides'), decks), files = [];
+  for (const [name, kind] of decks) {
     const file = path.join(folder, `${name}.${kind}`);
     if (kind === 'pdf') {
       const pdf = await PDFDocument.create();
@@ -83,5 +108,5 @@ async function generate(folder) {
   }
   return { files, slides };
 }
-module.exports = { show, generate, renderSlides };
+module.exports = { show, more, generate, renderSlides };
 if (require.main === module) renderSlides(process.argv[2]).then(() => console.log('ok'));

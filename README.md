@@ -1,6 +1,6 @@
 # StageDeck
 
-![A lectern with a microphone in front of rows of empty chairs](docs/media/photo-lectern-2560.jpg)
+![StageDeck on a Mac with 32 presentations in show order. Maya Chen’s keynote is live and outlined in red. A tablet in front shows the speaker the current slide, the next slide and the message “5 minutes left”.](docs/media/stagedeck-app-light-3200.webp)
 
 **Line up the next talk while this one is still on screen.** StageDeck plays every speaker's PowerPoint and PDF from one desk, at conferences, church services and company events. Windows and macOS, open source (MIT).
 
@@ -37,7 +37,7 @@ Switch on **Outputs** in Trial or **Pro** in the full app for Stage View and mor
 
 | You approve the start | The speaker's screen with your message |
 | --- | --- |
-| ![StageDeck with a speaker's request to start](docs/media/pro-approve-request.webp) | ![The speaker's tablet with the current slide, the next slide and a 5 minutes left message](docs/media/pro-message-to-speaker.webp) |
+| ![StageDeck shows “Maya Chen wants to start” above the grid, with Decline and Start presentation buttons](docs/media/full-request.webp) | ![The speaker's tablet with the current slide, the next slide and a 5 minutes left message](docs/media/pro-message-to-speaker.webp) |
 
 ## Every screen has a job
 
@@ -95,7 +95,7 @@ Updates install over the previous version and keep your events, labels, display 
 
 | Selected cue ready for GO | Live cue with navigation and Close |
 | --- | --- |
-| ![The opening keynote selected with a separate GO button](docs/media/cue-presentation-with-go.webp) | ![Red LIVE indicator beside previous, next, and close controls](docs/media/live-status-and-slide-controls.webp) |
+| ![Maya Chen is live with a red outline while David Cole waits in the cue bar beside the GO button](docs/media/full-go.webp) | ![Red LIVE indicator beside previous, next, and close controls](docs/media/live-status-and-slide-controls.webp) |
 
 When every screen is busy, **Ctrl+Shift+Space** (Windows) or **Cmd+Shift+Space** (Mac) brings the desk forward. More in the [5-minute quickstart](QUICKSTART.md).
 
@@ -193,4 +193,4 @@ StageDeck is open source under the [MIT license](LICENSE). Purchasing the Pro in
 
 ## Credits
 
-Built by [Srdjan Kotarlic](https://github.com/srdjankotarlic) for real live-production work on stage and in broadcast. StageDeck is an independent project and is not affiliated with Microsoft or Elgato. Photograph by Nacho Gomez on Pexels; see [picture credits](docs/CREDITS.md).
+Built by [Srdjan Kotarlic](https://github.com/srdjankotarlic) for real live-production work on stage and in broadcast. StageDeck is an independent project and is not affiliated with Microsoft or Elgato. Photographs in the sample slides: see [picture credits](docs/CREDITS.md).
