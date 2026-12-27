@@ -39,7 +39,7 @@ const path=require('node:path'), fs=require('node:fs'), os=require('node:os');
     assert.equal((await command('move',{from:31,to:24})).ok,true);
     assert.equal((await command('import',{paths:[paths[4]],index:31})).skipped,1);
     await page.locator('#edition').click();
-    await expect(page.locator('#upgrade-dialog')).toContainText('US$19.95');
+    await expect(page.locator('#upgrade-dialog')).toContainText('US$10');
     const out=path.join(root,'.test-output');
     fs.mkdirSync(out,{recursive:true});
     await page.screenshot({path:path.join(out,'free-upgrade.png')});

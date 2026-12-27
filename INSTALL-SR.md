@@ -6,8 +6,8 @@ Uputstvo sa slikama (engleski): https://srdjankotarlic.github.io/stagedeck/guide
 
 **StageDeck Pro** podržava do 32 prezentacije po događaju. Jedna uplata pokriva Windows i Mac.
 
-1. **[GitHub Sponsors · 20 USD jednokratno](https://github.com/sponsors/srdjankotarlic/sponsorships?tier_id=700554)** — koristi lični GitHub nalog. Pozivnica može da kasni. Prihvati je i [preuzmi punu verziju](https://github.com/protimer-downloads/stagedeck-installers/releases/latest).
-2. **[itch.io · Preuzmi odmah · 19,95 USD](https://srdjankotarlic.itch.io/stagedeck/purchase?utm_source=github&utm_medium=referral&utm_campaign=stagedeck&utm_content=install_sr)** — preuzimanje je dostupno čim uplata bude potvrđena, bez čekanja pozivnice.
+1. **[itch.io · Preuzmi odmah · 10 USD](https://srdjankotarlic.itch.io/stagedeck/purchase?utm_source=github&utm_medium=referral&utm_campaign=stagedeck&utm_content=install_sr)** — preuzimanje je dostupno čim uplata bude potvrđena, bez čekanja pozivnice.
+2. **[GitHub Sponsors · 20 USD jednokratno](https://github.com/sponsors/srdjankotarlic/sponsorships?tier_id=700554)** — koristi lični GitHub nalog. Pozivnica može da kasni. Prihvati je i [preuzmi punu verziju](https://github.com/protimer-downloads/stagedeck-installers/releases/latest).
 3. [Gumroad](https://kotagimna.gumroad.com/l/stagedeck) — ako ti prve dve opcije ne odgovaraju.
 
 Ako si već kupio StageDeck, zadržavaš Pro preko prvobitnog linka za preuzimanje. Instaliraj punu verziju iz ZIP paketa. Nema dodatne naplate ni serijskog broja. Izdanja imaju odvojene biblioteke. Pri prelasku sa Trial ponovo dodaj svoje fajlove u StageDeck.

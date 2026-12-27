@@ -8,7 +8,7 @@
 
 **[Try it free for 30 days](https://github.com/srdjankotarlic/stagedeck/releases/tag/v0.7.1)** with one file at a time: [Windows x64](https://github.com/srdjankotarlic/stagedeck/releases/download/v0.7.1/StageDeck-Trial-Windows-x64.exe) · [Mac](https://github.com/srdjankotarlic/stagedeck/releases/download/v0.7.1/StageDeck-Trial-Mac-universal.dmg) · [SHA-256](https://github.com/srdjankotarlic/stagedeck/releases/download/v0.7.1/StageDeck-Trial-SHA256SUMS.txt)
 
-**StageDeck Pro** holds up to 32 presentations per event. One payment covers Windows and Mac: **[GitHub Sponsors, $20](https://github.com/sponsors/srdjankotarlic/sponsorships?tier_id=700554)** · **[itch.io, $19.95](https://srdjankotarlic.itch.io/stagedeck/purchase?utm_source=github&utm_medium=referral&utm_campaign=stagedeck&utm_content=readme)** · **[Gumroad, $19.95](https://kotagimna.gumroad.com/l/stagedeck)**. Already bought it? [You have Pro](#pro--up-to-32-presentations-per-event).
+**StageDeck Pro** holds up to 32 presentations per event. One payment covers Windows and Mac: **[itch.io, $10](https://srdjankotarlic.itch.io/stagedeck/purchase?utm_source=github&utm_medium=referral&utm_campaign=stagedeck&utm_content=readme)** (recommended, instant download) · [Gumroad, $10](https://kotagimna.gumroad.com/l/stagedeck) · [GitHub Sponsors, $20](https://github.com/sponsors/srdjankotarlic/sponsorships?tier_id=700554). Already bought it? [You have Pro](#pro--up-to-32-presentations-per-event).
 
 [Website](https://srdjankotarlic.github.io/stagedeck/) · [Full user guide with pictures](https://srdjankotarlic.github.io/stagedeck/guides/stagedeck-user-guide.html) · [5-minute quickstart](QUICKSTART.md) · [FAQ](FAQ.md) · [Uputstvo na srpskom](INSTALL-SR.md)
 
@@ -59,8 +59,8 @@ Choose your platform in the [Trial release](https://github.com/srdjankotarlic/st
 
 ### Pro · up to 32 presentations per event
 
-1. **[GitHub Sponsors](https://github.com/sponsors/srdjankotarlic/sponsorships?tier_id=700554)** — wait for the invitation and accept it with the personal account you used to pay. Then [open your downloads](https://github.com/protimer-downloads/stagedeck-installers/releases/latest).
-2. **[itch.io · Instant download](https://srdjankotarlic.itch.io/stagedeck/purchase?utm_source=github&utm_medium=referral&utm_campaign=stagedeck&utm_content=install)** — download on the confirmation page immediately after payment or use the link in your receipt.
+1. **[itch.io · Instant download](https://srdjankotarlic.itch.io/stagedeck/purchase?utm_source=github&utm_medium=referral&utm_campaign=stagedeck&utm_content=install)** — download on the confirmation page immediately after payment or use the link in your receipt.
+2. **[GitHub Sponsors](https://github.com/sponsors/srdjankotarlic/sponsorships?tier_id=700554)** — wait for the invitation and accept it with the personal account you used to pay. Then [open your downloads](https://github.com/protimer-downloads/stagedeck-installers/releases/latest).
 3. [Gumroad](https://kotagimna.gumroad.com/l/stagedeck) — if you use this alternative, keep the download link in your receipt.
 
 Download the full **StageDeck** ZIP for your computer. The Pro app runs without a license key or sign-in. Trial and Pro have separate libraries. Close Trial, open StageDeck and add the original presentation files again.
