@@ -2,6 +2,8 @@
 
 Uputstvo sa slikama (engleski): https://srdjankotarlic.github.io/stagedeck/guides/stagedeck-user-guide.html
 
+[Pogledaj tutorijal na YouTubeu, 4:03 (na engleskom)](https://www.youtube.com/watch?v=ondjdviIS8M)
+
 [StageDeck Trial](https://github.com/srdjankotarlic/stagedeck/releases/tag/v0.7.1) omogućava jedan PowerPoint ili PDF tokom 30 dana od prvog pokretanja. Jedan fajl je jedna prezentacija, bez obzira na broj slajdova. Preuzmi .exe za Windows ili .dmg za Mac. Na Macu prevuci StageDeck Trial u Applications. U podešavanjima možeš instalirati poseban dodatak i profil za Stream Deck XL. Pređi na odeljak 2 kada završiš instalaciju.
 
 **StageDeck Pro** podržava do 32 prezentacije po događaju. Jedna uplata pokriva Windows i Mac.

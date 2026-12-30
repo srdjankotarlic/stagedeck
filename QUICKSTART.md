@@ -1,5 +1,7 @@
 # StageDeck 5-minute quickstart
 
+[Watch every step on YouTube, 4:03](https://www.youtube.com/watch?v=ondjdviIS8M)
+
 You need a laptop and a second screen (projector, TV or LED processor). A third screen for the speaker is optional.
 
 ## 1. Install (1 minute)

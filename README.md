@@ -10,7 +10,7 @@
 
 **StageDeck Pro** holds up to 32 presentations per event. One payment covers Windows and Mac: **[itch.io, $10](https://srdjankotarlic.itch.io/stagedeck/purchase?utm_source=github&utm_medium=referral&utm_campaign=stagedeck&utm_content=readme)** (recommended, instant download) · [Gumroad, $10](https://kotagimna.gumroad.com/l/stagedeck) · [GitHub Sponsors, $20](https://github.com/sponsors/srdjankotarlic/sponsorships?tier_id=700554). Already bought it? [You have Pro](#pro--up-to-32-presentations-per-event).
 
-[Website](https://srdjankotarlic.github.io/stagedeck/) · [Full user guide with pictures](https://srdjankotarlic.github.io/stagedeck/guides/stagedeck-user-guide.html) · [5-minute quickstart](QUICKSTART.md) · [FAQ](FAQ.md) · [Uputstvo na srpskom](INSTALL-SR.md)
+**[Watch the tutorial on YouTube, 4:03](https://www.youtube.com/watch?v=ondjdviIS8M)** · [Website](https://srdjankotarlic.github.io/stagedeck/) · [Full user guide with pictures](https://srdjankotarlic.github.io/stagedeck/guides/stagedeck-user-guide.html) · [5-minute quickstart](QUICKSTART.md) · [FAQ](FAQ.md) · [Uputstvo na srpskom](INSTALL-SR.md)
 
 I'm [Srdjan Kotarlic](https://github.com/srdjankotarlic), a live event director. I built StageDeck so I can line up the next talk without putting a file picker on the projector.
 
